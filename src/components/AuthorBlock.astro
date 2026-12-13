@@ -1,4 +1,6 @@
 ---
+import { getArticleDates, formatArticleDate } from '../data/article-dates'
+
 interface Props {
   name: string
   role: string
@@ -6,10 +8,12 @@ interface Props {
   updated?: string
 }
 
-const { name, role, photo, updated } = Astro.props
+const { name, role, photo } = Astro.props
+const revisedAt = getArticleDates(Astro.url.pathname).updated
+const updated = Astro.props.updated && revisedAt ? formatArticleDate(revisedAt) : undefined
 ---
 
-<div class="flex items-center gap-4 border border-gray-100 rounded-2xl p-5 bg-gray-50 my-10">
+<div class="author-block flex items-center gap-4 border border-border rounded-panel p-5 bg-surface-muted my-10">
   {photo ? (
     <img
       src={photo}
@@ -17,18 +21,18 @@ const { name, role, photo, updated } = Astro.props
       class="w-14 h-14 rounded-full object-cover flex-shrink-0"
     />
   ) : (
-    <div class="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 text-blue-600 text-xl font-bold">
+    <div class="w-14 h-14 rounded-full bg-accent-soft flex items-center justify-center flex-shrink-0 text-accent text-xl font-bold">
       {name.charAt(0)}
     </div>
   )}
   <div class="flex-1 min-w-0">
-    <p class="font-semibold text-gray-900 text-base">{name}</p>
-    <p class="text-sm text-gray-500">{role}</p>
+    <p class="font-semibold text-text text-base">{name}</p>
+    <p class="text-sm text-muted">{role}</p>
   </div>
   {updated && (
-    <div class="text-xs text-gray-400 text-right flex-shrink-0">
+    <div class="text-xs text-muted text-right flex-shrink-0">
       <span class="block">Обновлено</span>
-      <span class="font-medium text-gray-500">{updated}</span>
+      <span class="font-medium text-muted">{updated}</span>
     </div>
   )}
 </div>

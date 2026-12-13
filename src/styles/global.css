@@ -1,1 +1,128 @@
 @import "tailwindcss";
+
+:root {
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --surface-muted: #EDF1F5;
+  --text: #17202A;
+  --text-muted: #5A6675;
+  --border: #D9E0E7;
+  --accent: #1D5B79;
+  --accent-hover: #154760;
+  --accent-soft: #E3EEF4;
+  --note-bg: #EAF1F7;
+  --note-border: #B9CDDD;
+  --positive: #2E6B66;
+  --panel-radius: 8px;
+  --control-radius: 6px;
+}
+
+/* All component color utilities resolve to the palette above. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-note-bg: var(--note-bg);
+  --color-note-border: var(--note-border);
+  --color-positive: var(--positive);
+  --color-on-accent: var(--surface);
+  --radius-panel: var(--panel-radius);
+  --radius-control: var(--control-radius);
+  --font-editorial: "Source Serif 4", "Source Serif Fallback", Georgia, serif;
+}
+
+@layer base {
+  body { background: var(--bg); color: var(--text); }
+  button, input, select, textarea { font-family: var(--font-sans); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+}
+
+button, input:not([type="radio"]), select, textarea {
+  border-radius: var(--control-radius);
+}
+.control-label {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.eyebrow {
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.5;
+  text-transform: none;
+}
+
+/* Keep existing dark callouts readable until their layout phase. */
+.bg-text .eyebrow, .bg-accent .eyebrow { color: var(--surface); }
+.bg-text .text-positive { color: var(--surface); }
+:is(.bg-text, .bg-accent, .bg-accent-hover, .bg-positive) :is(a, .text-accent, .text-muted) {
+  color: var(--surface);
+}
+.bg-note-bg { border-inline-start: 3px solid var(--note-border); }
+
+/* Reserve the first client-rendered income row before calculator startup. */
+#income-rows { min-block-size: 52px; }
+
+/* The shared layout marks every article, including older standalone pages. */
+.article-page main > article {
+  max-width: 680px;
+  margin-inline: auto;
+  font-family: var(--font-editorial);
+  font-size: 18px;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+.article-page main > article :is(h1, h2, h3, h4, p, li, blockquote) {
+  font-family: var(--font-editorial);
+}
+.article-page main > article h1 {
+  font-size: clamp(1.875rem, 4vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: normal;
+  margin-block: 0 1.1em;
+}
+.article-page main > article :is(h2, h3, h4) {
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: normal;
+  margin-block: 1.8em .6em;
+}
+.article-page main > article h2 { font-size: 1.5em; }
+.article-page main > article h3 { font-size: 1.2em; }
+.article-page main > article h4 { font-size: 1em; }
+.article-page main > article p { margin-bottom: 1em; }
+.article-page main > article :is(table, button, input, select, .eyebrow) {
+  font-family: var(--font-sans);
+}
+.article-page main > article .table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block: 1.5rem;
+}
+.article-page main > article table {
+  min-width: 560px;
+  width: 100%;
+  background: var(--surface);
+}
+.article-page main > article .author-block p {
+  font-family: var(--font-sans);
+}
+.article-page main > [aria-label="Даты статьи"] {
+  max-width: 680px;
+}
+.blog-page main > h1 {
+  font-family: var(--font-editorial);
+  font-weight: 700;
+}

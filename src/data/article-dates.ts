@@ -1,0 +1,39 @@
+export interface ArticleDates {
+  published?: string
+  updated?: string
+}
+
+// Display dates only. Existing Open Graph and JSON-LD values are unchanged.
+// These values come from the article sources and the history audited in phase 0.
+const dates: Readonly<Record<string, ArticleDates>> = {
+  // Publication dates supplied by the owner.
+  'edinyy-platezh-2027': { published: '2026-12-01', updated: '2026-12-13' },
+  'porog-nds-2027': { published: '2026-12-03', updated: '2026-12-13' },
+  'nalogovyy-kalendar-yanvar-2027': { published: '2026-12-06', updated: '2026-12-13' },
+  'nalogovaya-registraciya-s-15-dekabrya-2026': { published: '2026-12-12', updated: '2026-12-12' },
+  'forma-910-2-polugodie-2026': { published: '2026-11-17', updated: '2026-11-17' },
+  'ipn-2027': { published: '2026-11-17', updated: '2026-11-17' },
+  'mrp-2027': { published: '2026-11-17', updated: '2026-12-13' },
+  'mzp-2027': { published: '2026-11-17', updated: '2026-11-17' },
+  'snr-2026': { published: '2026-10-10', updated: '2026-10-10' },
+  'oklad-ot-summy-na-ruki': { published: '2026-10-10', updated: '2026-10-10' },
+  'pochemu-raschet-zarplaty-otlichaetsya': { published: '2026-10-10', updated: '2026-10-10' },
+  // TODO(owner): confirm original publication dates; October is a revision.
+  'nds-porog': { updated: '2026-10-10' },
+  'nalogovye-vychety': { updated: '2026-10-10' },
+  'dohod-v-inostrannoy-valyute-deklaraciya': { published: '2026-09-23', updated: '2026-09-23' },
+  'inflyaciya-kurs-tenge-rashody-nalogi': { published: '2026-09-23', updated: '2026-09-23' },
+  'prodazha-kvartiry-avto': { published: '2026-06-01', updated: '2026-06-07' },
+}
+
+// TODO(owner): supply publication/revision dates for the other 13 articles.
+// Their shared January/May dates were added in bulk and are not confirmed.
+export function getArticleDates(slugOrPath: string): ArticleDates {
+  const slug = slugOrPath.replace(/^\/blog\//, '').replace(/\/+$/, '')
+  return dates[slug] ?? {}
+}
+
+export const formatArticleDate = (value: string) =>
+  new Intl.DateTimeFormat('ru-KZ', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(`${value}T00:00:00Z`))

@@ -1,8 +1,10 @@
 ---
 import '../styles/global.css'
+import { getArticleDates, formatArticleDate } from '../data/article-dates'
 
 interface ArticleSchema {
   authorName: string
+  headline?: string
   authorTitle?: string
   datePublished: string
   dateModified?: string
@@ -21,6 +23,7 @@ interface Props {
   calculator?: CalculatorSchema
   breadcrumbs?: Array<{ name: string; item?: string }>
   pageType?: string
+  draftArticle?: boolean
 }
 
 const {
@@ -30,6 +33,7 @@ const {
   calculator,
   breadcrumbs,
   pageType = 'WebPage',
+  draftArticle = false,
 } = Astro.props
 
 const baseUrl = 'https://www.mytaxes.kz'
@@ -83,7 +87,7 @@ if (article) {
   schemas.push({
     '@type': 'Article',
     '@id': `${currentUrl}#article`,
-    headline: title,
+    headline: article.headline ?? title,
     description,
     author: { '@id': authorId },
     publisher: { '@id': `${baseUrl}/#organization` },
@@ -152,7 +156,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': sche
 const ogType = article ? 'article' : 'website'
 const ogImage = `${baseUrl}/og-image.png`
 const articleVerified = !article || (article.dateModified ?? article.datePublished) >= '2026-10-10'
-const formatDate = (value: string) => new Intl.DateTimeFormat('ru-KZ', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`))
+const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
 ---
 
 <!doctype html>
@@ -161,11 +165,30 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ru-KZ', { day: 'n
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    {!articleVerified && <meta name="robots" content="noindex,follow" />}
+    {(draftArticle || !articleVerified) && <meta name="robots" content="noindex,follow" />}
     <meta name="google-site-verification" content="_OQXWII4T_Av5SBj3O66yzD5P2DvWWiTp7rbDQZMy5g" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={currentUrl} />
     <title>{title} | MyTaxes.kz</title>
+    {(article || draftArticle || pageType === 'CollectionPage') && (
+      <>
+        <link rel="stylesheet" href="/fonts/source-serif-4/fonts.css" />
+        <link rel="preload" href="/fonts/source-serif-4/source-serif-4-cyrillic-700.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/source-serif-4/source-serif-4-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+        {pageType === 'CollectionPage' && (
+          <>
+            <link rel="preload" href="/fonts/source-serif-4/source-serif-4-cyrillic-600.woff2" as="font" type="font/woff2" crossorigin />
+            <link rel="preload" href="/fonts/source-serif-4/source-serif-4-latin-600.woff2" as="font" type="font/woff2" crossorigin />
+          </>
+        )}
+        {(article || draftArticle) && (
+          <>
+            <link rel="preload" href="/fonts/source-serif-4/source-serif-4-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin />
+            <link rel="preload" href="/fonts/source-serif-4/source-serif-4-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+          </>
+        )}
+      </>
+    )}
 
     <!-- Open Graph -->
     <meta property="og:site_name" content="MyTaxes.kz" />
@@ -191,31 +214,31 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ru-KZ', { day: 'n
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4986723458682186"
      crossorigin="anonymous"></script>
   </head>
-  <body class="bg-white text-gray-900 font-sans antialiased">
+  <body class:list={['bg-bg text-text font-sans antialiased', { 'article-page': !!article || draftArticle, 'blog-page': pageType === 'CollectionPage' }]}>
 
     <!-- Header -->
-    <header class="border-b border-gray-100">
+    <header class="border-b border-border">
       <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
         <a href="/" class="text-xl font-bold tracking-tight">
-          mytaxes<span class="text-blue-600">.kz</span>
+          mytaxes<span class="text-accent">.kz</span>
         </a>
-        <nav class="flex gap-6 text-sm text-gray-600">
-          <a href="/calculators/ip" class="hover:text-blue-600 transition-colors">Калькуляторы</a>
-          <a href="/blog" class="hover:text-blue-600 transition-colors">Статьи</a>
+        <nav class="flex gap-6 text-sm text-muted">
+          <a href="/calculators/ip" class="hover:text-accent-hover transition-colors">Калькуляторы</a>
+          <a href="/blog" class="hover:text-accent-hover transition-colors">Статьи</a>
         </nav>
       </div>
     </header>
 
     <!-- Main -->
     <main class="max-w-5xl mx-auto px-4 py-10">
-      {article && (
-        <div class="max-w-4xl mx-auto mb-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-500" aria-label="Даты статьи">
-          <span>Опубликовано: <time datetime={article.datePublished}>{formatDate(article.datePublished)}</time></span>
-          <span>Обновлено: <time datetime={article.dateModified ?? article.datePublished}>{formatDate(article.dateModified ?? article.datePublished)}</time></span>
+      {article && (visibleDates.published || visibleDates.updated) && (
+        <div class="max-w-4xl mx-auto mb-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted" aria-label="Даты статьи">
+          {visibleDates.published && <span>Опубликовано: <time datetime={visibleDates.published}>{formatArticleDate(visibleDates.published)}</time></span>}
+          {visibleDates.updated && <span>Обновлено: <time datetime={visibleDates.updated}>{formatArticleDate(visibleDates.updated)}</time></span>}
         </div>
       )}
       {!articleVerified && (
-        <aside class="mb-8 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950">
+        <aside class="mb-8 rounded-panel border border-note-border bg-note-bg p-5 text-sm text-text">
           <strong>Архивный материал.</strong> Эта статья ещё не прошла редакционную проверку по правилам 2026 года и исключена из индексации. Не используйте её для расчёта или отчётности; начните с <a class="underline" href="/methodology">проверенной методики</a>.
         </aside>
       )}
@@ -223,17 +246,17 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ru-KZ', { day: 'n
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-gray-100 mt-20">
-      <div class="max-w-4xl mx-auto px-4 py-8 text-sm text-gray-400">
+    <footer class="border-t border-border mt-20">
+      <div class="max-w-4xl mx-auto px-4 py-8 text-sm text-muted">
         <p>© 2026 mytaxes.kz — Калькулятор налогов Казахстан. Информация носит справочный характер.</p>
         <div class="flex items-center justify-between flex-wrap gap-3 mt-3">
           <nav class="flex flex-wrap gap-4 text-xs">
-            <a href="/about" class="hover:text-blue-600">О проекте</a>
-            <a href="/methodology" class="hover:text-blue-600">Методика</a>
-            <a href="/contact" class="hover:text-blue-600">Контакты</a>
-            <a href="/legal" class="hover:text-blue-600">Конфиденциальность</a>
+            <a href="/about" class="hover:text-accent-hover">О проекте</a>
+            <a href="/methodology" class="hover:text-accent-hover">Методика</a>
+            <a href="/contact" class="hover:text-accent-hover">Контакты</a>
+            <a href="/legal" class="hover:text-accent-hover">Конфиденциальность</a>
           </nav>
-          <a href="https://eezydev.net/" target="_blank" rel="noopener noreferrer" class="text-xs text-gray-400 hover:text-blue-600 transition-colors">
+          <a href="https://eezydev.net/" target="_blank" rel="noopener noreferrer" class="text-xs text-muted hover:text-accent-hover transition-colors">
             designed & created by EEZYDEV
           </a>
         </div>

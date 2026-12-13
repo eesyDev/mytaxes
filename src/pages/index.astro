@@ -50,8 +50,8 @@ const faqs = [
 
 // Базовые ставки по годам
 const baseRates = [
-  { label: 'МЗП', y2026: '85 000 тнг', y2025: '85 000 тнг' },
-  { label: 'МРП', y2026: '4 325 тнг', y2025: '3 932 тнг' },
+  { label: 'МЗП', y2026: '85 000 тг', y2025: '85 000 тг' },
+  { label: 'МРП', y2026: '4 325 тг', y2025: '3 932 тг' },
   { label: 'КПН', y2026: '20 %', y2025: '20 %' },
   { label: 'ИПН', y2026: '10 / 15 %', y2025: '10 %' },
   { label: 'ОПВ', y2026: '10 %', y2025: '10 %' },
@@ -91,7 +91,7 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
     <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
       Калькулятор налогов для ИП и ТОО<br class="hidden sm:block" /> на упрощёнке и ОУР — Казахстан 2026
     </h1>
-    <p class="text-gray-500 text-lg max-w-xl mx-auto">
+    <p class="text-muted text-lg max-w-xl mx-auto">
       Быстро рассчитайте зарплату и налоги для ИП и ТОО. Актуальные ставки 2026 года.
     </p>
   </section>
@@ -103,57 +103,57 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
 
   <!-- Calculator cards -->
   <section class="grid sm:grid-cols-2 gap-4 mb-20">
-    <a href="/calculators/ip" class="group border border-gray-200 rounded-2xl p-6 hover:border-blue-400 hover:shadow-sm transition-all">
+    <a href="/calculators/ip" class="group border border-border rounded-panel p-6 hover:border-accent transition-all">
       <div class="text-2xl mb-3">📊</div>
       <h2 class="font-semibold text-lg mb-1">ИП — упрощёнка и ОУР</h2>
-      <p class="text-sm text-gray-500">Базовая ставка упрощёнки 4% (регионально 2–6%). Патент отменён.</p>
-      <span class="mt-4 inline-block text-sm text-blue-600 group-hover:underline">Рассчитать →</span>
+      <p class="text-sm text-muted">Базовая ставка упрощёнки 4% (регионально 2–6%). Патент отменён.</p>
+      <span class="mt-4 inline-block text-sm text-accent group-hover:underline">Рассчитать →</span>
     </a>
-    <a href="/calculators/salary-too-our" class="group border border-gray-200 rounded-2xl p-6 hover:border-blue-400 hover:shadow-sm transition-all">
+    <a href="/calculators/salary-too-our" class="group border border-border rounded-panel p-6 hover:border-accent transition-all">
       <div class="text-2xl mb-3">💰</div>
       <h2 class="font-semibold text-lg mb-1">Зарплата ТОО на ОУР</h2>
-      <p class="text-sm text-gray-500">Зарплата на руки и стоимость найма: ОПВ, ВОСМС, ИПН, СО, ОПВР, ООСМС, СН.</p>
-      <span class="mt-4 inline-block text-sm text-blue-600 group-hover:underline">Рассчитать →</span>
+      <p class="text-sm text-muted">Зарплата на руки и стоимость найма: ОПВ, ВОСМС, ИПН, СО, ОПВР, ООСМС, СН.</p>
+      <span class="mt-4 inline-block text-sm text-accent group-hover:underline">Рассчитать →</span>
     </a>
-    <a href="/calculators/salary-too-usn" class="group border border-gray-200 rounded-2xl p-6 hover:border-blue-400 hover:shadow-sm transition-all">
+    <a href="/calculators/salary-too-usn" class="group border border-border rounded-panel p-6 hover:border-accent transition-all">
       <div class="text-2xl mb-3">🧾</div>
       <h2 class="font-semibold text-lg mb-1">Зарплата ТОО на упрощёнке</h2>
-      <p class="text-sm text-gray-500">Расчёт зарплаты для ТОО на упрощённой декларации — без соцналога подушево.</p>
-      <span class="mt-4 inline-block text-sm text-blue-600 group-hover:underline">Рассчитать →</span>
+      <p class="text-sm text-muted">Расчёт зарплаты для ТОО на упрощённой декларации — без соцналога подушево.</p>
+      <span class="mt-4 inline-block text-sm text-accent group-hover:underline">Рассчитать →</span>
     </a>
-    <a href="/calculators/salary-reverse" class="group border border-gray-200 rounded-2xl p-6 hover:border-blue-400 hover:shadow-sm transition-all">
+    <a href="/calculators/salary-reverse" class="group border border-border rounded-panel p-6 hover:border-accent transition-all">
       <div class="text-2xl mb-3">🔄</div>
       <h2 class="font-semibold text-lg mb-1">Расчёт зарплаты от обратного</h2>
-      <p class="text-sm text-gray-500">По сумме на руки подбираем оклад и полную стоимость найма.</p>
-      <span class="mt-4 inline-block text-sm text-blue-600 group-hover:underline">Рассчитать →</span>
+      <p class="text-sm text-muted">По сумме на руки подбираем оклад и полную стоимость найма.</p>
+      <span class="mt-4 inline-block text-sm text-accent group-hover:underline">Рассчитать →</span>
     </a>
-    <a href="/blog/250-vs-270" class="group border border-gray-200 rounded-2xl p-6 hover:border-blue-400 hover:shadow-sm transition-all">
+    <a href="/blog/250-vs-270" class="group border border-border rounded-panel p-6 hover:border-accent transition-all">
       <div class="text-2xl mb-3">📄</div>
       <h2 class="font-semibold text-lg mb-1">Исторический расчёт формы 240</h2>
-      <p class="text-sm text-gray-500">Форма упразднена с 2025 года. Для текущей обязанности проверяйте форму 270.00.</p>
-      <span class="mt-4 inline-block text-sm text-blue-600 group-hover:underline">Рассчитать →</span>
+      <p class="text-sm text-muted">Форма упразднена с 2025 года. Для текущей обязанности проверяйте форму 270.00.</p>
+      <span class="mt-4 inline-block text-sm text-accent group-hover:underline">Рассчитать →</span>
     </a>
   </section>
 
   <!-- Rates & limits section -->
-  <section id="rates" class="bg-gray-50 rounded-3xl p-6 sm:p-8 mb-20">
+  <section id="rates" class="bg-surface-muted rounded-panel p-6 sm:p-8 mb-20">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
       <h2 class="text-xl font-bold">Ставки и лимиты</h2>
-      <div class="inline-flex self-start bg-gray-100 rounded-full p-1" role="tablist" aria-label="Выбор года">
-        <button type="button" data-year-btn="2026" role="tab" class="year-btn rounded-full px-5 py-1.5 text-sm font-medium transition-colors">2026</button>
-        <button type="button" data-year-btn="2025" role="tab" class="year-btn rounded-full px-5 py-1.5 text-sm font-medium transition-colors">2025</button>
+      <div class="inline-flex self-start bg-surface-muted rounded-panel p-1" role="tablist" aria-label="Выбор года">
+        <button type="button" data-year-btn="2026" role="tab" class="year-btn rounded-panel px-5 py-1.5 text-sm font-medium transition-colors">2026</button>
+        <button type="button" data-year-btn="2025" role="tab" class="year-btn rounded-panel px-5 py-1.5 text-sm font-medium transition-colors">2025</button>
       </div>
     </div>
 
     <div class="grid md:grid-cols-2 gap-6">
       <!-- Базовые ставки -->
-      <div class="bg-white border border-gray-200 rounded-2xl p-6">
+      <div class="bg-surface border border-border rounded-panel p-6">
         <h3 class="font-semibold mb-2">Базовые ставки — <span data-active-year>2026</span></h3>
-        <div class="divide-y divide-gray-100 text-sm">
+        <div class="divide-y divide-border text-sm">
           {baseRates.map(r => (
             <div class="flex items-center justify-between gap-4 py-3">
-              <span class="text-gray-600">{r.label}</span>
-              <span class="font-semibold text-gray-900 whitespace-nowrap">
+              <span class="text-muted">{r.label}</span>
+              <span class="font-semibold text-text whitespace-nowrap">
                 <span data-year="2026">{r.y2026}</span>
                 <span data-year="2025" hidden>{r.y2025}</span>
               </span>
@@ -163,23 +163,23 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
       </div>
 
       <!-- Пределы для исчисления -->
-      <div class="bg-white border border-gray-200 rounded-2xl p-6">
+      <div class="bg-surface border border-border rounded-panel p-6">
         <h3 class="font-semibold mb-2">Пределы для исчисления — <span data-active-year>2026</span></h3>
         <div class="overflow-x-auto"><table class="w-full text-sm">
           <thead>
-            <tr class="text-gray-400 text-xs uppercase tracking-wide">
+            <tr class="eyebrow">
               <th class="text-left font-medium py-2">Исчисления</th>
               <th class="text-right font-medium py-2">Минимум</th>
               <th class="text-right font-medium py-2">Максимум</th>
             </tr>
           </thead>
           {Object.entries(limits).map(([year, rows]) => (
-            <tbody data-year={year} hidden={year !== '2026'} class="divide-y divide-gray-100">
+            <tbody data-year={year} hidden={year !== '2026'} class="divide-y divide-border">
               {rows.map(r => (
                 <tr>
-                  <td class="py-3 text-gray-600">{r.label}</td>
-                  <td class="py-3 text-right text-gray-700 whitespace-nowrap">{r.min}</td>
-                  <td class="py-3 text-right font-semibold text-gray-900 whitespace-nowrap">{r.max}</td>
+                  <td class="py-3 text-muted">{r.label}</td>
+                  <td class="py-3 text-right text-text whitespace-nowrap">{r.min}</td>
+                  <td class="py-3 text-right font-semibold text-text whitespace-nowrap">{r.max}</td>
                 </tr>
               ))}
             </tbody>
@@ -205,10 +205,10 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
         })
         buttons.forEach((b) => {
           const active = b.dataset.yearBtn === year
-          b.classList.toggle('bg-white', active)
-          b.classList.toggle('shadow-sm', active)
-          b.classList.toggle('text-gray-900', active)
-          b.classList.toggle('text-gray-500', !active)
+          b.classList.toggle('bg-surface', active)
+          b.classList.toggle('border', active)
+          b.classList.toggle('text-text', active)
+          b.classList.toggle('text-muted', !active)
           b.setAttribute('aria-selected', String(active))
         })
         section.querySelectorAll<HTMLElement>('[data-active-year]').forEach((el) => { el.textContent = year })

@@ -27,12 +27,12 @@ const faqSchema = {
   </div>
   <div class="space-y-3">
     {faqs.map((item) => (
-      <details class="group border border-gray-200 rounded-2xl px-6 open:border-gray-300 transition-all">
-        <summary class="flex items-center justify-between gap-4 py-5 cursor-pointer list-none group-hover:text-blue-600 transition-colors">
-          <h3 class="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{item.q}</h3>
-          <span class="shrink-0 text-gray-400 text-xl leading-none transition-transform group-open:rotate-45">+</span>
+      <details class="group border border-border rounded-panel px-6 open:border-border transition-all">
+        <summary class="flex items-center justify-between gap-4 py-5 cursor-pointer list-none group-hover:text-accent-hover transition-colors">
+          <h3 class="font-semibold text-text group-hover:text-accent-hover transition-colors">{item.q}</h3>
+          <span class="shrink-0 text-muted text-xl leading-none transition-transform group-open:rotate-45">+</span>
         </summary>
-        <p class="text-sm text-gray-500 leading-relaxed pb-5 -mt-1">{item.a}</p>
+        <p class="text-sm text-muted leading-relaxed pb-5 -mt-1">{item.a}</p>
       </details>
     ))}
   </div>

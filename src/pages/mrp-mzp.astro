@@ -26,24 +26,24 @@ export const stats = {
   <article class="max-w-4xl mx-auto py-16 px-4">
     
     <header class="text-center mb-16">
-      <h1 class="text-6xl font-black text-gray-900 mb-4 tracking-tighter">
-        {stats.year} <span class="text-blue-600">Показатели</span>
+      <h1 class="text-6xl font-black text-text mb-4 tracking-tighter">
+        {stats.year} <span class="text-accent">Показатели</span>
       </h1>
-      <p class="text-xl text-gray-500">Актуальные расчетные показатели Республики Казахстан</p>
+      <p class="text-xl text-muted">Актуальные расчетные показатели Республики Казахстан</p>
     </header>
 
     <div class="grid md:grid-cols-2 gap-8 mb-16">
-      <div class="bg-white border-4 border-gray-900 p-8 rounded-[3rem] shadow-[12px_12px_0px_0px_rgba(0,0,0,1)]">
-        <h2 class="text-sm font-bold uppercase tracking-widest text-gray-400 mb-2">МРП (Месячный расчетный показатель)</h2>
-        <p class="text-7xl font-black text-gray-900">{stats.mrp.toLocaleString()} <span class="text-3xl">₸</span></p>
-        <p class="mt-4 text-gray-600 text-sm leading-relaxed">
+      <div class="bg-surface border border-border p-8 rounded-panel">
+        <h2 class="eyebrow mb-2">МРП (Месячный расчетный показатель)</h2>
+        <p class="text-7xl font-black text-text">{stats.mrp.toLocaleString()} <span class="text-3xl">₸</span></p>
+        <p class="mt-4 text-muted text-sm leading-relaxed">
           Используется для исчисления пособий, штрафов, налогов и других платежей. 
           <br/><strong>В 2025 году был:</strong> 3 932 ₸.
         </p>
       </div>
 
-      <div class="bg-blue-600 p-8 rounded-[3rem] shadow-[12px_12px_0px_0px_rgba(37,99,235,0.3)] text-white">
-        <h2 class="text-sm font-bold uppercase tracking-widest opacity-70 mb-2">МЗП (Минимальная зарплата)</h2>
+      <div class="bg-accent p-8 rounded-panel text-on-accent border border-border">
+        <h2 class="eyebrow mb-2">МЗП (Минимальная зарплата)</h2>
         <p class="text-7xl font-black">{stats.mzp.toLocaleString()} <span class="text-3xl">₸</span></p>
         <p class="mt-4 opacity-80 text-sm leading-relaxed">
           Минимальный порог оплаты труда. От этой суммы считаются ваши пенсионные (ОПВ) и социальные отчисления (СО).
@@ -52,8 +52,8 @@ export const stats = {
     </div>
 
     <PlanningNotice />
-    <p class="mb-8 text-sm text-gray-600">Предварительные расчёты: <a class="text-blue-600 underline" href="/blog/mrp-2027">пороги и лимиты 2027 года</a> · <a class="text-blue-600 underline" href="/blog/mzp-2027">МЗП и стоимость сотрудника</a>. Действующие значения 2026 года приведены ниже.</p>
-    <section class="bg-gray-50 rounded-[2rem] p-10">
+    <p class="mb-8 text-sm text-muted">Предварительные расчёты: <a class="text-accent underline" href="/blog/mrp-2027">пороги и лимиты 2027 года</a> · <a class="text-accent underline" href="/blog/mzp-2027">МЗП и стоимость сотрудника</a>. Действующие значения 2026 года приведены ниже.</p>
+    <section class="bg-surface-muted rounded-panel p-10">
       <h3 class="text-2xl font-bold mb-8">Важные лимиты на {stats.year} год</h3>
       <div class="space-y-6">
         <div class="flex justify-between items-center border-b pb-4">
@@ -66,11 +66,11 @@ export const stats = {
         </div>
         <div class="flex justify-between items-center border-b pb-4">
           <span>Лимит упрощёнки за 2026 год (600 000 МРП)</span>
-          <span class="font-bold text-xl text-blue-600">{(stats.limits.simplified * stats.mrp).toLocaleString()} ₸</span>
+          <span class="font-bold text-xl text-accent">{(stats.limits.simplified * stats.mrp).toLocaleString()} ₸</span>
         </div>
       </div>
     </section>
-    <p class="mt-8 text-sm text-gray-500">Проверено {VERIFIED_AT}. Порог НДС относится к ОУР; плательщики СНР не являются плательщиками НДС. Источники: <a class="text-blue-600 underline" href={OFFICIAL_SOURCES.indicators}>государственные показатели</a>, <a class="text-blue-600 underline" href={OFFICIAL_SOURCES.vat}>КГД о НДС</a>.</p>
+    <p class="mt-8 text-sm text-muted">Проверено {VERIFIED_AT}. Порог НДС относится к ОУР; плательщики СНР не являются плательщиками НДС. Источники: <a class="text-accent underline" href={OFFICIAL_SOURCES.indicators}>государственные показатели</a>, <a class="text-accent underline" href={OFFICIAL_SOURCES.vat}>КГД о НДС</a>.</p>
 
   </article>
 </Layout>
