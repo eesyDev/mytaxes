@@ -1,13 +1,29 @@
 ---
 import Layout from './Layout.astro'
 import AuthorBlock from '../components/AuthorBlock.astro'
+import { formatArticleDate } from '../data/article-dates'
+import { author, hasAuthorProfile } from '../config/author'
 const { meta } = Astro.props
+const isDraft = meta.draft === true
 ---
-<Layout title={meta.title} description={meta.description} article={{authorName:'Редакция MyTaxes.kz',datePublished:meta.datePublished,dateModified:meta.dateModified}}>
+<Layout title={meta.metaTitle ?? meta.title} description={meta.description} draftArticle={isDraft} article={isDraft ? undefined : {authorName:meta.authorName ?? 'Редакция MyTaxes.kz',headline:meta.title,datePublished:meta.datePublished,dateModified:meta.dateModified}}>
   <article class="tax-article max-w-4xl mx-auto">
     <h1>{meta.title}</h1>
+    {isDraft && (
+      <aside class="bg-note-bg border border-note-border rounded-panel p-5 my-6 text-sm text-text">
+        <strong>Черновик для проверки.</strong>
+        {meta.plannedDate && <> Плановая публикация: <time datetime={meta.plannedDate}>{formatArticleDate(meta.plannedDate)}</time>.</>}
+        {' '}Материал ещё не опубликован.
+      </aside>
+    )}
     <slot />
-    <AuthorBlock name="Редакция MyTaxes.kz" role="Автор материала" />
+    {!isDraft && (!meta.authorName || hasAuthorProfile) && (
+      <AuthorBlock
+        name={meta.authorName ? author.name : 'Редакция MyTaxes.kz'}
+        role={meta.authorName ? author.role : 'Автор материала'}
+        photo={meta.authorName ? author.photo : undefined}
+      />
+    )}
   </article>
 </Layout>
 <style is:global>
@@ -19,11 +35,11 @@ const { meta } = Astro.props
   .tax-article ul { list-style: disc; padding-left: 1.5rem; }
   .tax-article ol { list-style: decimal; padding-left: 1.5rem; }
   .tax-article li { margin-bottom: .5rem; }
-  .tax-article a { color: #2563eb; text-decoration: underline; }
+  .tax-article a { color: var(--accent); text-decoration: underline; }
   .tax-article .table-scroll { overflow-x: auto; margin: 1.5rem 0; }
   .tax-article table { width: 100%; border-collapse: collapse; font-size: .9rem; }
   .tax-article caption { text-align: left; font-weight: 600; margin-bottom: .5rem; }
-  .tax-article th, .tax-article td { padding: .75rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
-  .tax-article th { background: #f8fafc; }
+  .tax-article th, .tax-article td { padding: .75rem; border-bottom: 1px solid var(--border); text-align: left; }
+  .tax-article th { background: var(--surface-muted); }
   .tax-article .planning-notice p { margin: .75rem 0 0; }
 </style>

@@ -24,14 +24,14 @@ const isCurrent = (tab: (typeof tabs)[number]) =>
 ---
 
 <nav class="mb-8 overflow-x-auto flex sm:justify-center">
-  <div class="inline-flex gap-1 bg-gray-100 p-1 rounded-full w-max">
+  <div class="inline-flex gap-1 bg-surface-muted p-1 rounded-panel w-max">
     {tabs.map((tab) => (
       isCurrent(tab) ? (
-        <span aria-current="page" class="px-4 py-2 rounded-full text-[13px] font-bold bg-blue-600 text-white shadow-sm whitespace-nowrap cursor-default">{tab.label}</span>
+        <span aria-current="page" class="px-4 py-2 rounded-panel text-[13px] font-bold bg-accent text-on-accent whitespace-nowrap cursor-default border border-border">{tab.label}</span>
       ) : tab.href ? (
-        <a href={tab.href} class="px-4 py-2 rounded-full text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition-colors cursor-pointer">{tab.label}</a>
+        <a href={tab.href} class="px-4 py-2 rounded-panel text-[13px] font-medium text-muted hover:text-accent-hover whitespace-nowrap transition-colors cursor-pointer">{tab.label}</a>
       ) : (
-        <span class="px-4 py-2 rounded-full text-[13px] font-medium text-gray-300 cursor-not-allowed whitespace-nowrap" title="Скоро">{tab.label}</span>
+        <span class="px-4 py-2 rounded-panel text-[13px] font-medium text-muted cursor-not-allowed whitespace-nowrap opacity-40" title="Скоро">{tab.label}</span>
       )
     ))}
   </div>
