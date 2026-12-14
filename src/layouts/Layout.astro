@@ -211,8 +211,12 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
     <meta name="twitter:image" content={ogImage} />
 
     <script type="application/ld+json" set:html={jsonLd} />
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4986723458682186"
-     crossorigin="anonymous"></script>
+    <script
+      is:inline
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4986723458682186"
+      crossorigin="anonymous"
+    ></script>
   </head>
   <body class:list={['bg-bg text-text font-sans antialiased', { 'article-page': !!article || draftArticle, 'blog-page': pageType === 'CollectionPage' }]}>
 
