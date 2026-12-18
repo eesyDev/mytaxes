@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css'
 import { getArticleDates, formatArticleDate } from '../data/article-dates'
+import { author as siteAuthor, authorPath, hasAuthorPage } from '../config/author'
 
 interface ArticleSchema {
   authorName: string
@@ -16,8 +17,18 @@ interface CalculatorSchema {
   description: string
 }
 
+interface ContactPointSchema {
+  email?: string
+  url?: string
+  contactType: string
+}
+
 interface Props {
   title: string
+  itemList?: Array<{ name: string; url: string }>
+  contactPoint?: ContactPointSchema
+  person?: boolean
+  noindex?: boolean
   description?: string
   article?: ArticleSchema
   calculator?: CalculatorSchema
@@ -34,10 +45,34 @@ const {
   breadcrumbs,
   pageType = 'WebPage',
   draftArticle = false,
+  itemList,
+  contactPoint,
+  person = false,
+  noindex = false,
 } = Astro.props
 
 const baseUrl = 'https://www.mytaxes.kz'
 const currentUrl = new URL(Astro.url.pathname, baseUrl).href
+const ogImage = `${baseUrl}/og-image.png`
+
+const authorId = `${baseUrl}${authorPath}/#person`
+const authorPageUrl = `${baseUrl}${authorPath}/`
+const authorPhoto = siteAuthor.photo ? new URL(siteAuthor.photo, baseUrl).href : undefined
+const personSchema = {
+  '@type': 'Person',
+  '@id': authorId,
+  name: siteAuthor.name,
+  ...(hasAuthorPage ? { url: authorPageUrl } : {}),
+  ...(authorPhoto ? { image: authorPhoto } : {}),
+  ...(siteAuthor.role ? { jobTitle: siteAuthor.role } : {}),
+  ...(siteAuthor.bio.length ? { description: siteAuthor.bio[0] } : {}),
+  ...(siteAuthor.knowsAbout.length ? { knowsAbout: siteAuthor.knowsAbout } : {}),
+  ...(siteAuthor.credentials.length
+    ? { hasCredential: siteAuthor.credentials.map((name) => ({ '@type': 'EducationalOccupationalCredential', name })) }
+    : {}),
+  ...(siteAuthor.sameAs.length ? { sameAs: siteAuthor.sameAs } : {}),
+  worksFor: { '@id': `${baseUrl}/#organization` },
+}
 
 const schemas: object[] = [
   {
@@ -51,6 +86,7 @@ const schemas: object[] = [
       '@id': `${baseUrl}/#logo`,
       url: `${baseUrl}/favicon.svg`,
     },
+    ...(contactPoint ? { contactPoint: { '@type': 'ContactPoint', availableLanguage: ['ru'], ...contactPoint } } : {}),
   },
   {
     '@type': 'WebSite',
@@ -69,31 +105,55 @@ const schemas: object[] = [
     description,
     isPartOf: { '@id': `${baseUrl}/#website` },
     publisher: { '@id': `${baseUrl}/#organization` },
+    ...(article ? { primaryImageOfPage: { '@id': `${baseUrl}/#ogimage` } } : {}),
+    ...(person ? { mainEntity: { '@id': authorId } } : {}),
+    ...(pageType === 'AboutPage' || pageType === 'ContactPage' ? { about: { '@id': `${baseUrl}/#organization` } } : {}),
+    ...(itemList?.length ? { mainEntity: { '@id': `${currentUrl}#itemlist` } } : {}),
+    ...(breadcrumbs?.length || article || calculator ? { breadcrumb: { '@id': `${currentUrl}#breadcrumb` } } : {}),
     inLanguage: 'ru',
   },
 ]
 
+if (person) schemas.push(personSchema)
+
+if (itemList?.length) {
+  schemas.push({
+    '@type': 'ItemList',
+    '@id': `${currentUrl}#itemlist`,
+    numberOfItems: itemList.length,
+    itemListElement: itemList.map((entry, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: entry.name,
+      url: new URL(entry.url, baseUrl).href,
+    })),
+  })
+}
+
 if (article) {
-  const authorId = `${baseUrl}/#person-${article.authorName.replace(/\s+/g, '_')}`
+  const byPerson = article.authorName === siteAuthor.name
+  if (byPerson) schemas.push(personSchema)
 
   schemas.push({
-    '@type': 'Person',
-    '@id': authorId,
-    name: article.authorName,
-    ...(article.authorTitle ? { jobTitle: article.authorTitle } : {}),
-    worksFor: { '@id': `${baseUrl}/#organization` },
+    '@type': 'ImageObject',
+    '@id': `${baseUrl}/#ogimage`,
+    url: ogImage,
+    width: 1200,
+    height: 630,
   })
 
   schemas.push({
-    '@type': 'Article',
+    '@type': 'BlogPosting',
     '@id': `${currentUrl}#article`,
     headline: article.headline ?? title,
     description,
-    author: { '@id': authorId },
+    image: { '@id': `${baseUrl}/#ogimage` },
+    author: byPerson ? { '@id': authorId } : { '@id': `${baseUrl}/#organization` },
     publisher: { '@id': `${baseUrl}/#organization` },
     datePublished: article.datePublished,
     dateModified: article.dateModified ?? article.datePublished,
     mainEntityOfPage: { '@id': `${currentUrl}#webpage` },
+    isPartOf: { '@id': `${baseUrl}/blog/#webpage` },
     ...(article.mentions?.length
       ? { mentions: article.mentions.map((name) => ({ '@type': 'DefinedTerm', name })) }
       : {}),
@@ -104,9 +164,9 @@ if (article) {
     '@type': 'BreadcrumbList',
     '@id': `${currentUrl}#breadcrumb`,
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Главная', item: baseUrl },
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: `${baseUrl}/` },
       { '@type': 'ListItem', position: 2, name: 'Статьи', item: `${baseUrl}/blog` },
-      { '@type': 'ListItem', position: 3, name: title, item: currentUrl },
+      { '@type': 'ListItem', position: 3, name: article.headline ?? title },
     ],
   })
 }
@@ -132,13 +192,13 @@ if (calculator) {
     '@type': 'BreadcrumbList',
     '@id': `${currentUrl}#breadcrumb`,
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Главная', item: baseUrl },
-      { '@type': 'ListItem', position: 2, name: calculator.name, item: currentUrl },
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: `${baseUrl}/` },
+      { '@type': 'ListItem', position: 2, name: calculator.name },
     ],
   })
 }
 
-if (breadcrumbs?.length) {
+if (breadcrumbs?.length && !article && !calculator) {
   schemas.push({
     '@type': 'BreadcrumbList',
     '@id': `${currentUrl}#breadcrumb`,
@@ -146,7 +206,7 @@ if (breadcrumbs?.length) {
       '@type': 'ListItem',
       position: i + 1,
       name: crumb.name,
-      ...(crumb.item ? { item: crumb.item } : {}),
+      ...(crumb.item ? { item: new URL(new URL(crumb.item, baseUrl).pathname, baseUrl).href } : {}),
     })),
   })
 }
@@ -154,7 +214,6 @@ if (breadcrumbs?.length) {
 const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': schemas })
 
 const ogType = article ? 'article' : 'website'
-const ogImage = `${baseUrl}/og-image.png`
 const articleVerified = !article || (article.dateModified ?? article.datePublished) >= '2026-10-10'
 const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
 ---
@@ -165,7 +224,7 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    {(draftArticle || !articleVerified) && <meta name="robots" content="noindex,follow" />}
+    {(draftArticle || noindex || !articleVerified) && <meta name="robots" content="noindex,follow" />}
     <meta name="google-site-verification" content="_OQXWII4T_Av5SBj3O66yzD5P2DvWWiTp7rbDQZMy5g" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={currentUrl} />

@@ -23,6 +23,7 @@ const sortedPosts = posts
   title="Статьи о налогах Казахстана: 2026 и изменения 2027 года"
   description="Налоги для ИП, ТОО и физлиц: правила 2026 года, предварительные показатели 2027, расчёты и сроки отчётности."
   pageType="CollectionPage"
+  itemList={sortedPosts.map((post) => ({ name: post.title, url: `/blog/${post.slug}/` }))}
   breadcrumbs={[
     { name: 'Главная', item: 'https://mytaxes.kz' },
     { name: 'Статьи о налогах' },
