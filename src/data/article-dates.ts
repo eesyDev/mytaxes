@@ -33,9 +33,9 @@ const dates: Readonly<Record<string, ArticleDates>> = {
   // TODO(owner): confirm original publication dates; October is a revision.
   'nds-porog': { updated: '2026-10-10' },
   'nalogovye-vychety': { updated: '2026-10-10' },
-  'dohod-v-inostrannoy-valyute-deklaraciya': { published: '2026-09-23', updated: '2026-09-23' },
-  'inflyaciya-kurs-tenge-rashody-nalogi': { published: '2026-09-23', updated: '2026-09-23' },
-  'prodazha-kvartiry-avto': { published: '2026-06-01', updated: '2026-06-07' },
+  'dohod-v-inostrannoy-valyute-deklaraciya': { published: '2026-09-23', updated: '2026-12-18' },
+  'inflyaciya-kurs-tenge-rashody-nalogi': { published: '2026-09-23', updated: '2026-12-18' },
+  'prodazha-kvartiry-avto': { published: '2026-06-01', updated: '2026-12-18' },
 }
 
 // TODO(owner): supply publication/revision dates for the other 13 articles.

@@ -4,18 +4,18 @@ import AuthorBlock from '../../components/AuthorBlock.astro'
 
 export const meta = {
   title: 'Форма 250.00 vs 270.00: в чём разница и кто когда сдаёт в 2026 году',
-  description: 'Различия между декларациями 250.00 и 270.00 в Казахстане. Кто освобожден от сдачи, актуальные сроки и правила подачи отчетности в 2026 году.',
+  description: 'Различия между декларациями 250.00 и 270.00 в Казахстане. Кто обязан сдавать по новому Налоговому кодексу (ст. 417 и 422), сроки и правила подачи отчетности.',
   category: 'Физлица · Декларирование',
 }
 ---
 
 <Layout
   title="Форма 250.00 vs 270.00: в чём разница и кто когда сдаёт"
-  description="Чем отличается декларация 250.00 от 270.00 при всеобщем декларировании в Казахстане. Кто обязан сдавать, сроки и пошаговый порядок в 2025–2026 году."
+  description="Чем отличается декларация 250.00 от 270.00 при всеобщем декларировании в Казахстане. Кто обязан сдавать по новому Налоговому кодексу, сроки и порядок подачи в 2026–2027 годах."
   article={{
     authorName: 'Редакция MyTaxes.kz',
     datePublished: '2026-01-01',
-    dateModified: '2026-05-01',
+    dateModified: '2026-12-18',
   }}
 >
 
@@ -31,7 +31,7 @@ export const meta = {
         250.00 или 270.00: какую форму сдавать именно вам в 2026 году?
       </h1>
       <p class="text-xl text-muted max-w-3xl">
-        Система декларирования в Казахстане сильно изменилась в 2025 году. Обязаловку для многих отменили, но путаница с формами осталась. Разбираемся, что актуально прямо сейчас.
+        С 1 января 2026 года действует новый Налоговый кодекс (№ 214-VIII). Декларацию теперь сдают не все подряд, а только те, у кого есть основание из закона. Путаница с формами осталась — разбираемся, что актуально прямо сейчас.
       </p>
     </div>
 
@@ -40,41 +40,41 @@ export const meta = {
       <section class="bg-accent-soft p-8 rounded-panel">
         <h2 class="text-2xl font-bold text-text mb-6">Суть в одном абзаце</h2>
         <p>
-          <strong>Форма 250.00</strong> — это «входной билет». Она фиксирует ваши накопления и имущество на момент вступления в систему. Сдаётся <em>один раз</em>. 
+          <strong>Форма 250.00</strong> — это «входной билет». Декларация об активах и обязательствах (ст. 422–424 НК): фиксирует ваше имущество, в первую очередь зарубежное, по состоянию на 31 декабря. Обычные граждане сдают её <em>один раз</em> (п. 6 ст. 422).
         </p>
         <p class="mt-4">
-          <strong>Форма 270.00</strong> — это ежегодный отчет. В нём вы показываете, сколько заработали за год и не купили ли что-то очень дорогое. Её сдают те, кто уже «вошел» в систему ранее.
+          <strong>Форма 270.00</strong> — декларация о доходах и имуществе (ст. 417–419 НК). Её сдают за каждый год, в котором у вас было одно из оснований ст. 417: доход без удержания налога у источника, зарубежные счета или активы, крупные покупки, цифровые активы и т.д.
         </p>
         <p class="mt-4 font-semibold text-accent">
-          Важное изменение: с 2025 года рядовые граждане (наемные работники, пенсионеры) освобождены от декларации, если у них нет зарубежных активов.
+          Главное: наемный работник или пенсионер, у которого нет других доходов, зарубежных активов, криптовалюты и крупных покупок, декларацию не сдаёт.
         </p>
       </section>
 
       <section>
         <h2 class="text-2xl font-bold text-text mb-6">Кто всё еще обязан сдавать декларации</h2>
         <p>
-          Несмотря на упрощение правил, три основные категории граждан остаются в системе «всеобщего» контроля:
+          Деления на «волны» в новом Кодексе нет — обязанность возникает при наличии конкретного основания. Основные категории:
         </p>
         <div class="mt-6 space-y-4">
           <div class="flex gap-4 p-5 border border-border rounded-panel">
-            <div class="bg-accent text-on-accent font-black text-sm px-3 py-1 rounded-panel h-fit shrink-0">1 волна</div>
+            <div class="bg-accent text-on-accent font-black text-sm px-3 py-1 rounded-panel h-fit shrink-0">По статусу</div>
             <div>
-              <p class="font-bold">Госслужащие и их супруги</p>
-              <p class="text-muted text-base">Продолжают сдавать форму 270.00 ежегодно без исключений.</p>
+              <p class="font-bold">Госслужащие и другие лица по закону «О противодействии коррупции»</p>
+              <p class="text-muted text-base">Сдают 270.00 ежегодно (пп. 1 п. 1 ст. 417), а также 250.00 в случаях, установленных этими законами.</p>
             </div>
           </div>
           <div class="flex gap-4 p-5 border border-border rounded-panel">
-            <div class="bg-accent text-on-accent font-black text-sm px-3 py-1 rounded-panel h-fit shrink-0">2 и 3 волна</div>
+            <div class="bg-accent text-on-accent font-black text-sm px-3 py-1 rounded-panel h-fit shrink-0">По статусу</div>
             <div>
-              <p class="font-bold">Бизнес и квазигоссектор</p>
-              <p class="text-muted text-base">Руководители компаний, учредители (даже «спящих» ТОО) и ИП. Они обязаны сдавать 270.00.</p>
+              <p class="font-bold">Квазигоссектор и участники компаний</p>
+              <p class="text-muted text-base">Руководители и учредители субъектов квазигоссектора, участники юрлиц с долей более 10% и их супруги (пп. 2 п. 1 ст. 417). Сам по себе статус ИП в этот перечень не входит — ИП отчитывается по своему налоговому режиму.</p>
             </div>
           </div>
           <div class="flex gap-4 p-5 border border-border rounded-panel bg-note-bg border-note-border">
-            <div class="bg-text text-on-accent font-black text-sm px-3 py-1 rounded-panel h-fit shrink-0">Исключение</div>
+            <div class="bg-text text-on-accent font-black text-sm px-3 py-1 rounded-panel h-fit shrink-0">По активам и доходам</div>
             <div>
-              <p class="font-bold text-text">Граждане с зарубежными активами</p>
-              <p class="text-muted text-base">Если у вас есть недвижимость за границей, иностранный банковский счет или ценные бумаги — вы обязаны сдать 250.00 (входную) или 270.00 (ежегодную).</p>
+              <p class="font-bold text-text">Любой резидент при наличии основания</p>
+              <p class="text-muted text-base">Зарубежная недвижимость, счета в иностранных банках свыше 1 000 МРП, иностранные ценные бумаги, инвестиционное золото, любые цифровые активы на 31 декабря, покупки имущества дороже 20 000 МРП за год, доход без удержания налога у источника, доход свыше 8 500 МРП или дивиденды свыше 230 000 МРП (п. 1 ст. 417). При зарубежных активах впервые подаётся также 250.00 (ст. 422).</p>
             </div>
           </div>
         </div>
@@ -94,23 +94,23 @@ export const meta = {
             <tbody class="divide-y divide-border">
               <tr>
                 <td class="p-4 font-semibold">Назначение</td>
-                <td class="p-4 text-center text-accent font-bold">Фиксация активов «на входе»</td>
+                <td class="p-4 text-center text-accent font-bold">Фиксация активов на 31 декабря (один раз)</td>
                 <td class="p-4 text-center font-bold">Отчет о доходах за год</td>
               </tr>
               <tr class="bg-surface-muted">
                 <td class="p-4 font-semibold">Зарплата в РК</td>
                 <td class="p-4 text-center text-sm">Не указывается</td>
-                <td class="p-4 text-center text-sm">Автоматически (указывать не нужно)</td>
+                <td class="p-4 text-center text-sm">Налог уже удержан работодателем; сама по себе зарплата обязанности не создаёт</td>
               </tr>
               <tr>
                 <td class="p-4 font-semibold">Срок подачи</td>
-                <td class="p-4 text-center text-sm">До 15 сентября года входа</td>
-                <td class="p-4 text-center text-sm">До 15 сентября ежегодно</td>
+                <td class="p-4 text-center text-sm">До 15 сентября года, в котором возникла обязанность (ст. 424)</td>
+                <td class="p-4 text-center text-sm">До 15 сентября года, следующего за отчетным (ст. 418); налог — до 25 сентября (ст. 419)</td>
               </tr>
               <tr class="bg-surface-muted">
                 <td class="p-4 font-semibold">Зарубежные счета</td>
-                <td class="p-4 text-center">Обязательно</td>
-                <td class="p-4 text-center">Обязательно</td>
+                <td class="p-4 text-center">Если в сумме больше 1 000 МРП</td>
+                <td class="p-4 text-center">Если в сумме больше 1 000 МРП на 31 декабря</td>
               </tr>
               <tr>
                 <td class="p-4 font-semibold">Наличные</td>
@@ -124,7 +124,7 @@ export const meta = {
 
       <section>
         <h2 class="text-2xl font-bold text-text mb-6">Что указывать в форме 250.00 (для тех, кто еще не сдал)</h2>
-        <p class="mb-6">Если вы подпадаете под обязательство (например, купили иностранные акции), в 250-й форме нужно зафиксировать:</p>
+        <p class="mb-6">Если вы подпадаете под обязательство (например, у вас есть иностранные акции или счет у зарубежного брокера), в 250-й форме по ст. 423 НК нужно отразить:</p>
         <div class="grid md:grid-cols-2 gap-4">
           <div class="p-5 border border-border rounded-panel">
             <p class="font-bold text-text mb-2">Имущество за рубежом</p>
@@ -132,44 +132,44 @@ export const meta = {
           </div>
           <div class="p-5 border border-border rounded-panel">
             <p class="font-bold text-text mb-2">Наличные деньги</p>
-            <p class="text-sm text-muted">Сумма до 10 000 МРП (~42.4 млн ₸). Суммы сверх этого в декларации не признаются.</p>
+            <p class="text-sm text-muted">Указываются в сумме не более 10 000 МРП — 43 250 000 ₸ при декларации, подаваемой в 2027 году (МРП на 31.12.2026 — 4 325 ₸). Сверх этого предела наличные не отражаются.</p>
           </div>
           <div class="p-5 border border-border rounded-panel">
             <p class="font-bold text-text mb-2">Иностранные счета</p>
-            <p class="text-sm text-muted">Деньги в зарубежных банках, если общая сумма превышает 1 000 МРП (~4.2 млн ₸).</p>
+            <p class="text-sm text-muted">Деньги в зарубежных банках, если общая сумма превышает 1 000 МРП (4 325 000 ₸ при МРП 4 325 ₸), а также деньги на иностранных брокерских счетах.</p>
           </div>
           <div class="p-5 border border-border rounded-panel">
             <p class="font-bold text-text mb-2">Инвестиции</p>
-            <p class="text-sm text-muted">Акции, облигации, доли в зарубежных ТОО и криптоактивы.</p>
+            <p class="text-sm text-muted">Ценные бумаги, доли в зарубежных компаниях, цифровые активы, инвестиционное золото.</p>
           </div>
         </div>
       </section>
 
       <section>
-        <h2 class="text-2xl font-bold text-text mb-6">Упрощенная 270.00 в 2026 году</h2>
-        <p class="mb-6">Теперь декларация стала короче. Государство уже знает о вашей зарплате в РК, поэтому фокус сместился на другие вещи:</p>
+        <h2 class="text-2xl font-bold text-text mb-6">Что важно в 270.00 по новому Кодексу</h2>
+        <p class="mb-6">Налог с зарплаты в РК удерживает работодатель, поэтому основное внимание в 270.00 — на доходах, с которых налог никто не удержал, и на имуществе:</p>
 
         <div class="bg-surface-muted p-8 rounded-panel">
           <div class="space-y-6">
             <div class="flex gap-4">
               <span class="bg-accent text-on-accent font-black w-8 h-8 rounded-panel flex items-center justify-center shrink-0 text-sm">1</span>
               <div>
-                <p class="font-bold">Доходы из-за границы</p>
-                <p class="text-base text-muted">Дивиденды по иностранным акциям, доходы от зарубежной аренды или фриланса.</p>
+                <p class="font-bold">Доходы без удержания налога</p>
+                <p class="text-base text-muted">Дивиденды по иностранным акциям, аренда, доход от зарубежных заказчиков, прибыль от продажи имущества и цифровых активов. Ставка ИПН — 10%, с превышения 8 500 МРП за год — 15% (ст. 363).</p>
               </div>
             </div>
             <div class="flex gap-4">
               <span class="bg-accent text-on-accent font-black w-8 h-8 rounded-panel flex items-center justify-center shrink-0 text-sm">2</span>
               <div>
                 <p class="font-bold">Приобретение имущества</p>
-                <p class="text-base text-muted">Если вы купили недвижимость, транспорт или ценные бумаги в отчетном году (в РК или за рубежом).</p>
+                <p class="text-base text-muted">Если за год вы купили недвижимость, транспорт, ценные бумаги, доли и т.п. в РК или за рубежом на сумму больше 20 000 МРП (86,5 млн ₸ за 2026 год) — пп. 6 п. 1 ст. 417.</p>
               </div>
             </div>
             <div class="flex gap-4">
               <span class="bg-accent text-on-accent font-black w-8 h-8 rounded-panel flex items-center justify-center shrink-0 text-sm">3</span>
               <div>
                 <p class="font-bold">Источники средств</p>
-                <p class="text-base text-muted">Важнейший пункт: нужно пояснить, на какие деньги сделаны крупные покупки (накопления, займы, продажа других активов).</p>
+                <p class="text-base text-muted">Госслужащие, руководители и участники компаний, а также те, кто купил имущество дороже 20 000 МРП, указывают, на какие деньги сделаны покупки (п. 4 ст. 417). Долги между физлицами учитываются только при нотариально удостоверенном договоре.</p>
               </div>
             </div>
           </div>
@@ -180,13 +180,13 @@ export const meta = {
         <h2 class="text-2xl font-bold text-text mb-4">Риски и ответственность</h2>
         <ul class="space-y-4 text-text">
           <li>
-            <strong>Скрытие зарубежных счетов</strong> — автоматический обмен данными между странами (OECD) позволяет налоговой видеть ваши счета за границей.
+            <strong>Скрытие зарубежных активов</strong> — налоговые органы получают сведения от регистрирующих органов, банков и по международному обмену информацией, поэтому «забытый» зарубежный счет может всплыть при проверке.
           </li>
           <li>
-            <strong>Несоответствие расходов доходам</strong> — если вы официально зарабатываете 200к, но купили Porsche, форма 270.00 выявит это расхождение.
+            <strong>Несоответствие расходов доходам</strong> — если покупки явно превышают задекларированные доходы, это повод для вопросов со стороны налоговой.
           </li>
           <li>
-            <strong>Игнорирование статуса ИП</strong> — даже если ИП не работает, вы обязаны сдавать 270.00 как руководитель бизнеса.
+            <strong>Недостоверные сведения</strong> — по ст. 272 КоАП сначала предупреждение, при повторе в течение года — штраф 3 МРП; если занижен налог, доначисляются налог и пеня.
           </li>
         </ul>
       </section>
@@ -196,17 +196,17 @@ export const meta = {
         <div class="bg-text text-on-accent p-8 rounded-panel">
           <div class="text-center">
             <p class="eyebrow mb-2">Крайний срок подачи деклараций</p>
-            <p class="text-5xl font-black text-accent">15 сентября 2026</p>
-            <p class="text-muted mt-4">Отчетный период: за весь 2025 год</p>
+            <p class="text-5xl font-black text-accent">15 сентября 2027</p>
+            <p class="text-muted mt-4">Отчетный период: за весь 2026 год. Уплата ИПН — до 25 сентября 2027</p>
           </div>
           <div class="grid grid-cols-2 gap-4 mt-8 text-sm">
             <div class="bg-surface/10 p-4 rounded-panel">
               <p class="text-accent font-bold">1 МРП 2026</p>
-              <p class="text-on-accent mt-1">4 244 ₸</p>
+              <p class="text-on-accent mt-1">4 325 ₸ (в 2027 — 4 693 ₸)</p>
             </div>
             <div class="bg-surface/10 p-4 rounded-panel">
               <p class="text-accent font-bold">Штраф за просрочку</p>
-              <p class="text-on-accent mt-1">15 МРП (~63 660 ₸) после предупреждения</p>
+              <p class="text-on-accent mt-1">Сначала предупреждение, при повторе в течение года — 15 МРП (ст. 272 КоАП)</p>
             </div>
           </div>
         </div>
@@ -214,8 +214,8 @@ export const meta = {
 
       <div class="bg-accent text-on-accent p-8 rounded-panel text-center">
         <h3 class="text-2xl font-bold mb-4">Сомневаетесь, нужно ли вам сдавать отчет?</h3>
-        <p class="opacity-90 mb-6">Зайдите в мобильное приложение <strong>e-Salyq Azamat</strong> в раздел «Налоговый кошелек» → «Предстоящие платежи/обязательства». Система сама подскажет, ждет ли государство от вас форму.</p>
-        <p class="text-sm opacity-75">Помните: лучше сдать «пустую» декларацию, чем получить арест счетов за её отсутствие.</p>
+        <p class="opacity-90 mb-6">Сверьтесь с перечнем оснований в ст. 417 и 422 НК. Сведения о вашем имуществе, остатках на счетах и доходах налоговая размещает в кабинете налогоплательщика до 1 июня (п. 5 ст. 422) — их удобно проверить в Кабинете налогоплательщика или в приложении <strong>e-Salyq Azamat</strong>.</p>
+        <p class="text-sm opacity-75">Помните: если декларацию не сдать, это считается подтверждением, что у вас нет облагаемых самостоятельно доходов и подлежащего отражению имущества (п. 8 ст. 417), — при обнаружении обратного последуют доначисления и штрафы.</p>
       </div>
 
     </div>
@@ -224,7 +224,7 @@ export const meta = {
       name="Редакция MyTaxes.kz"
       role="Автор материала · MyTaxes.kz"
       photo="/author.webp"
-      updated="Май 2026"
+      updated="Декабрь 2026"
     />
 
   </article>

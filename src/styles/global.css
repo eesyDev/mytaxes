@@ -102,6 +102,42 @@ button, input:not([type="radio"]), select, textarea {
 .article-page main > article h2 { font-size: 1.5em; }
 .article-page main > article h3 { font-size: 1.2em; }
 .article-page main > article h4 { font-size: 1em; }
+/* One type scale for every article. Older pages carry Tailwind size,
+   leading and weight utilities; these unlayered rules override them so
+   body text, headings and callouts match the newer TaxArticle pages. */
+.article-page main > article :is(.text-base, .text-lg, .text-xl):not(h1, h2, h3, h4) {
+  font-size: 1em;
+}
+.article-page main > article :is(.text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl):not(h1, h2, h3, h4) {
+  font-size: 1.25em;
+  line-height: 1.35;
+}
+.article-page main > article :is(.leading-relaxed, .leading-tight, .leading-snug, .leading-loose) {
+  line-height: inherit;
+}
+.article-page main > article :is(h1, h2, h3, h4) {
+  font-style: normal;
+}
+.article-page main > article .font-black {
+  font-weight: 700;
+}
+.article-page main > article :is(.tracking-tight, .tracking-tighter) {
+  letter-spacing: normal;
+}
+/* Phones: 18px/1.7 serif gives ~35 characters per line on a 375px screen. */
+@media (max-width: 640px) {
+  .article-page main > article {
+    font-size: 16.5px;
+    line-height: 1.6;
+  }
+  .article-page main > article h1 {
+    font-size: 1.75rem;
+    line-height: 1.22;
+  }
+  .article-page main > article h2 { font-size: 1.35em; }
+  .article-page main > article h3 { font-size: 1.15em; }
+  .article-page main > article :is(h2, h3, h4) { margin-block: 1.6em .5em; }
+}
 .article-page main > article p { margin-bottom: 1em; }
 .article-page main > article :is(table, button, input, select, .eyebrow) {
   font-family: var(--font-sans);

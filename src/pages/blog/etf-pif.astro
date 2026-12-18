@@ -4,7 +4,7 @@ import AuthorBlock from '../../components/AuthorBlock.astro'
 
 export const meta = {
   title: 'Налоги на ETF и ПИФы в Казахстане 2026: как считать и что декларировать',
-  description: 'Как облагаются налогом ETF и ПИФы в Казахстане. Когда возникает налог, как работают аккумулирующие фонды и как подать отчетность в 2026 году.',
+  description: 'Как облагаются налогом ETF и ПИФы в Казахстане по новому Налоговому кодексу. Когда возникает налог, как работают аккумулирующие фонды, льготы KASE/AIX и декларация 270.00.',
   category: 'Физлица · Инвестиции',
 }
 ---
@@ -15,7 +15,7 @@ export const meta = {
   article={{
     authorName: 'Редакция MyTaxes.kz',
     datePublished: '2026-01-01',
-    dateModified: '2026-05-01',
+    dateModified: '2026-12-18',
   }}
 >
 
@@ -44,18 +44,18 @@ export const meta = {
             <h3 class="font-black text-accent text-xl mb-3">ETF (Биржевой фонд)</h3>
             <p class="text-sm text-text mb-3">Считается ценной бумагой. Если купили через зарубежного брокера (IB, Saxo) — налоги платите сами.</p>
             <ul class="text-sm space-y-1 text-muted">
-              <li>→ Налог при продаже: 10% от прибыли</li>
-              <li>→ Налог на дивиденды: 10% (с учетом зачета)</li>
+              <li>→ Налог при продаже: 10% от прибыли (15% с части годового дохода свыше 8 500 МРП)</li>
+              <li>→ Налог на дивиденды: 5% (иностранный налог зачитывается в пределах этой суммы)</li>
               <li>→ Отчетность: Форма 270.00</li>
             </ul>
           </div>
           <div class="bg-accent-soft p-6 rounded-panel border border-border">
             <h3 class="font-black text-accent text-xl mb-3">ПИФ (Казахстанский)</h3>
-            <p class="text-sm text-text mb-3">Управляющая компания (УК) сама выступает налоговым агентом в большинстве случаев.</p>
+            <p class="text-sm text-text mb-3">Паи открытых и интервальных ПИФов имеют отдельную льготу в Налоговом кодексе.</p>
             <ul class="text-sm space-y-1 text-muted">
-              <li>→ Налог при выходе: 10% (удержит УК)</li>
-              <li>→ Льготы: возможны при торговле на KASE/AIX</li>
-              <li>→ Отчетность: только фиксация владения паями</li>
+              <li>→ Прирост стоимости при реализации паев открытых и интервальных ПИФов не облагается ИПН (ст. 400 п.1 пп.3 НК РК)</li>
+              <li>→ Паи закрытых ПИФов под эту льготу не подпадают</li>
+              <li>→ Отчетность: уточняйте у УК, нужна ли вам 270.00 по другим основаниям</li>
             </ul>
           </div>
         </div>
@@ -73,7 +73,7 @@ export const meta = {
             <p class="text-sm text-text">Фонд не платит вам кэш, а реинвестирует дивиденды внутрь себя. Цена пая растет быстрее.</p>
             <div class="bg-surface p-4 rounded-panel mt-3 border border-border">
               <p class="text-xs font-bold text-positive mb-1">Ваш профит:</p>
-              <p class="text-xs text-muted">Пока вы не продали пай, налогового события нет. Вам не нужно ежегодно отражать копейки дивидендов в декларации 270.00.</p>
+              <p class="text-xs text-muted">Пока вы не продали пай, дохода нет. Дивиденды отражать не нужно, но сами паи иностранного фонда на 31 декабря все равно указываются в декларации 270.00.</p>
             </div>
           </div>
           <div class="bg-note-bg p-6 rounded-panel">
@@ -81,7 +81,7 @@ export const meta = {
             <p class="text-sm text-text">Фонд «капает» вам на счет живыми деньгами (дивидендами).</p>
             <div class="bg-surface p-4 rounded-panel mt-3 border border-note-border">
               <p class="text-xs font-bold text-text mb-1">Ваша обязанность:</p>
-              <p class="text-xs text-muted">Каждую выплату нужно пересчитать в тенге и внести в ежегодную декларацию, даже если сумма всего $1.</p>
+              <p class="text-xs text-muted">Все выплаты за год нужно пересчитать в тенге по среднегодовому курсу Нацбанка и внести в декларацию 270.00, даже если сумма всего $1.</p>
             </div>
           </div>
         </div>
@@ -90,7 +90,7 @@ export const meta = {
       <section>
         <h2 class="text-2xl font-bold text-text mb-6">Льготы на KASE и AIX: ловушка для инвестора</h2>
         <p>
-          Многие помнят старое правило: «На KASE налогов нет». В 2026 году всё немного сложнее:
+          Многие помнят правило: «На KASE налогов нет». По новому Налоговому кодексу оно работает только при соблюдении условий:
         </p>
 
         <div class="bg-surface-muted p-8 rounded-panel mt-6">
@@ -98,15 +98,15 @@ export const meta = {
             <div class="flex gap-4">
               <span class="font-black text-accent shrink-0">1.</span>
               <div>
-                <p class="font-bold">Критерий активных торгов</p>
-                <p class="text-muted text-base">Доход от продажи паев ETF на казахстанских биржах освобождается от налога только в том случае, если по бумаге за месяц были активные сделки (объем и количество сделок устанавливается биржей).</p>
+                <p class="font-bold">Официальный список и открытые торги</p>
+                <p class="text-muted text-base">Прирост стоимости освобождается, только если бумага продана методом открытых торгов на фондовой бирже, работающей в Казахстане (KASE, AIX), и на день продажи находится в ее официальном списке (ст. 400 п.1 пп.6 НК РК; для AIX также действует Конституционный закон о МФЦА). Тот же ETF, купленный и проданный на NYSE через зарубежного брокера, облагается в общем порядке. Для дивидендов по бумагам из официального списка дополнительно действуют критерии торгов, установленные Правительством (ст. 436 пп.13).</p>
               </div>
             </div>
             <div class="flex gap-4">
               <span class="font-black text-accent shrink-0">2.</span>
               <div>
                 <p class="font-bold">Локальные ПИФы</p>
-                <p class="text-muted text-base">Если вы владеете паями казахстанского ПИФа более 3 лет, при определенных условиях доход при погашении может быть освобожден от ИПН. Обязательно берите справку у своей УК (Halyk Finance, BCC Invest и др.).</p>
+                <p class="text-muted text-base">Срок владения для льготы по паям открытых и интервальных ПИФов не установлен (ст. 400 п.1 пп.3 НК РК). Уточняйте у своей УК (Halyk Finance, BCC Invest и др.) тип фонда и порядок налогообложения при выкупе паев и сохраняйте документы о покупке и погашении.</p>
               </div>
             </div>
           </div>
@@ -122,15 +122,15 @@ export const meta = {
           </div>
           <div class="p-8 space-y-3 text-base">
             <div class="flex justify-between border-b pb-3">
-              <span class="text-muted">Покупка (курс 480 ₸)</span>
-              <span class="font-bold">5 000 000 ₸</span>
+              <span class="text-muted">Покупка с комиссией</span>
+              <span class="font-bold">$10 000</span>
             </div>
             <div class="flex justify-between border-b pb-3">
-              <span class="text-muted">Продажа (курс 510 ₸)</span>
-              <span class="font-bold text-positive">6 500 000 ₸</span>
+              <span class="text-muted">Продажа</span>
+              <span class="font-bold text-positive">$13 000</span>
             </div>
             <div class="flex justify-between border-b pb-3 italic text-muted">
-              <span>Чистый прирост (в тенге)</span>
+              <span>Прирост $3 000 × среднегодовой курс 500 ₸</span>
               <span>1 500 000 ₸</span>
             </div>
             <div class="flex justify-between pt-2 text-xl font-black">
@@ -139,24 +139,24 @@ export const meta = {
             </div>
           </div>
         </div>
-        <p class="text-sm text-muted mt-3">Важно: Если курс доллара вырос, вы платите налог не только с роста цены фонда, но и с «курсовой разницы». В Казахстане доход считается только в национальной валюте.</p>
+        <p class="text-sm text-muted mt-3">Важно: по новому Налоговому кодексу прирост по бумагам в валюте считается в той же валюте, а затем пересчитывается в тенге по среднеарифметическому официальному курсу за год продажи (ст. 382 п.7 НК РК). Курсовая разница между датой покупки и продажи сама по себе налог не создает. Ставка 10% — если общий облагаемый доход за год (вместе с зарплатой) не превышает 8 500 МРП; с превышения — 15%.</p>
       </section>
 
       <section>
         <h2 class="text-2xl font-bold text-text mb-6">Как и когда подавать отчет?</h2>
-        <p class="mb-4">В 2026 году вы подаете декларацию за прошлый 2025 год:</p>
+        <p class="mb-4">Декларация подается в году, следующем за годом продажи. За доходы 2026 года — в 2027-м:</p>
         <ul class="space-y-4 list-none pl-0">
           <li class="flex items-center gap-3 p-4 bg-surface-muted rounded-panel">
             <div class="w-10 h-10 bg-accent text-on-accent rounded-panel flex items-center justify-center font-bold">1</div>
-            <span><strong>Форма:</strong> 270.00 (Всеобщая декларация)</span>
+            <span><strong>Форма:</strong> 270.00 (декларация о доходах и имуществе)</span>
           </li>
           <li class="flex items-center gap-3 p-4 bg-surface-muted rounded-panel">
             <div class="w-10 h-10 bg-accent text-on-accent rounded-panel flex items-center justify-center font-bold">2</div>
-            <span><strong>Срок сдачи:</strong> До 15 сентября 2026 года</span>
+            <span><strong>Срок сдачи:</strong> до 15 сентября 2027 года (ст. 418 НК РК)</span>
           </li>
           <li class="flex items-center gap-3 p-4 bg-surface-muted rounded-panel">
             <div class="w-10 h-10 bg-accent text-on-accent rounded-panel flex items-center justify-center font-bold">3</div>
-            <span><strong>Срок уплаты налога:</strong> До 10 апреля года, следующего за отчетным (рекомендуется платить раньше сдачи декларации)</span>
+            <span><strong>Срок уплаты налога:</strong> до 25 сентября 2027 года (ст. 419 НК РК)</span>
           </li>
         </ul>
       </section>
@@ -166,11 +166,11 @@ export const meta = {
         <div class="grid md:grid-cols-2 gap-6 opacity-90">
           <div>
             <p class="font-bold text-accent mb-2">Минимизация отчетов</p>
-            <p class="text-sm">Покупайте <strong>Accumulating ETF</strong>. Это избавит вас от необходимости высчитывать копеечные налоги с ежеквартальных дивидендов.</p>
+            <p class="text-sm">Рассмотрите <strong>Accumulating ETF</strong>. Это избавит вас от необходимости высчитывать копеечные налоги с ежеквартальных дивидендов (сами паи в 270.00 указывать все равно нужно).</p>
           </div>
           <div>
-            <p class="font-bold text-accent mb-2">Валютный контроль</p>
-            <p class="text-sm">Сохраняйте брокерские отчеты о покупке! Без подтверждения цены покупки налоговая может заставить вас платить 10% со всей суммы продажи, а не с прибыли.</p>
+            <p class="font-bold text-accent mb-2">Документы о покупке</p>
+            <p class="text-sm">Сохраняйте брокерские отчеты о покупке! Без документального подтверждения первоначальная стоимость бумаг признается равной нулю (ст. 387 п.6 НК РК) — и налог придется платить со всей суммы продажи, а не с прибыли.</p>
           </div>
         </div>
       </section>
@@ -181,7 +181,7 @@ export const meta = {
       name="Редакция MyTaxes.kz"
       role="Автор материала · MyTaxes.kz"
       photo="/author.webp"
-      updated="Май 2026"
+      updated="Декабрь 2026"
     />
 
   </article>
