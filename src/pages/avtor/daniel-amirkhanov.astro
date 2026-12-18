@@ -1,0 +1,44 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { author, hasAuthorPage } from '../../config/author'
+
+const modules = import.meta.glob('../blog/*.astro', { eager: true })
+const posts = Object.entries(modules)
+  .filter(([, mod]) => mod.meta && mod.meta.draft !== true && mod.meta.authorName === author.name)
+  .map(([path, mod]) => ({ title: mod.meta.title, slug: path.replace('../blog/', '').replace('.astro', '') }))
+  .sort((a, b) => a.title.localeCompare(b.title, 'ru'))
+---
+<Layout
+  title={`${author.name} — автор MyTaxes.kz`}
+  description={`${author.name}: ${author.role ? author.role.toLowerCase() + ', ' : ''}автор материалов MyTaxes.kz о налогах Казахстана.`}
+  pageType="ProfilePage"
+  person
+  noindex={!hasAuthorPage}
+  breadcrumbs={[{ name: 'Главная', item: '/' }, { name: 'Авторы' }, { name: author.name }]}
+>
+  <article class="prose prose-slate max-w-3xl mx-auto">
+    <div class="not-prose flex items-center gap-5 mb-8">
+      {author.photo && <img src={author.photo} alt={author.name} width="96" height="96" class="w-24 h-24 rounded-full object-cover" />}
+      <div>
+        <h1 class="font-editorial text-3xl font-bold">{author.name}</h1>
+        {author.role && <p class="text-muted mt-1">{author.role}</p>}
+      </div>
+    </div>
+    {author.bio.map((paragraph) => <p>{paragraph}</p>)}
+    {author.credentials.length > 0 && (
+      <>
+        <h2>Квалификация</h2>
+        <ul>{author.credentials.map((c) => <li>{c}</li>)}</ul>
+      </>
+    )}
+    {author.sameAs.length > 0 && (
+      <>
+        <h2>Профили</h2>
+        <ul>{author.sameAs.map((url) => <li><a href={url} rel="me noopener" target="_blank">{url.replace(/^https?:\/\//, '')}</a></li>)}</ul>
+      </>
+    )}
+    <h2>Материалы автора</h2>
+    <ul>{posts.map((p) => <li><a href={`/blog/${p.slug}`}>{p.title}</a></li>)}</ul>
+    <p>Как мы проверяем материалы — в <a href="/methodology">методике</a>.</p>
+  </article>
+</Layout>
