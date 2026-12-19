@@ -36,6 +36,9 @@ const dates: Readonly<Record<string, ArticleDates>> = {
   'dohod-v-inostrannoy-valyute-deklaraciya': { published: '2026-09-23', updated: '2026-12-18' },
   'inflyaciya-kurs-tenge-rashody-nalogi': { published: '2026-09-23', updated: '2026-12-18' },
   'prodazha-kvartiry-avto': { published: '2026-06-01', updated: '2026-12-18' },
+  'kak-zakryt-ip-2027': { published: '2026-12-19', updated: '2026-12-19' },
+  'peni-za-prosrochku-naloga-2027': { published: '2026-12-19', updated: '2026-12-19' },
+  'nasledstvo-nalogi-2027': { published: '2026-12-19', updated: '2026-12-19' },
 }
 
 // TODO(owner): supply publication/revision dates for the other 13 articles.
