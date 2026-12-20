@@ -33,9 +33,9 @@ const sortedPosts = posts
   <h1 class="text-3xl font-bold mb-2">Статьи о налогах</h1>
   <p class="text-muted mb-10">Понятно о налогах в Казахстане. Без воды.</p>
 
-  <div class="space-y-4">
+  <div class="space-y-4" data-post-list>
     {sortedPosts.map(post => (
-      <a href={`/blog/${post.slug}`} class="group flex gap-4 border border-border rounded-panel p-6 hover:border-border transition-all">
+      <a href={`/blog/${post.slug}`} data-post class="group flex gap-4 border border-border rounded-panel p-6 hover:border-border transition-all">
         <div class="flex-1">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span class="eyebrow">{post.category}</span>
@@ -61,5 +61,54 @@ const sortedPosts = posts
       </a>
     ))}
   </div>
+
+  <div data-post-more hidden class="mt-8 flex flex-col items-center gap-3">
+    <div data-post-sentinel aria-hidden="true" class="h-px w-full"></div>
+    <button type="button" data-post-more-button class="rounded-panel border border-border px-5 py-2 text-sm text-muted hover:text-accent-hover transition-colors">
+      Показать ещё
+    </button>
+    <p data-post-status class="sr-only" aria-live="polite"></p>
+  </div>
+
+  <script>
+    const PAGE_SIZE = 10
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-post-list] [data-post]'))
+    const more = document.querySelector<HTMLElement>('[data-post-more]')
+    const button = document.querySelector<HTMLButtonElement>('[data-post-more-button]')
+    const sentinel = document.querySelector<HTMLElement>('[data-post-sentinel]')
+    const status = document.querySelector<HTMLElement>('[data-post-status]')
+
+    if (more && button && sentinel && items.length > PAGE_SIZE) {
+      let shown = PAGE_SIZE
+      items.slice(shown).forEach((el) => { el.hidden = true })
+      more.hidden = false
+
+      let observer: IntersectionObserver | undefined
+
+      const showNext = () => {
+        const next = Math.min(shown + PAGE_SIZE, items.length)
+        items.slice(shown, next).forEach((el) => { el.hidden = false })
+        shown = next
+        if (status) status.textContent = `Показано статей: ${shown} из ${items.length}`
+        if (shown >= items.length) {
+          observer?.disconnect()
+          more.hidden = true
+        }
+      }
+
+      button.addEventListener('click', () => {
+        const firstNew = items[shown]
+        showNext()
+        firstNew?.focus()
+      })
+
+      if ('IntersectionObserver' in window) {
+        observer = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) showNext()
+        }, { rootMargin: '400px 0px' })
+        observer.observe(sentinel)
+      }
+    }
+  </script>
 
 </Layout>
