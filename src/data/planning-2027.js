@@ -1,13 +1,12 @@
-// Предварительный сценарий. Не импортировать в действующие калькуляторы 2026 года.
-// После подписания бюджета сверить показатели с законом, обновить статус и дату.
+// Показатели 2027 года по закону о республиканском бюджете от 30.11.2026 № 14-І, ст. 8.
+// Не импортировать в действующие калькуляторы 2026 года: они считают 2026 год.
 export const PLANNING_2027 = {
   mrp: 4693,
   mzp: 110000,
   opvr: 0.045,
-  checkedAt: '2026-11-17',
-  status: 'project',
-  budgetSource: 'https://legalacts.egov.kz/npa/view?id=15900691',
-  mzpSource: 'https://primeminister.kz/assets/media/ism-realizaciia-poslaniia.pdf',
+  checkedAt: '2026-12-20',
+  status: 'approved',
+  budgetSource: 'https://adilet.zan.kz/rus/docs/Z2600000014',
 };
 
 export const money = (value) => `${Math.round(value).toLocaleString('ru-KZ')} ₸`;
