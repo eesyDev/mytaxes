@@ -6,6 +6,9 @@ export interface ArticleDates {
 // Display dates only. Existing Open Graph and JSON-LD values are unchanged.
 // These values come from the article sources and the history audited in phase 0.
 const dates: Readonly<Record<string, ArticleDates>> = {
+  'nalogovoe-rezidentstvo-2027': { published: '2026-12-20', updated: '2026-12-20' },
+  'dogovor-gph-nalogi-2027': { published: '2026-12-20', updated: '2026-12-20' },
+  'prodazhi-kaspi-marketpleysy-nalogi-2027': { published: '2026-12-20', updated: '2026-12-20' },
   'arenda-kvartiry-nalog-2027': { published: '2026-12-17', updated: '2026-12-17' },
   'frilanser-inostrannye-zakazchiki-2027': { published: '2026-12-17', updated: '2026-12-17' },
   'depozity-keshbek-vyigryshi-nalog-2027': { published: '2026-12-17', updated: '2026-12-17' },
@@ -23,10 +26,10 @@ const dates: Readonly<Record<string, ArticleDates>> = {
   'porog-nds-2027': { published: '2026-12-03', updated: '2026-12-13' },
   'nalogovyy-kalendar-yanvar-2027': { published: '2026-12-06', updated: '2026-12-13' },
   'nalogovaya-registraciya-s-15-dekabrya-2026': { published: '2026-12-12', updated: '2026-12-12' },
-  'forma-910-2-polugodie-2026': { published: '2026-11-17', updated: '2026-11-17' },
-  'ipn-2027': { published: '2026-11-17', updated: '2026-11-17' },
+  'forma-910-2-polugodie-2026': { published: '2026-11-17', updated: '2026-12-20' },
+  'ipn-2027': { published: '2026-11-17', updated: '2026-12-20' },
   'mrp-2027': { published: '2026-11-17', updated: '2026-12-13' },
-  'mzp-2027': { published: '2026-11-17', updated: '2026-11-17' },
+  'mzp-2027': { published: '2026-11-17', updated: '2026-12-20' },
   'snr-2026': { published: '2026-10-10', updated: '2026-10-10' },
   'oklad-ot-summy-na-ruki': { published: '2026-10-10', updated: '2026-10-10' },
   'pochemu-raschet-zarplaty-otlichaetsya': { published: '2026-10-10', updated: '2026-10-10' },
