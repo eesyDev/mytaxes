@@ -6,6 +6,12 @@ export interface ArticleDates {
 // Display dates only. Existing Open Graph and JSON-LD values are unchanged.
 // These values come from the article sources and the history audited in phase 0.
 const dates: Readonly<Record<string, ArticleDates>> = {
+  'nalogi-chto-izmenitsya-2027': { published: '2026-12-21', updated: '2026-12-21' },
+  'uvedomlenie-iz-nalogovoy-chto-delat': { published: '2026-12-21', updated: '2026-12-21' },
+  'kuda-uhodit-zarplata-2027': { published: '2026-12-21', updated: '2026-12-21' },
+  'ip-ili-too-2027': { published: '2026-12-21', updated: '2026-12-21' },
+  'pervyy-sotrudnik-ip-2027': { published: '2026-12-21', updated: '2026-12-21' },
+  'nalogi-blogerov-2027': { published: '2026-12-21', updated: '2026-12-21' },
   'dropshipping-nalogi-2027': { published: '2026-12-20', updated: '2026-12-20' },
   'onlayn-shkoly-kursy-nalogi-2027': { published: '2026-12-20', updated: '2026-12-20' },
   'nalogovoe-rezidentstvo-2027': { published: '2026-12-20', updated: '2026-12-20' },
@@ -21,7 +27,7 @@ const dates: Readonly<Record<string, ArticleDates>> = {
   'transportnyy-nalog-2027': { published: '2026-12-16', updated: '2026-12-16' },
   'nalog-na-imushchestvo-fizlic-2027': { published: '2026-12-16', updated: '2026-12-16' },
   'nalogovyy-kalendar-fevral-2027': { published: '2026-12-15', updated: '2026-12-15' },
-  'ip-za-sebya-2027': { published: '2026-12-15', updated: '2026-12-15' },
+  'ip-za-sebya-2027': { published: '2026-12-15', updated: '2026-12-21' },
   'samozanyatye-2027': { published: '2026-12-15', updated: '2026-12-15' },
   // Publication dates supplied by the owner.
   'edinyy-platezh-2027': { published: '2026-12-01', updated: '2026-12-13' },
