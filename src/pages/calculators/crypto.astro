@@ -1,139 +1,41 @@
 ---
-import Layout from '../../layouts/Layout.astro'
-
-const mrp = 3932; // 2026 год
+import CalcShell from '../../components/CalcShell.astro'
+import YearSwitch from '../../components/YearSwitch.astro'
+const faqs = [
+  { q: 'Какой налог на криптовалюту в Казахстане?', a: 'ИПН 10% с прироста: цена продажи минус подтверждённая цена покупки. С годового дохода свыше 8 500 МРП — 15% на превышение.' },
+  { q: 'Облагается ли вывод денег на карту?', a: 'Нет. Налог возникает при продаже цифрового актива с прибылью, а не при переводе денег.' },
+  { q: 'Можно ли зачесть убыток по одной монете?', a: 'Прямой нормы о таком зачёте для физлиц в кодексе мы не нашли. Считайте каждую сделку отдельно.' },
+  { q: 'Нужна ли декларация?', a: 'Да, форма 270.00, если был прирост от продажи или на 31 декабря у вас есть цифровые активы.' },
+]
 ---
-
-<Layout
-  title="Калькулятор налога на криптовалюту — Казахстан 2026"
-  description="Рассчитайте ИПН с дохода от криптовалюты в Казахстане. Актуальные ставки и правила налогообложения 2026 года."
-  calculator={{
-    name: 'Калькулятор налога на криптовалюту — Казахстан 2026',
-    description: 'Рассчитайте ИПН с дохода от криптовалюты в Казахстане. Актуальные ставки и правила налогообложения 2026 года.',
-  }}
+<CalcShell
+  title="Калькулятор налога на криптовалюту 2026–2027 — Казахстан"
+  description="Рассчитайте ИПН с продажи криптовалюты в Казахстане: 10% с прироста и 15% с дохода выше 8 500 МРП. Показатели 2026 и 2027 годов."
+  heading="Калькулятор налога на криптовалюту"
+  subheading="ИПН с прироста стоимости при продаже цифровых активов."
+  active="crypto" faqs={faqs}
 >
-  <div class="max-w-6xl mx-auto px-4 py-12 font-sans selection:bg-accent-soft">
+  <Fragment slot="inputs">
+    <div class="calc-field"><span class="calc-label">Год продажи</span><YearSwitch label="Год продажи" /></div>
+    <div class="calc-field"><label for="buy">Цена покупки, ₸</label><input id="buy" type="number" inputmode="numeric" min="0" value="500000" /><p class="calc-hint">Только то, что можете подтвердить выпиской биржи или чеком.</p></div>
+    <div class="calc-field"><label for="sell">Цена продажи, ₸</label><input id="sell" type="number" inputmode="numeric" min="0" value="800000" /></div>
+    <div class="calc-field"><label for="other">Другой облагаемый доход за год, ₸</label><input id="other" type="number" inputmode="numeric" min="0" value="0" /><p class="calc-hint">Зарплата за вычетом взносов и вычетов, прочие доходы. Нужен для ставки 15%.</p></div>
+  </Fragment>
 
-    <div class="text-center mb-10">
-      <h1 class="text-4xl font-black text-text mb-3 tracking-tight">Налог на крипту</h1>
-      <p class="text-muted font-medium">ИПН 10% с прибыли от продажи / вывода — актуально на 2026 год</p>
-    </div>
-
-    <div class="grid lg:grid-cols-12 gap-10 items-start">
-
-      <div class="lg:col-span-5 space-y-6">
-
-        <div class="bg-surface p-7 rounded-panel border border-border space-y-6">
-          <label class="block eyebrow">Сумма покупки (₸)</label>
-          <input
-            type="number"
-            id="buyAmount"
-            placeholder="Например: 500 000"
-            class="w-full bg-surface-muted border-none rounded-panel px-5 py-4 text-3xl font-black focus:ring-2 focus:ring-accent outline-none transition-all"
-          />
-        </div>
-
-        <div class="bg-surface p-7 rounded-panel border border-border space-y-6">
-          <label class="block eyebrow">Сумма продажи / вывода (₸)</label>
-          <input
-            type="number"
-            id="sellAmount"
-            placeholder="Например: 800 000"
-            class="w-full bg-surface-muted border-none rounded-panel px-5 py-4 text-3xl font-black focus:ring-2 focus:ring-accent outline-none transition-all"
-          />
-        </div>
-
-        <button
-          id="calcBtn"
-          class="w-full bg-accent hover:bg-accent-hover py-4 rounded-panel transition-all control-label border border-border"
-         text-on-accent>
-          Рассчитать налог
-        </button>
-
-      </div>
-
-      <div class="lg:col-span-7">
-        <div class="bg-surface border border-border rounded-panel p-10 lg:p-14 sticky top-8 overflow-hidden">
-
-          <div class="flex items-center justify-between mb-12">
-            <h2 class="text-2xl font-black text-text tracking-tight">Квитанция</h2>
-            <div class="bg-accent-soft px-5 py-1.5 rounded-panel eyebrow">ИПН 10%</div>
-          </div>
-
-          <div class="space-y-8">
-            <div class="space-y-4">
-              <div class="flex justify-between items-center">
-                <span class="text-muted font-medium">Сумма покупки</span>
-                <span id="out-buy" class="font-bold text-text">0 ₸</span>
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="text-muted font-medium">Сумма продажи</span>
-                <span id="out-sell" class="font-bold text-text">0 ₸</span>
-              </div>
-            </div>
-
-            <div class="pt-6 border-t border-border">
-              <div class="flex justify-between items-center mb-10">
-                <span class="eyebrow">Чистый доход</span>
-                <span id="out-profit" class="text-xl font-black text-text">0 ₸</span>
-              </div>
-              <div class="flex justify-between items-center mb-10">
-                <span class="eyebrow">Налог ИПН (10%)</span>
-                <span id="out-tax" class="text-3xl font-black text-text underline decoration-border underline-offset-8">0 ₸</span>
-              </div>
-            </div>
-
-            <div id="no-tax-msg" class="hidden p-6 bg-surface-muted rounded-panel border border-border text-center">
-              <p class="text-positive font-bold text-sm">Прибыли нет — налог платить не нужно.</p>
-            </div>
-
-            <div class="p-10 bg-text rounded-panel text-on-accent flex flex-col items-center group transition-all hover:scale-[1.02] border border-border">
-              <span class="eyebrow mb-3">Всего к уплате</span>
-              <span id="out-total" class="text-5xl font-black tracking-tighter text-accent">0 ₸</span>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-    </div>
-  </div>
-</Layout>
-
-<style is:global>
-  body { background-color: var(--bg); }
-</style>
-
-<script is:inline>
-  const fmt = (n) => Math.round(n).toLocaleString('ru-KZ') + ' ₸';
-
-  function calculate() {
-    const buy  = parseFloat(document.getElementById('buyAmount').value)  || 0;
-    const sell = parseFloat(document.getElementById('sellAmount').value) || 0;
-
-    document.getElementById('out-buy').textContent  = fmt(buy);
-    document.getElementById('out-sell').textContent = fmt(sell);
-
-    const noTaxMsg = document.getElementById('no-tax-msg');
-
-    if (sell > buy) {
-      const profit = sell - buy;
-      const tax    = profit * 0.10;
-
-      document.getElementById('out-profit').textContent = fmt(profit);
-      document.getElementById('out-tax').textContent    = fmt(tax);
-      document.getElementById('out-total').textContent  = fmt(tax);
-      noTaxMsg.classList.add('hidden');
-    } else {
-      document.getElementById('out-profit').textContent = fmt(0);
-      document.getElementById('out-tax').textContent    = fmt(0);
-      document.getElementById('out-total').textContent  = fmt(0);
-      if (buy > 0 || sell > 0) noTaxMsg.classList.remove('hidden');
-      else noTaxMsg.classList.add('hidden');
-    }
+  <h2>Как посчитать прирост</h2>
+  <p>Если вы покупали и продавали за доллары или USDT, сначала найдите разницу в валюте, а потом переведите её в тенге по среднегодовому официальному курсу года продажи. Обмен одной криптовалюты на другую и оплата криптой тоже считаются продажей.</p>
+  <p>Подробнее — в статье <a href="/blog/oplata-kriptoy-nalogi-2027">«Можно ли платить криптой и как с неё платить налог»</a>. Как заполнить отчёт — в <a href="/blog/270-forma">инструкции к форме 270.00</a>. Ставки установлены ст. 363 <a href="https://adilet.zan.kz/rus/docs/K2500000214">Налогового кодекса</a>.</p>
+</CalcShell>
+<script>
+  import { num, fmt, yearSwitch, showResult, onInput } from '../../lib/calc-ui'
+  import { calculateCrypto } from '../../lib/calculators.js'
+  const year = yearSwitch(run)
+  function run() {
+    const r = calculateCrypto({ year: year(), buy: num('buy'), sell: num('sell'), otherIncome: num('other') })
+    showResult({ label: 'ИПН к уплате', value: fmt(r.tax) }, [
+      ['Прирост стоимости', fmt(r.profit)], ['Остаётся после налога', fmt(r.profit - r.tax), true], ['Порог для ставки 15%', fmt(r.threshold)],
+    ], r.profit === 0 && num('sell') > 0 ? 'Прироста нет, налога тоже. Декларация может понадобиться всё равно.' : '')
   }
-
-  document.getElementById('calcBtn').addEventListener('click', calculate);
-  document.getElementById('buyAmount').addEventListener('input', calculate);
-  document.getElementById('sellAmount').addEventListener('input', calculate);
+  onInput(run)
+  run()
 </script>

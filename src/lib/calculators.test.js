@@ -1,0 +1,101 @@
+// Ожидаемые значения посчитаны вручную по нормам или взяты из статей блога.
+import assert from 'node:assert/strict';
+import { calculateIp, calculateSelfEmployed, calculateSinglePayment, calculateVat, calculateVehicleTax,
+  calculatePension, calculateMaternity, calculateCrypto, SINGLE_PAYMENT } from './calculators.js';
+import { calculateSalary } from './salary-calc.js';
+import { salaryExample, PLANNING_2027 } from '../data/planning-2027.js';
+import { WORKDAYS } from '../data/tax-years.js';
+
+const near = (actual, expected, message) =>
+  assert.ok(Math.abs(actual - expected) < 0.01, `${message ?? ''} ожидалось ${expected}, получено ${actual}`);
+
+const tests = {
+  'Зарплата 2027 совпадает с моделью статей': () => {
+    for (const gross of [150000, 300000, 500000, 1000000]) {
+      const r = calculateSalary({ incomeItems: [{ type: 'salary', amount: gross }],
+        options: { year: 2027, employerMode: 'our', deductions: { ded30: true } } });
+      const e = salaryExample(gross, PLANNING_2027);
+      near(r.naRuki, e.net); near(r.totalCost, e.our); near(r.employer.so, e.so);
+    }
+  },
+  'ИП: минимум за себя 2027 — 29 150 ₸': () => {
+    const r = calculateIp({ year: 2027, income: 400000 });
+    near(r.total - r.tax, 29150); near(r.tax, 16000);
+  },
+  'ИП: полгода равно шести одинаковым месяцам': () => {
+    for (const regime of ['simpl', 'our']) for (const realBase of [false, true]) {
+      const common = { year: 2027, regime, realBase, workers: 2, workerNet: 200000 };
+      const month = calculateIp({ ...common, income: 900000, expenses: 300000 });
+      const half = calculateIp({ ...common, months: 6, income: 5400000, expenses: 1800000 });
+      near(half.total, month.total * 6, regime);
+    }
+  },
+  'ИП: работник добавляет платежи, на ОУР ещё соцналог': () => {
+    const r = calculateIp({ year: 2026, regime: 'our', income: 1000000, workers: 1, workerNet: 250575 });
+    near(r.staffTaxes, 300000 - 250575 + 33000); near(r.socialTax, 3 * 4325);
+  },
+  'ИП: ставка маслихата': () => near(calculateIp({ year: 2026, income: 1000000, rate: 2 }).tax, 20000),
+  'Самозанятый: предел СО и лимит': () => {
+    near(calculateSelfEmployed({ year: 2027, income: 400000 }).total, 16000);
+    near(calculateSelfEmployed({ year: 2027, income: 1407900 }).total, 49937);
+    assert.equal(calculateSelfEmployed({ year: 2027, income: 1407900 }).overLimit, false);
+    assert.equal(calculateSelfEmployed({ year: 2027, income: 1407901 }).overLimit, true);
+  },
+  'Единый платёж: доли дают 100%, пример статьи': () => {
+    for (const y of [2026, 2027]) near(Object.values(SINGLE_PAYMENT[y].shares).reduce((a, b) => a + b), 100);
+    near(calculateSinglePayment({ year: 2026, gross: 300000 }).total, 74400);
+    const r = calculateSinglePayment({ year: 2027, gross: 300000 });
+    near(r.total, 77400); near(r.parts.ipn, 5418); near(r.net + r.withheld, 300000);
+  },
+  'НДС: начислить и выделить': () => {
+    near(calculateVat({ amount: 100000, rate: 16, mode: 'add' }).gross, 116000);
+    near(calculateVat({ amount: 116000, rate: 16, mode: 'extract' }).vat, 16000);
+  },
+  'Транспорт: пример статьи, возраст, месяцы, границы': () => {
+    near(calculateVehicleTax({ year: 2026, value: 1998 }).tax, 16461);
+    near(calculateVehicleTax({ year: 2026, value: 1998, made: 2015 }).tax, 16461 * 0.7);
+    near(calculateVehicleTax({ year: 2026, value: 1998, made: 2016 }).tax, 16461);
+    near(calculateVehicleTax({ year: 2026, value: 1998, made: 2006 }).tax, 16461 * 0.7);
+    near(calculateVehicleTax({ year: 2026, value: 1998, made: 2005 }).tax, 16461 * 0.5);
+    near(calculateVehicleTax({ year: 2026, value: 1500 }).tax, 8650);
+    near(calculateVehicleTax({ year: 2026, value: 1500, months: 4 }).tax, 8650 / 3);
+    near(calculateVehicleTax({ year: 2027, value: 4500 }).tax, 117 * 4693 + 3500);
+    near(calculateVehicleTax({ year: 2026, type: 'truck', value: 1.5 }).tax, 5 * 4325);
+    near(calculateVehicleTax({ year: 2026, type: 'moto', value: 56 }).tax, 10 * 4325);
+    near(calculateVehicleTax({ year: 2026, value: 0 }).tax, 0);
+  },
+  'Пенсионные: пример статьи': () => {
+    const r = calculatePension({ age: 40, savings: 20000000 });
+    near(r.y26.available, 6630000); near(r.y27.available, 1690000);
+    assert.equal(calculatePension({ age: 63, savings: 1 }), null);
+  },
+  'Декретные: примеры статьи': () => {
+    const jan = { startYear: 2027, startMonth: 0 };
+    near(calculateMaternity({ ...jan, income: 300000 }).maternityNet, 1020600);
+    near(calculateMaternity({ ...jan, income: 1000000 }).maternityNet, 2249100);
+    near(calculateMaternity({ startYear: 2027, startMonth: 6, income: 1000000 }).maternityNet, 2579850);
+    near(calculateMaternity({ startYear: 2028, startMonth: 0, income: 1000000 }).maternityNet, 2910600);
+    near(calculateMaternity({ ...jan, status: 'self', income: 500000 }).maternityNet, 378000);
+    near(calculateMaternity({ ...jan, status: 'ip', income: 85000 }).maternityNet, 321300);
+    near(calculateMaternity({ ...jan, income: 300000, workedMonths: 6 }).maternityNet, 510300);
+  },
+  'Уход до 1,5 лет: два пустых месяца, минимум и предел': () => {
+    near(calculateMaternity({ startYear: 2026, startMonth: 10, income: 500000 }).careNet, 148500);
+    const low = calculateMaternity({ startYear: 2027, startMonth: 0, status: 'self', income: 100000 });
+    near(low.careNet, 5.76 * 4693); assert.equal(low.careIsMinimum, true);
+    near(calculateMaternity({ startYear: 2027, startMonth: 0, income: 0, child: 2 }).careNet, 6.81 * 4693);
+  },
+  'Крипта: 10% и 15% сверх 8 500 МРП вместе с другими доходами': () => {
+    near(calculateCrypto({ year: 2026, buy: 500000, sell: 800000 }).tax, 30000);
+    near(calculateCrypto({ year: 2026, buy: 800000, sell: 500000 }).tax, 0);
+    near(calculateCrypto({ year: 2026, buy: 0, sell: 1000000, otherIncome: 8500 * 4325 }).tax, 150000);
+  },
+  'Рабочих дней в 2027 году — 247': () => assert.equal(WORKDAYS[2027].reduce((a, b) => a + b), 247),
+};
+
+let failed = 0;
+for (const [name, run] of Object.entries(tests)) {
+  try { run(); console.log(`✅ ${name}`); } catch (err) { failed++; console.error(`❌ ${name}\n${err.message}`); }
+}
+console.log(`\nИтого: ${Object.keys(tests).length - failed} пройдено, ${failed} не пройдено`);
+if (failed) process.exit(1);

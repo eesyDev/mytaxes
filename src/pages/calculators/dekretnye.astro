@@ -1,0 +1,70 @@
+---
+import CalcShell from '../../components/CalcShell.astro'
+const months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь']
+// С октября 2026 по январь 2028: для этих дат известны МЗП всех учитываемых месяцев.
+const starts = Array.from({ length: 16 }, (_, i) => 2026 * 12 + 9 + i).map((m) => ({ value: m, label: `${months[m % 12]} ${Math.floor(m / 12)}` }))
+const faqs = [
+  { q: 'Как рассчитать декретные в 2027 году?', a: 'Сложите доход, с которого платили социальные отчисления, за 12 месяцев до декрета, разделите на 12 и умножьте на 4,2 (126 дней) или 4,67 (140 дней). Из суммы удержат 10% пенсионных взносов.' },
+  { q: 'Какая максимальная сумма декретных в 2027 году?', a: 'При уходе в январе 2027 года — 2 249 100 ₸ на руки за 126 дней. С каждым месяцем 2027 года в расчёте максимум растёт и в январе 2028 года достигает 2 910 600 ₸.' },
+  { q: 'Берут ли с декретных подоходный налог?', a: 'Нет. Социальные выплаты из ГФСС не облагаются ИПН. Удерживают только 10% пенсионных взносов.' },
+  { q: 'Можно ли работать и получать выплату до 1,5 лет?', a: 'С 1 января 2027 года да: выход матери на работу больше не прекращает выплату.' },
+]
+---
+<CalcShell
+  title="Калькулятор декретных 2027 в Казахстане: беременность и роды, уход до 1,5 лет"
+  description="Рассчитайте декретные выплаты в 2026–2027 году: сумма по беременности и родам и ежемесячная выплата до 1,5 лет. Для работниц, ИП и самозанятых, с учётом даты декрета."
+  heading="Калькулятор декретных выплат"
+  subheading="Выплата по беременности и родам и ежемесячная выплата до 1,5 лет на руки."
+  active="maternity" faqs={faqs}
+>
+  <Fragment slot="inputs">
+    <div class="calc-field"><span class="calc-label">Кто вы</span>
+      <div id="status" class="calc-segment" role="group" aria-label="Кто вы">
+        <button type="button" data-value="worker">Работница</button><button type="button" data-value="ip">ИП</button><button type="button" data-value="self">Самозанятая</button>
+      </div></div>
+    <div class="calc-field"><label for="income" id="income-label">Оклад до вычетов, ₸ в месяц</label><input id="income" type="number" inputmode="numeric" min="0" value="300000" /><p id="income-hint" class="calc-hint"></p></div>
+    <div class="calc-field"><label for="start">Начало декретного отпуска</label><select id="start">{starts.map((s) => <option value={s.value} selected={s.value === 2027 * 12}>{s.label}</option>)}</select></div>
+    <div class="calc-field"><label for="worked">Сколько месяцев подряд перед декретом платили отчисления</label><input id="worked" type="number" inputmode="numeric" min="0" max="24" value="24" /><p class="calc-hint">От 0 до 24. Если больше двух лет, оставьте 24.</p></div>
+    <div class="calc-field"><label for="days">Больничный лист</label><select id="days"><option value="126">126 дней — обычные роды</option><option value="140">140 дней — осложнённые роды или двойня</option></select></div>
+    <div class="calc-field"><label for="child">Какой это ребёнок в семье</label><select id="child"><option value="1">Первый</option><option value="2">Второй</option><option value="3">Третий</option><option value="4">Четвёртый или следующий</option></select></div>
+  </Fragment>
+
+  <h2>Как считает калькулятор</h2>
+  <ul>
+    <li><strong>Беременность и роды:</strong> средний доход за 12 месяцев × дни больничного / 30, минус 10% ОПВ.</li>
+    <li><strong>Уход до 1,5 лет:</strong> 40% среднего дохода за 24 месяца до родов, минус 10% ОПВ. Выплата не бывает меньше бюджетного пособия.</li>
+    <li><strong>Предел:</strong> в каждом месяце учитывают не больше 7 МЗП: 595 000 ₸ до конца 2026 года и 770 000 ₸ в 2027-м.</li>
+  </ul>
+  <p>Мы считаем, что роды наступят через два календарных месяца после начала отпуска и в эти месяцы отчислений нет. Делят всё равно на 24, поэтому выплата чуть ниже 40% дохода. Доход считается одинаковым во все месяцы. Для двойни выплату по уходу назначают на каждого ребёнка отдельно, калькулятор показывает сумму на одного.</p>
+  <h2>Почему у самозанятых сумма такая маленькая</h2>
+  <p>Они платят 1% социальных отчислений вместо 5%, и ГФСС учитывает только пятую часть дохода. У ИП база — сумма, с которой он сам платит отчисления, обычно это одна минимальная зарплата.</p>
+  <p>Подробный разбор с таблицами — в статье <a href="/blog/dekretnye-vyplaty-2027">«Декретные в 2027 году»</a>. Нормы: ст. 76–85 и 245 <a href="https://adilet.zan.kz/rus/docs/K2300000224">Социального кодекса</a>.</p>
+</CalcShell>
+<script>
+  import { el, num, val, fmt, segment, showResult, onInput } from '../../lib/calc-ui'
+  import { calculateMaternity } from '../../lib/calculators.js'
+  const labels: Record<string, [string, string]> = {
+    worker: ['Оклад до вычетов, ₸ в месяц', 'Сумма из трудового договора, до удержания налогов.'],
+    ip: ['С какой суммы платите отчисления за себя, ₸', 'Не оборот, а база для платежей. Если платите минимум, это 1 МЗП: 85 000 ₸ в 2026 году.'],
+    self: ['Доход, ₸ в месяц', 'Весь доход, с которого удержаны 4%.'],
+  }
+  const status = segment('status', 'worker', run)
+  function run() {
+    const s = status()
+    el('income-label').textContent = labels[s][0]
+    el('income-hint').textContent = labels[s][1]
+    const start = Number(val('start'))
+    const r = calculateMaternity({ status: s, income: num('income'), startYear: Math.floor(start / 12), startMonth: start % 12,
+      workedMonths: Math.min(24, Math.max(0, Math.floor(num('worked')))), days: Number(val('days')), child: Number(val('child')) })
+    showResult({ label: 'Беременность и роды, на руки', value: fmt(r.maternityNet) }, [
+      ['Средний доход за 12 месяцев', fmt(r.average12)],
+      ['Начислено', fmt(r.maternityGross)],
+      ['ОПВ 10% на ваш пенсионный счёт', fmt(r.maternityGross - r.maternityNet)],
+      ['Уход до 1,5 лет, на руки в месяц', fmt(r.careNet), true],
+      ['Пособие на рождение, один раз', fmt(r.birthBenefit)],
+    ], r.average24 === 0 ? 'Отчислений нет, поэтому выплаты ГФСС не положены. Показаны только пособия из бюджета.'
+      : r.careIsMinimum ? 'Выплата по уходу поднята до минимума — размера бюджетного пособия.' : '')
+  }
+  onInput(run)
+  run()
+</script>

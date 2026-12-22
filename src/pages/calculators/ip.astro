@@ -1,22 +1,6 @@
 ---
-import Layout from '../../layouts/Layout.astro'
-import CalcNav from '../../components/CalcNav.astro'
-import FaqSection from '../../components/FaqSection.astro'
-import FeaturedPosts from '../../components/FeaturedPosts.astro'
-import { MZP, RATES, BUSINESS_2026, VERIFIED_AT, OFFICIAL_SOURCES } from '../../data/tax-rates-2026.js'
-
-const cfg = {
-  mzp: MZP,
-  taxSimpl: BUSINESS_2026.simplified.rate,
-  taxOUR: 0.10,    
-  opvRate: RATES.opv,
-  opvrRate: RATES.opvr,
-  vsmsRate: 0.05,
-  vsmsMZP: 1.4,
-  soRate: 0.05,
-  opvMaxBase: 50,
-  soMaxBase: 7
-}
+import CalcShell from '../../components/CalcShell.astro'
+import YearSwitch from '../../components/YearSwitch.astro'
 
 const faqs = [
   {
@@ -33,7 +17,7 @@ const faqs = [
   },
   {
     q: 'Какие социальные платежи ИП платит «за себя»?',
-    a: 'ИП уплачивает за себя ОПВ 10%, социальные отчисления (СО) и взносы на медстрахование (ВОСМС) — от заявленного дохода в пределах установленных лимитов.',
+    a: 'ИП уплачивает за себя ОПВ 10%, ОПВР (3,5% в 2026 году, 4,5% в 2027-м), социальные отчисления 5% и взносы на медстрахование 5% с базы 1,4 МЗП. При минимальной базе в 2027 году выходит 29 150 ₸ в месяц.',
   },
   {
     q: 'Когда ИП обязан встать на учёт по НДС?',
@@ -53,291 +37,73 @@ const faqs = [
   },
   {
     q: 'Что делать, если ИП превысил лимит по упрощёнке?',
-    a: 'При превышении лимита по обороту ИП обязан перейти на общеустановленный режим и платить налог с чистого дохода (доходы минус расходы) по ставке 10%.',
+    a: 'При превышении лимита по обороту ИП обязан перейти на общеустановленный режим и платить налог с чистого дохода (доходы минус расходы) по ставке 10% (15% с части свыше 230 000 МРП в год).',
   },
   {
     q: 'Какие налоги платит ИП за наёмных работников?',
-    a: 'За работников удерживаются ОПВ, ВОСМС и ИПН, а также уплачиваются СО, ОПВР и ООСМС — так же, как и в ТОО. Для расчёта зарплаты используйте калькулятор ТОО.',
+    a: 'За работников удерживаются ОПВ, ВОСМС и ИПН, а также уплачиваются СО, ОПВР и ООСМС — так же, как и в ТОО. На ОУР добавляется социальный налог 1 МРП в месяц за каждого работника. Отметьте работников в калькуляторе, чтобы увидеть сумму.',
   },
 ]
 ---
-
-<Layout
-  title="Налоговый калькулятор ИП — Казахстан 2026"
-  description="Ориентировочный расчёт ИП на упрощённой декларации и ОУР. Патент в 2026 году отменён."
-  calculator={{
-    name: 'Налоговый калькулятор ИП — Казахстан 2026',
-    description: 'Ориентировочный расчёт ИП на упрощённой декларации и ОУР. Патент в 2026 году отменён.',
-  }}
+<CalcShell
+  title="Калькулятор налогов ИП 2026–2027 в Казахстане: упрощёнка и ОУР"
+  description="Рассчитайте налоги ИП на 2026 и 2027 год: упрощёнка 4% или ОУР, платежи за себя (ОПВ, ОПВР, СО, ВОСМС) и за работников, за месяц или полугодие."
+  heading="Калькулятор налогов ИП"
+  subheading="Упрощёнка или общеустановленный режим, платежи за себя и за работников."
+  active="ip" faqs={faqs}
 >
-  <div class="max-w-6xl mx-auto px-4 py-12 font-sans selection:bg-accent-soft">
-    
-    <div class="text-center mb-8">
-      <h1 class="text-4xl font-black text-text mb-3 tracking-tight">Калькулятор налогов ИП: упрощёнка и ОУР, 2026</h1>
-      <p class="text-muted font-medium">Актуальные ставки 2026 года</p>
+  <Fragment slot="inputs">
+    <div class="calc-field"><span class="calc-label">Год</span><YearSwitch /></div>
+    <div class="calc-field"><span class="calc-label">Период</span><div id="period" class="calc-segment" role="group" aria-label="Период"><button type="button" data-value="1">Месяц</button><button type="button" data-value="6">Полгода</button></div></div>
+    <div class="calc-field"><span class="calc-label">Режим</span><div id="regime" class="calc-segment" role="group" aria-label="Режим"><button type="button" data-value="simpl">Упрощёнка</button><button type="button" data-value="our">ОУР</button></div></div>
+    <div class="calc-field"><label for="income" id="income-label">Доход за месяц, ₸</label><input id="income" type="number" inputmode="numeric" min="0" value="1000000" /></div>
+    <div class="calc-field" id="rate-field"><label for="rate">Ставка упрощёнки, %</label><input id="rate" type="number" inputmode="decimal" min="2" max="6" step="0.5" value="4" /><p class="calc-hint">Базовая — 4%. Маслихат может установить от 2 до 6%.</p></div>
+    <div class="calc-field" id="expenses-field" hidden><label for="expenses" id="expenses-label">Расходы за месяц, ₸</label><input id="expenses" type="number" inputmode="numeric" min="0" value="0" /><p class="calc-hint">Только подтверждённые документами.</p></div>
+    <label class="calc-check"><input id="real" type="checkbox" /><span>Платить взносы за себя с реального дохода, а не с минимума (1 МЗП)</span></label>
+    <label class="calc-check"><input id="has-workers" type="checkbox" /><span>Есть наёмные работники</span></label>
+    <div id="workers-fields" class="grid grid-cols-2 gap-4" hidden>
+      <div class="calc-field"><label for="workers">Сколько</label><input id="workers" type="number" inputmode="numeric" min="1" value="1" /></div>
+      <div class="calc-field"><label for="net">На руки каждому, ₸</label><input id="net" type="number" inputmode="numeric" min="0" value="200000" /></div>
     </div>
+  </Fragment>
 
-    <CalcNav active="ip" />
-
-    <div class="flex justify-center mb-12">
-      <div class="inline-flex bg-surface-muted p-1.5 rounded-panel border border-border">
-        <button id="period-month" class="period-btn active-tab px-12 py-3 rounded-panel transition-all control-label">Месяц</button>
-        <button id="period-half" class="period-btn px-12 py-3 rounded-panel transition-all control-label">Полгода</button>
-      </div>
-    </div>
-
-    <div id="cfg-data" data-cfg={JSON.stringify(cfg)} class="hidden"></div>
-
-    <div class="grid lg:grid-cols-12 gap-10 items-start">
-      
-      <div class="lg:col-span-5 space-y-6">
-        
-        <div class="bg-surface p-7 rounded-panel border border-border">
-          <label class="block eyebrow mb-5">1. Выберите режим</label>
-          <div class="space-y-2">
-            <button data-regime="simpl" class="regime-btn active-regime w-full p-5 rounded-panel border text-left transition-all group">
-              <div class="font-bold text-text">ИП на упрощенке</div>
-              <div class="text-[10px] opacity-60 mt-1">ИПН 4% от оборота</div>
-            </button>
-            <button data-regime="our" class="regime-btn w-full p-5 rounded-panel border text-left transition-all">
-              <div class="font-bold text-text">Общеустановленный (ОУР)</div>
-              <div class="text-[10px] opacity-60 mt-1">ИПН 10% от чистой прибыли</div>
-            </button>
-          </div>
-        </div>
-
-        <div class="bg-surface p-7 rounded-panel border border-border space-y-6">
-          <div class="flex items-center justify-between">
-            <label class="block eyebrow">2. Финансы</label>
-            
-            <label class="inline-flex items-center cursor-pointer group">
-              <span class="mr-2 eyebrow group-hover:text-accent-hover transition-colors">От дохода</span>
-              <div class="relative">
-                <input type="checkbox" id="check-real-base" class="sr-only peer">
-                <div class="w-9 h-5 bg-surface-muted rounded-panel peer peer-checked:bg-accent after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:rounded-panel after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full"></div>
-              </div>
-            </label>
-          </div>
-
-          <div>
-            <label id="income-label" class="block text-sm font-bold text-text mb-2">Доход за месяц (₸)</label>
-            <input id="inp-income" type="number" placeholder="0" class="w-full bg-surface-muted border-none rounded-panel px-5 py-4 text-3xl font-black focus:ring-2 focus:ring-accent outline-none transition-all" />
-          </div>
-
-          <div id="our-expenses-block" class="hidden animate-fade-in border-t pt-6 border-border">
-            <label class="block text-sm font-bold text-text mb-2">Расходы (₸)</label>
-            <input id="inp-expenses" type="number" placeholder="0" class="w-full bg-accent-soft border-none rounded-panel px-5 py-4 text-3xl font-black text-text outline-none" />
-          </div>
-        </div>
-
-        <div id="workers-container" class="bg-surface p-7 rounded-panel border border-border">
-           <label class="flex items-center justify-between cursor-pointer">
-             <div class="flex items-center gap-3">
-               <div class="w-10 h-10 bg-accent-soft text-accent rounded-panel flex items-center justify-center">
-                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-               </div>
-               <h3 class="font-bold text-text">Наемные работники</h3>
-             </div>
-             <input type="checkbox" id="check-workers" class="w-6 h-6 rounded-panel border-border text-accent focus:ring-accent cursor-pointer">
-           </label>
-
-           <div id="workers-input-block" class="hidden mt-6 space-y-4 animate-fade-in pt-6 border-t border-border">
-             <div class="grid grid-cols-2 gap-4">
-               <div>
-                 <label class="block eyebrow mb-1">Количество</label>
-                 <input id="inp-worker-count" type="number" value="1" min="1" class="w-full bg-surface-muted border-none rounded-panel px-4 py-3 font-bold text-lg outline-none" />
-               </div>
-               <div>
-                 <label class="block eyebrow mb-1">ЗП на руки</label>
-                 <input id="inp-worker-salary" type="number" placeholder="85000" class="w-full bg-surface-muted border-none rounded-panel px-4 py-3 font-bold text-lg outline-none" />
-               </div>
-             </div>
-           </div>
-        </div>
-      </div>
-
-      <div class="lg:col-span-7">
-        <div class="bg-surface border border-border rounded-panel p-10 lg:p-14 sticky top-8 overflow-hidden">
-          
-          <div class="flex items-center justify-between mb-12">
-            <h2 class="text-2xl font-black text-text tracking-tight">Квитанция</h2>
-            <div id="badge-period" class="bg-accent-soft px-5 py-1.5 rounded-panel eyebrow">1 месяц</div>
-          </div>
-
-          <div class="space-y-8">
-            <div class="space-y-4">
-              <div class="flex justify-between items-center"><span class="text-muted font-medium">Медстрахование (ВОСМС)</span> <span id="out-vosms" class="font-bold text-text">0 ₸</span></div>
-              <div class="flex justify-between items-center"><span class="text-muted font-medium">Пенсионные (ОПВ + ОПВР)</span> <span id="out-opv" class="font-bold text-text">0 ₸</span></div>
-              <div class="flex justify-between items-center"><span class="text-muted font-medium">Социальные (СО)</span> <span id="out-so" class="font-bold text-text">0 ₸</span></div>
-            </div>
-
-            <div id="out-workers-block" class="hidden pt-6 border-t border-dashed border-border">
-              <div class="flex justify-between items-center text-accent"><span class="font-bold">Налоги за персонал</span> <span id="out-worker-taxes" class="font-black text-xl">0 ₸</span></div>
-            </div>
-
-            <div class="pt-6 border-t border-border">
-              <div class="flex justify-between items-center mb-10">
-                <span id="tax-label" class="eyebrow">Налог ИПН</span>
-                <span id="out-tax-main" class="text-3xl font-black text-text underline decoration-border underline-offset-8">0 ₸</span>
-              </div>
-            </div>
-
-            <div class="p-10 bg-text rounded-panel text-on-accent flex flex-col items-center group transition-all hover:scale-[1.02] border border-border">
-              <span class="eyebrow mb-3">Всего к оплате</span>
-              <span id="out-total" class="text-5xl font-black tracking-tighter text-accent">0 ₸</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <section class="my-16 text-text leading-relaxed">
-      <h2 class="text-2xl font-black text-text tracking-tight mb-4">Как рассчитать налоги ИП в Казахстане в 2026 году</h2>
-      <p class="mb-4">
-        Итоговая налоговая нагрузка ИП складывается из двух частей: <strong>налога с дохода</strong> по выбранному
-        режиму и <strong>социальных платежей «за себя»</strong> (ОПВ, СО, ВОСМС). Калькулятор считает обе части сразу и
-        показывает полную сумму к оплате за месяц или за полугодие — переключатель периода вверху.
-      </p>
-
-      <h3 class="text-lg font-bold text-text mt-8 mb-3">Режимы, показанные калькулятором</h3>
-      <ul class="list-disc pl-5 space-y-1 mb-4">
-        <li><strong>Упрощённая декларация</strong> — ИПН 4% от оборота (дохода), отчётность по форме 910.00 раз в полгода. Можно нанимать работников.</li>
-        <li><strong>Общеустановленный режим (ОУР)</strong> — ИПН 10% с чистого дохода (доходы минус расходы). Подходит при высоких расходах и превышении лимитов упрощёнки.</li>
-      </ul>
-
-      <h3 class="text-lg font-bold text-text mt-8 mb-3">Социальные платежи «за себя»</h3>
-      <p class="mb-4">
-        Независимо от режима ИП платит за себя <strong>ОПВ 10%</strong>, <strong>социальные отчисления (СО) 5%</strong> и
-        <strong>ВОСМС</strong>. Базой служит заявленный доход в пределах установленных лимитов, но не ниже 1 МЗП
-        (85 000 ₸). ВОСМС уплачивается от фиксированной базы даже при нулевом доходе, а ОПВ и СО при отсутствии дохода
-        могут не начисляться — калькулятор учитывает это автоматически.
-      </p>
-
-      <h3 class="text-lg font-bold text-text mt-8 mb-3">Работники и НДС</h3>
-      <p class="mb-4">
-        За наёмных сотрудников ИП удерживает и платит те же взносы, что и ТОО (ОПВ, ВОСМС, ИПН, СО, ОПВР, ООСМС) — в
-        калькуляторе можно указать их число и зарплату. Оценка «21% от суммы на руки» не является расчётом зарплатных
-        налогов и временно отключена: используйте отдельный <a class="text-accent underline" href="/calculators/salary-too-our">зарплатный калькулятор</a>.
-      </p>
-
-      <h3 class="text-lg font-bold text-text mt-8 mb-3">НДС и отменённые режимы</h3>
-      <p class="mb-4">
-        Патент, отдельный розничный налог и режим с использованием специального мобильного приложения отменены с 1 января
-        2026 года. Плательщики СНР не являются плательщиками НДС; порог 10 000 МРП относится к обязательной регистрации на ОУР.
-      </p>
-
-      <p class="text-sm text-muted">
-        Проверено {VERIFIED_AT}. Базовая ставка упрощёнки 4%; региональная ставка может составлять 2–6%, поэтому результат
-        нельзя использовать без проверки решения маслихата. <a class="text-accent underline" href={OFFICIAL_SOURCES.simplified}>Источник КГД</a> ·
-        <a class="text-accent underline" href="/methodology">Методика и ограничения</a>.
-      </p>
-    </section>
-
-    <FeaturedPosts />
-    <FaqSection faqs={faqs} />
-  </div>
-</Layout>
-
-<style is:global>
-  body { background-color: var(--bg); }
-  .regime-btn { border-color: var(--border); color: var(--text-muted); background: var(--surface); cursor: pointer; }
-  .active-regime { border-color: var(--accent); background: var(--surface); color: var(--text) !important; box-shadow: none; }
-  .period-btn { color: var(--text-muted); cursor: pointer; }
-  .active-tab { background: var(--surface); color: var(--text) !important; box-shadow: none; }
-  .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-</style>
-
-<script is:inline>
-  const cfg = JSON.parse(document.getElementById('cfg-data').dataset.cfg);
-  let currentRegime = 'simpl';
-  let currentPeriod = 1; 
-
-  // Функция форматирования: проверяет, является ли n числом
-  const fmt = (n) => {
-    if (isNaN(n) || n === null || n === undefined) return '0 ₸';
-    return Math.round(n).toLocaleString('ru-KZ') + ' ₸';
-  };
-
-  function calculate() {
-    // Используем || 0, чтобы если поле пустое, подставлялся ноль
-    const income = parseFloat(document.getElementById('inp-income').value) || 0;
-    const expenses = parseFloat(document.getElementById('inp-expenses').value) || 0;
-    const useRealBase = document.getElementById('check-real-base').checked;
-    const hasWorkers = document.getElementById('check-workers').checked;
-    const m = currentPeriod;
-
-    // 1. БАЗА ДЛЯ СОЦПЛАТЕЖЕЙ
-    let base = useRealBase ? income : cfg.mzp;
-    if (base < cfg.mzp) base = cfg.mzp; 
-    // Если дохода нет совсем, база для ОПВ/СО должна быть 0, а для ВОСМС остается МЗП
-    const hasIncome = income > 0;
-
-    // ВОСМС: фиксированная база 1.4 МЗП (платится даже при 0 доходе)
-    const vosms = (cfg.mzp * cfg.vsmsMZP * cfg.vsmsRate) * m;
-    
-    let opv = 0, so = 0;
-    if (hasIncome) {
-      const opvBase = Math.min(Math.max(base, cfg.mzp), cfg.mzp * cfg.opvMaxBase);
-      const soBase = Math.min(Math.max(base, cfg.mzp), cfg.mzp * cfg.soMaxBase);
-      
-      opv = ((opvBase * cfg.opvRate) + (opvBase * cfg.opvrRate)) * m;
-      so = (soBase * cfg.soRate) * m;
-    }
-
-    // 2. НАЛОГ РЕЖИМА
-    let taxMain = 0;
-    if (currentRegime === 'simpl') taxMain = income * cfg.taxSimpl;
-    else if (currentRegime === 'our') taxMain = Math.max(0, income - expenses) * cfg.taxOUR;
-
-    // 3. РАБОТНИКИ
-    let workerTaxesTotal = 0;
-    // Расчёт работников выполняется отдельным зарплатным калькулятором: приблизительный
-    // коэффициент здесь намеренно не применяется.
-
-    // ВЫВОД (используем безопасную функцию fmt)
-    document.getElementById('out-vosms').textContent = fmt(vosms);
-    document.getElementById('out-opv').textContent = fmt(opv);
-    document.getElementById('out-so').textContent = fmt(so);
-    document.getElementById('out-tax-main').textContent = fmt(taxMain);
-    document.getElementById('out-worker-taxes').textContent = fmt(workerTaxesTotal);
-    
-    const grandTotal = vosms + opv + so + taxMain + workerTaxesTotal;
-    document.getElementById('out-total').textContent = fmt(grandTotal);
+  <h2>Из чего складывается сумма</h2>
+  <ul>
+    <li><strong>Налог на упрощёнке</strong> — 4% с дохода, расходы не вычитают. Отчёт 910.00 сдают раз в полгода.</li>
+    <li><strong>Налог на ОУР</strong> — 10% с дохода за вычетом расходов и 15% с части свыше 230 000 МРП в год. К нему добавляется социальный налог: 2 МРП в месяц за себя и 1 МРП за каждого работника.</li>
+    <li><strong>Платежи за себя</strong> — ОПВ, ОПВР, социальные отчисления и ВОСМС. При минимальной базе в 2027 году это 29 150 ₸ в месяц.</li>
+    <li><strong>Платежи за работников</strong> — всё, что удерживают из их зарплаты и что вы платите сверху. Сама зарплата на руки в итог не входит.</li>
+  </ul>
+  <h2>На что обратить внимание</h2>
+  <p>ВОСМС платят и без дохода: 5% от 1,4 МЗП каждый месяц. ОПВР не платят за себя ИП, родившиеся до 1975 года, тогда сумма будет меньше. Для работников принят полный месяц и вычет 30 МРП.</p>
+  <p>На ОУР калькулятор не уменьшает доход на ваши взносы автоматически. Предел дохода на упрощёнке — 600 000 МРП в год, плательщики этого режима не платят НДС.</p>
+  <p>Подробнее: <a href="/blog/ip-za-sebya-2027">сколько ИП платит за себя</a>, <a href="/blog/ip-ili-too-2027">ИП или ТОО</a>, <a href="/blog/pervyy-sotrudnik-ip-2027">первый сотрудник у ИП</a>. Нормы: ст. 363, 557, 715 <a href="https://adilet.zan.kz/rus/docs/K2500000214">Налогового кодекса</a>.</p>
+</CalcShell>
+<script>
+  import { el, num, fmt, checked, segment, yearSwitch, showResult, onInput } from '../../lib/calc-ui'
+  import type { Row } from '../../lib/calc-ui'
+  import { calculateIp } from '../../lib/calculators.js'
+  const year = yearSwitch(run)
+  const period = segment('period', '1', run)
+  const regime = segment('regime', 'simpl', run)
+  function run() {
+    const months = Number(period())
+    const our = regime() === 'our'
+    const workers = checked('has-workers')
+    const per = months === 1 ? 'за месяц' : 'за полгода'
+    el('income-label').textContent = `Доход ${per}, ₸`
+    el('expenses-label').textContent = `Расходы ${per}, ₸`
+    el('rate-field').hidden = our
+    el('expenses-field').hidden = !our
+    el('workers-fields').hidden = !workers
+    const r = calculateIp({ year: year(), regime: regime(), months, income: num('income'), expenses: num('expenses'),
+      rate: num('rate'), realBase: checked('real'), workers: workers ? num('workers') : 0, workerNet: num('net') })
+    const rows: Row[] = [[our ? 'ИПН с чистого дохода' : 'Налог на упрощёнке', fmt(r.tax), true]]
+    if (our) rows.push(['Социальный налог', fmt(r.socialTax)])
+    rows.push(['ОПВ за себя', fmt(r.opv)], ['ОПВР за себя', fmt(r.opvr)], ['Социальные отчисления', fmt(r.so)], ['ВОСМС', fmt(r.vosms)])
+    if (workers) rows.push(['Налоги и взносы за работников', fmt(r.staffTaxes), true])
+    showResult({ label: `Всего к уплате ${per}, ${year()} год`, value: fmt(r.total) }, rows)
   }
-
-  // --- ПРИВЯЗКА СОБЫТИЙ (остается прежней) ---
-  document.getElementById('period-month').onclick = (e) => setPeriod(1, e.target);
-  document.getElementById('period-half').onclick = (e) => setPeriod(6, e.target);
-
-  function setPeriod(p, btn) {
-    currentPeriod = p;
-    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active-tab'));
-    btn.classList.add('active-tab');
-    document.getElementById('badge-period').textContent = p === 1 ? '1 месяц' : 'За полгода';
-    calculate();
-  }
-
-  document.querySelectorAll('.regime-btn').forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll('.regime-btn').forEach(b => b.classList.remove('active-regime'));
-      btn.classList.add('active-regime');
-      currentRegime = btn.dataset.regime;
-      document.getElementById('our-expenses-block').classList.toggle('hidden', currentRegime !== 'our');
-      calculate();
-    }
-  });
-
-  document.getElementById('check-real-base').onchange = calculate;
-  document.getElementById('inp-income').oninput = calculate;
-  document.getElementById('inp-expenses').oninput = calculate;
-  document.getElementById('inp-worker-count').oninput = calculate;
-  document.getElementById('inp-worker-salary').oninput = calculate;
-  document.getElementById('check-workers').onchange = (e) => {
-    document.getElementById('workers-input-block').classList.toggle('hidden', !e.target.checked);
-    calculate();
-  };
-
-  calculate();
+  onInput(run)
+  run()
 </script>

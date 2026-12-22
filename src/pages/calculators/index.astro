@@ -1,0 +1,28 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { calculators } from '../../data/calculators'
+const groups = [...new Set(calculators.map((c) => c.group))]
+---
+<Layout
+  title="Налоговые калькуляторы Казахстана 2026–2027: зарплата, ИП, декретные, авто"
+  description="Бесплатные калькуляторы по налогам и выплатам Казахстана: зарплата на руки, налоги ИП, декретные, снятие пенсионных, транспортный налог, НДС, единый платёж."
+  pageType="CollectionPage"
+  itemList={calculators.map((c) => ({ name: c.title, url: `${c.href}/` }))}
+  breadcrumbs={[{ name: 'Главная', item: 'https://www.mytaxes.kz' }, { name: 'Калькуляторы' }]}
+>
+  <h1 class="text-3xl font-bold mb-2">Калькуляторы</h1>
+  <p class="text-muted mb-10">Считают по показателям 2026 и 2027 годов.</p>
+  {groups.map((group) => (
+    <section class="mb-10">
+      <h2 class="text-xl font-bold mb-4">{group}</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        {calculators.filter((c) => c.group === group).map((c) => (
+          <a href={c.href} class="block bg-surface border border-border rounded-panel p-6 hover:border-accent transition-colors">
+            <h3 class="font-semibold text-lg mb-1">{c.title}</h3>
+            <p class="text-sm text-muted">{c.text}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</Layout>

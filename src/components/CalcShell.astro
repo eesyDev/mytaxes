@@ -1,0 +1,64 @@
+---
+import Layout from '../layouts/Layout.astro'
+import CalcNav from './CalcNav.astro'
+import FaqSection from './FaqSection.astro'
+
+interface Props {
+  title: string
+  description: string
+  heading: string
+  subheading: string
+  active: string
+  faqs: Array<{ q: string; a: string }>
+}
+const { title, description, heading, subheading, active, faqs } = Astro.props
+---
+
+<Layout title={title} description={description} calculator={{ name: heading, description }}>
+  <div class="text-center mb-8">
+    <h1 class="text-3xl sm:text-4xl font-bold text-text mb-3 tracking-tight">{heading}</h1>
+    <p class="text-muted max-w-2xl mx-auto">{subheading}</p>
+  </div>
+  <CalcNav active={active} />
+
+  <div class="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+    <form id="calc-form" class="lg:col-span-5 min-w-0 bg-surface border border-border rounded-panel p-5 sm:p-7 space-y-6" onsubmit="return false">
+      <slot name="inputs" />
+    </form>
+    <section class="lg:col-span-7 min-w-0 bg-surface border border-border rounded-panel p-5 sm:p-8 lg:sticky lg:top-8" aria-label="Результат расчёта">
+      <div class="bg-text text-on-accent rounded-panel p-6 mb-6" aria-live="polite">
+        <p id="out-label" class="eyebrow mb-1">Результат</p>
+        <p id="out-main" class="text-3xl sm:text-4xl font-bold tracking-tight">0 ₸</p>
+      </div>
+      <dl id="out-rows"></dl>
+      <p id="out-note" hidden class="mt-5 bg-note-bg border border-note-border rounded-panel p-4 text-sm text-text"></p>
+      <noscript><p class="text-sm">Для расчёта включите JavaScript. Формулы описаны ниже.</p></noscript>
+    </section>
+  </div>
+
+  <section class="calc-text my-14">
+    <slot />
+    <p class="text-sm text-muted">Расчёт справочный: он не учитывает все льготы и особенности. <a href="/methodology">Методика и ограничения</a>.</p>
+  </section>
+  <FaqSection faqs={faqs} />
+</Layout>
+
+<style is:global>
+  .calc-field > label, .calc-field > .calc-label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .5rem; }
+  .calc-field input:not([type="checkbox"]), .calc-field select { width: 100%; background: var(--surface-muted); border: 1px solid transparent; padding: .75rem 1rem; font-size: 1.15rem; font-weight: 600; }
+  .calc-field select { font-size: 1rem; }
+  .calc-hint { margin-top: .4rem; font-size: .8rem; line-height: 1.5; color: var(--text-muted); }
+  .calc-check { display: flex; align-items: flex-start; gap: .75rem; font-size: .9rem; cursor: pointer; }
+  .calc-check input { width: 1.2rem; height: 1.2rem; flex-shrink: 0; margin-top: .1rem; }
+  .calc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--border); }
+  .calc-row dt { color: var(--text-muted); }
+  .calc-row dd { font-weight: 600; white-space: nowrap; }
+  .calc-row-strong dt, .calc-row-strong dd { color: var(--text); font-weight: 700; }
+  .calc-text { max-width: 720px; margin-inline: auto; line-height: 1.75; }
+  .calc-text h2 { font-size: 1.4rem; font-weight: 700; margin: 2rem 0 .75rem; }
+  .calc-text p, .calc-text ul { margin-bottom: 1rem; }
+  .calc-text ul { list-style: disc; padding-left: 1.4rem; }
+  .calc-text a { color: var(--accent); text-decoration: underline; }
+  .calc-text table { width: 100%; font-size: .9rem; border-collapse: collapse; margin-bottom: 1rem; }
+  .calc-text th, .calc-text td { text-align: left; padding: .6rem; border-bottom: 1px solid var(--border); }
+</style>

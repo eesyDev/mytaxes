@@ -1,0 +1,54 @@
+---
+import CalcShell from '../../components/CalcShell.astro'
+import YearSwitch from '../../components/YearSwitch.astro'
+const faqs = [
+  { q: 'Сколько платит самозанятый в 2027 году?', a: '4% дохода: по 1% ОПВ, ОПВР, социальных отчислений и взносов на ОСМС. ИПН — 0%.' },
+  { q: 'Какой лимит дохода у самозанятого?', a: '300 МРП в месяц: 1 297 500 ₸ в 2026 году и 1 407 900 ₸ в 2027-м. Лимит считают по каждому месяцу отдельно.' },
+  { q: 'Что делать, если доход выше лимита?', a: 'В течение пяти рабочих дней подать уведомление о начале деятельности в качестве ИП.' },
+  { q: 'Платит ли самозанятый, если дохода не было?', a: 'Нет. Нет дохода — нет платежей. ИП платит за себя и при небольшом доходе.' },
+]
+---
+<CalcShell
+  title="Калькулятор самозанятого 2027 в Казахстане: 4%, лимит и сравнение с ИП"
+  description="Посчитайте платежи самозанятого в 2026 и 2027 году, проверьте лимит 300 МРП и сравните с ИП на упрощёнке. Для таксистов, курьеров, репетиторов и мастеров."
+  heading="Калькулятор самозанятого"
+  subheading="Платежи 4%, проверка месячного лимита и сравнение с ИП на упрощёнке."
+  active="self" faqs={faqs}
+>
+  <Fragment slot="inputs">
+    <div class="calc-field"><span class="calc-label">Год</span><YearSwitch /></div>
+    <div class="calc-field"><label for="income">Доход за месяц, ₸</label><input id="income" type="number" inputmode="numeric" min="0" value="400000" /><p class="calc-hint">Весь доход без вычета расходов. Работаете в нескольких приложениях — сложите суммы.</p></div>
+    <div class="calc-field"><label for="rate">Ставка упрощёнки в вашем регионе, %</label><input id="rate" type="number" inputmode="decimal" min="2" max="6" step="0.5" value="4" /><p class="calc-hint">Нужна для сравнения с ИП. Маслихат может установить от 2 до 6%.</p></div>
+  </Fragment>
+
+  <h2>Когда режим подходит</h2>
+  <ul>
+    <li>вы гражданин Казахстана или кандас и не зарегистрированы как ИП;</li>
+    <li>работаете без наёмных работников;</li>
+    <li>ваше занятие есть в перечне Правительства: такси, доставка еды, курьерские услуги, репетиторство, ремонт, услуги красоты и другие;</li>
+    <li>доход в месяце не выше 300 МРП.</li>
+  </ul>
+  <h2>О чём помнить</h2>
+  <p>Низкие платежи означают и низкие выплаты. На пенсионный счёт уходит 1% дохода, а декретные считают с пятой части дохода. Проверить их можно в <a href="/calculators/dekretnye">калькуляторе декретных</a>.</p>
+  <p>Правила — в статьях <a href="/blog/samozanyatye-2027">«Самозанятые в 2027 году»</a> и <a href="/blog/nalogi-taksistov-kurerov-2027">«Таксисты и курьеры в 2027 году»</a>. Нормы: ст. 718–721 <a href="https://adilet.zan.kz/rus/docs/K2500000214">Налогового кодекса</a>, ст. 101-1 <a href="https://adilet.zan.kz/rus/docs/K2300000224">Социального кодекса</a>.</p>
+</CalcShell>
+<script>
+  import { num, fmt, yearSwitch, showResult, onInput } from '../../lib/calc-ui'
+  import { calculateSelfEmployed, calculateIp } from '../../lib/calculators.js'
+  const year = yearSwitch(run)
+  function run() {
+    const income = num('income')
+    const r = calculateSelfEmployed({ year: year(), income })
+    const ip = calculateIp({ year: year(), income, rate: num('rate') })
+    showResult(r.overLimit ? { label: 'Режим не подходит: доход выше лимита', value: fmt(r.limit) } : { label: `К уплате за месяц, ${year()} год`, value: fmt(r.total) }, r.overLimit ? [
+      ['Превышение лимита', fmt(income - r.limit)], ['ИП на упрощёнке заплатит', fmt(ip.total), true],
+    ] : [
+      ['ОПВ, 1%', fmt(r.opv)], ['ОПВР, 1%', fmt(r.opvr)], ['Социальные отчисления, 1%', fmt(r.so)], ['ОСМС, 1%', fmt(r.osms)],
+      ['Остаётся вам', fmt(income - r.total), true],
+      ['До лимита ещё', fmt(r.limit - income)],
+      ['ИП на упрощёнке заплатил бы', fmt(ip.total)],
+    ], r.overLimit ? 'Подайте уведомление о регистрации ИП в течение пяти рабочих дней после превышения.' : '')
+  }
+  onInput(run)
+  run()
+</script>
