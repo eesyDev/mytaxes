@@ -1,4 +1,5 @@
 ---
+import { existsSync } from 'node:fs'
 import '../styles/global.css'
 import { getArticleDates, formatArticleDate } from '../data/article-dates'
 import { author as siteAuthor, authorPath, hasAuthorPage } from '../config/author'
@@ -54,6 +55,9 @@ const {
 const baseUrl = 'https://www.mytaxes.kz'
 const currentUrl = new URL(Astro.url.pathname, baseUrl).href
 const ogImage = `${baseUrl}/og-image.png`
+// Своя картинка создаётся командой npm run og; без неё остаётся общая.
+const ogPath = `/og${Astro.url.pathname.replace(/\/+$/, '')}.png`
+const socialImage = existsSync(`public${ogPath}`) ? `${baseUrl}${ogPath}` : ogImage
 
 const authorId = `${baseUrl}${authorPath}/#person`
 const authorPageUrl = `${baseUrl}${authorPath}/`
@@ -256,7 +260,7 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
     <meta property="og:url" content={currentUrl} />
     <meta property="og:title" content={`${title} | MyTaxes.kz`} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={socialImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="ru_RU" />
@@ -268,7 +272,7 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={`${title} | MyTaxes.kz`} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image" content={socialImage} />
 
     <script type="application/ld+json" set:html={jsonLd} />
     <script
