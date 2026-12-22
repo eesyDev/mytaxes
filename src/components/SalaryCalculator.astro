@@ -11,9 +11,11 @@ interface Props {
   // (напр. на главной) опускаются, чтобы h1 был у страницы, а не у компонента.
   heading?: string
   subheading?: string
+  // На главной выбор калькуляторов уже есть над компонентом.
+  nav?: boolean
 }
 
-const { mode, direction, active, heading, subheading } = Astro.props
+const { mode, direction, active, heading, subheading, nav = true } = Astro.props
 
 const months = [
   'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
@@ -24,7 +26,7 @@ const dirLabel = direction === 'reverse' ? 'Расчёт от обратного
 const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
 ---
 
-<div id="calc-root" data-mode={mode} data-direction={direction} class="pt-6 sm:pt-12 font-sans selection:bg-accent-soft overflow-x-clip">
+<div id="calc-root" data-mode={mode} data-direction={direction} class:list={[nav && 'pt-6 sm:pt-12', 'font-sans selection:bg-accent-soft overflow-x-clip']}>
 
   {heading && (
     <div class="text-center mb-8">
@@ -33,8 +35,7 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
     </div>
   )}
 
-  <!-- Навигация по калькуляторам -->
-  <CalcNav active={active} />
+  {nav && <CalcNav active={active} />}
 
   <!-- Контекст расчёта (фиксирован страницей) — простой текст без плашки -->
   <p class="text-center mb-8 eyebrow">

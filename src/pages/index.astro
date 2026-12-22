@@ -5,6 +5,8 @@ import FaqSection from '../components/FaqSection.astro'
 import FeaturedPosts from '../components/FeaturedPosts.astro'
 import { calculators } from '../data/calculators'
 
+const groups = [...new Set(calculators.map((c) => c.group))]
+
 // FAQ — структура на 10 вопросов
 const faqs = [
   {
@@ -95,31 +97,37 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
 <Layout title="Калькулятор налогов для ИП и ТОО (упрощёнка, ОУР) — Казахстан 2026–2027">
 
   <!-- Hero -->
-  <section class="text-center pt-10 pb-6">
-    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
-      Калькулятор налогов для ИП и ТОО<br class="hidden sm:block" /> на упрощёнке и ОУР — Казахстан 2026–2027
-    </h1>
-    <p class="text-muted text-lg max-w-xl mx-auto">
-      Быстро рассчитайте зарплату и налоги для ИП и ТОО. Ставки 2026 и 2027 годов.
-    </p>
+  <section class="text-center pt-4 sm:pt-8 pb-8">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-4">Калькулятор налогов и выплат Казахстана 2026–2027</h1>
+    <p class="text-muted text-lg max-w-xl mx-auto">Для ИП, ТОО и физлиц. Выберите, что посчитать.</p>
   </section>
 
-  <!-- Встроенный калькулятор зарплаты (ТОО на упрощёнке) с навигацией по типам -->
+  <!-- Выбор калькулятора -->
+  <section class="grid lg:grid-cols-3 gap-4 mb-16" aria-label="Калькуляторы">
+    {groups.map((group) => (
+      <div class="bg-surface border border-border rounded-panel p-5 sm:p-6">
+        <h2 class="text-xl font-bold mb-2">{group}</h2>
+        <ul class="divide-y divide-border">
+          {calculators.filter((c) => c.group === group).map((c) => (
+            <li>
+              <a href={c.href} class="group flex items-center justify-between gap-3 py-3">
+                <span>
+                  <span class="block font-semibold group-hover:text-accent-hover transition-colors">{c.title}</span>
+                  <span class="hidden sm:block text-sm text-muted">{c.text}</span>
+                </span>
+                <span class="text-accent" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <!-- Встроенный калькулятор зарплаты (ТОО на упрощёнке) -->
   <section class="mb-16">
-    <SalaryCalculator mode="simplified" direction="direct" active="too-usn" />
-  </section>
-
-  <!-- Calculator cards -->
-  <section class="mb-20">
-    <h2 class="text-xl font-bold mb-5">Все калькуляторы</h2>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {calculators.map((c) => (
-        <a href={c.href} class="block border border-border rounded-panel p-6 hover:border-accent transition-colors">
-          <h3 class="font-semibold text-lg mb-1">{c.title}</h3>
-          <p class="text-sm text-muted">{c.text}</p>
-        </a>
-      ))}
-    </div>
+    <h2 class="text-2xl font-bold text-center mb-2">Быстрый расчёт зарплаты</h2>
+    <SalaryCalculator mode="simplified" direction="direct" active="too-usn" nav={false} />
   </section>
 
   <!-- Rates & limits section -->
@@ -179,7 +187,7 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
   </section>
 
   <!-- Blog section -->
-  <FeaturedPosts />
+  <FeaturedPosts latest={6} />
 
   <!-- FAQ section -->
   <FaqSection faqs={faqs} />
