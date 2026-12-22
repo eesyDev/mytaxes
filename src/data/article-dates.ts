@@ -6,6 +6,9 @@ export interface ArticleDates {
 // Display dates only. Existing Open Graph and JSON-LD values are unchanged.
 // These values come from the article sources and the history audited in phase 0.
 const dates: Readonly<Record<string, ArticleDates>> = {
+  'dekretnye-vyplaty-2027': { published: '2026-12-22', updated: '2026-12-22' },
+  'snyat-pensionnye-nakopleniya-2027': { published: '2026-12-22', updated: '2026-12-22' },
+  'nalogi-taksistov-kurerov-2027': { published: '2026-12-22', updated: '2026-12-22' },
   'nalogi-chto-izmenitsya-2027': { published: '2026-12-21', updated: '2026-12-21' },
   'uvedomlenie-iz-nalogovoy-chto-delat': { published: '2026-12-21', updated: '2026-12-21' },
   'kuda-uhodit-zarplata-2027': { published: '2026-12-21', updated: '2026-12-21' },
@@ -28,7 +31,7 @@ const dates: Readonly<Record<string, ArticleDates>> = {
   'nalog-na-imushchestvo-fizlic-2027': { published: '2026-12-16', updated: '2026-12-16' },
   'nalogovyy-kalendar-fevral-2027': { published: '2026-12-15', updated: '2026-12-15' },
   'ip-za-sebya-2027': { published: '2026-12-15', updated: '2026-12-21' },
-  'samozanyatye-2027': { published: '2026-12-15', updated: '2026-12-15' },
+  'samozanyatye-2027': { published: '2026-12-15', updated: '2026-12-22' },
   // Publication dates supplied by the owner.
   'edinyy-platezh-2027': { published: '2026-12-01', updated: '2026-12-13' },
   'porog-nds-2027': { published: '2026-12-03', updated: '2026-12-13' },
