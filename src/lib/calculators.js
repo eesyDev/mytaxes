@@ -1,0 +1,193 @@
+// Чистые функции новых калькуляторов. Не зависят от UI, покрыты calculators.test.js.
+import { TAX_YEARS } from '../data/tax-years.js';
+import { ENPF_THRESHOLDS } from '../data/enpf-thresholds.js';
+import { calculateGrossFromNet } from './salary-calc.js';
+
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+const positive = (value) => (Number.isFinite(value) && value > 0 ? value : 0);
+const progressive = (income, threshold) => income * 0.10 + Math.max(0, income - threshold) * 0.05;
+
+// ─── ИП ───
+// income и expenses — за весь период (months месяцев). Платежи за себя считаются с месячной базы.
+export function calculateIp({ year, regime = 'simpl', months = 1, income = 0, expenses = 0, rate = 4,
+  realBase = false, workers = 0, workerNet = 0 }) {
+  const { MRP, MZP, RATES, LIMITS } = TAX_YEARS[year];
+  income = positive(income);
+  expenses = positive(expenses);
+  const profit = Math.max(0, income - expenses);
+
+  // База за себя не больше дохода для налогообложения: на ОУР это доход минус расходы (ст. 245, 249 СК).
+  const monthly = (regime === 'our' ? profit : income) / months;
+  const base = realBase ? Math.max(monthly, MZP) : MZP;
+  const hasIncome = income > 0;
+  const opv = hasIncome ? Math.min(base, LIMITS.opvMaxBase) * RATES.opv * months : 0;
+  const opvr = hasIncome ? Math.min(base, LIMITS.opvrMaxBase) * RATES.opvr * months : 0;
+  const so = hasIncome ? Math.min(base, LIMITS.soMaxBase) * RATES.so * months : 0;
+  const vosms = 1.4 * MZP * 0.05 * months;
+
+  // ОУР: 10%, свыше 230 000 МРП за год — 15% (подп. 4 ст. 363 НК).
+  const tax = regime === 'our' ? progressive(profit, 230000 * MRP) : income * rate / 100;
+
+  // Соцналог ИП — только на ОУР: 2 МРП за себя и 1 МРП за работника в месяц (п. 3 ст. 557 НК).
+  const staff = Math.floor(positive(workers));
+  const socialTax = regime === 'our' ? (2 + staff) * MRP * months : 0;
+
+  let staffTaxes = 0;
+  if (staff > 0 && workerNet > 0) {
+    const worker = calculateGrossFromNet(workerNet, { year, employerMode: 'simplified', deductions: { ded30: true } });
+    staffTaxes = (worker.employee.totalDeductions + worker.employer.employerCost) * staff * months;
+  }
+  const total = opv + opvr + so + vosms + tax + socialTax + staffTaxes;
+  return { opv, opvr, so, vosms, tax, socialTax, staffTaxes, total };
+}
+
+// ─── Самозанятый ───
+// ОПВ, ОПВР, ОСМС по 1% дохода; СО 1% с базы до 7 МЗП (ст. 101-1 СК).
+export function calculateSelfEmployed({ year, income }) {
+  const { MRP, MZP } = TAX_YEARS[year];
+  income = positive(income);
+  const part = income * 0.01;
+  const so = Math.min(income, 7 * MZP) * 0.01;
+  const limit = 300 * MRP;
+  return { opv: part, opvr: part, osms: part, so, total: part * 3 + so, limit, overLimit: income > limit };
+}
+
+// ─── Единый платёж ───
+// Доли от ставки: ст. 822 НК, ст. 244, 249, 251 СК, ст. 27–28 Закона об ОСМС.
+export const SINGLE_PAYMENT = {
+  2026: { rate: 24.8, shares: { ipn: 7.3, opv: 40.3, opvr: 14.1, so: 18.1, oosms: 12.1, vosms: 8.1 } },
+  2027: { rate: 25.8, shares: { ipn: 7.0, opv: 38.8, opvr: 17.4, so: 17.4, oosms: 11.6, vosms: 7.8 } },
+};
+
+export function calculateSinglePayment({ year, gross }) {
+  const { LIMITS } = TAX_YEARS[year];
+  const { rate, shares } = SINGLE_PAYMENT[year];
+  gross = positive(gross);
+  const caps = { opv: LIMITS.opvMaxBase, opvr: LIMITS.opvrMaxBase, so: LIMITS.soMaxBase,
+    oosms: LIMITS.oosmsMaxBase, vosms: LIMITS.vosmsMaxBase };
+  const parts = {};
+  for (const [key, share] of Object.entries(shares)) {
+    parts[key] = Math.min(gross, caps[key] ?? Infinity) * rate / 100 * share / 100;
+  }
+  const withheld = parts.ipn + parts.opv + parts.vosms;
+  const employer = parts.opvr + parts.so + parts.oosms;
+  return { parts, withheld, employer, total: withheld + employer, net: gross - withheld, cost: gross + employer };
+}
+
+// ─── НДС ───
+export function calculateVat({ amount, rate, mode }) {
+  amount = positive(amount);
+  if (mode === 'extract') {
+    const vat = amount * rate / (100 + rate);
+    return { net: amount - vat, vat, gross: amount };
+  }
+  const vat = amount * rate / 100;
+  return { net: amount, vat, gross: amount + vat };
+}
+
+// ─── Транспортный налог, ст. 565–566 НК ───
+export const CAR_BANDS = [
+  { from: 0, to: 1100, mrp: 1 },
+  { from: 1100, to: 1500, mrp: 2 },
+  { from: 1500, to: 2000, mrp: 3 },
+  { from: 2000, to: 2500, mrp: 6 },
+  { from: 2500, to: 3000, mrp: 9 },
+  { from: 3000, to: 4000, mrp: 15 },
+  { from: 4000, to: Infinity, mrp: 117 },
+];
+const VEHICLE_BANDS = {
+  truck: [[1, 3], [1.5, 5], [5, 7], [Infinity, 9]],      // грузоподъёмность, т
+  bus: [[12, 9], [25, 14], [Infinity, 20]],              // посадочные места
+  moto: [[55, 1], [Infinity, 10]],                       // мощность, кВт
+};
+
+export function calculateVehicleTax({ year, type = 'car', value, made, months = 12 }) {
+  const { MRP } = TAX_YEARS[year];
+  value = positive(value);
+  if (!value) return { rateMrp: 0, base: 0, extra: 0, coefficient: 1, full: 0, tax: 0 };
+  let rateMrp;
+  let extra = 0;
+  let coefficient = 1;
+  if (type === 'car') {
+    const band = CAR_BANDS.find((b) => value > b.from && value <= b.to);
+    rateMrp = band.mrp;
+    if (band.from >= 1500) extra = (value - band.from) * 7;
+    const age = made ? year - made : 0;
+    if (age > 20) coefficient = 0.5;
+    else if (age > 10) coefficient = 0.7;
+  } else {
+    rateMrp = VEHICLE_BANDS[type].find(([max]) => value <= max)[1];
+  }
+  const base = rateMrp * MRP;
+  const full = (base + extra) * coefficient;
+  return { rateMrp, base, extra, coefficient, full, tax: full * clamp(months, 0, 12) / 12 };
+}
+
+// ─── Пенсионные накопления ───
+export function calculatePension({ age, savings }) {
+  const row = ENPF_THRESHOLDS.find((t) => t.age === age);
+  if (!row) return null;
+  savings = positive(savings);
+  return {
+    y26: { threshold: row.y26, available: Math.max(0, savings - row.y26), missing: Math.max(0, row.y26 - savings) },
+    y27: { threshold: row.y27, available: Math.max(0, savings - row.y27), missing: Math.max(0, row.y27 - savings) },
+  };
+}
+
+// ─── Декретные, ст. 76–85 СК ───
+// startYear/startMonth (0–11) — месяц начала отпуска; роды — через 2 календарных месяца.
+// workedMonths — сколько последних месяцев перед отпуском шли отчисления.
+export const CHILD_BENEFIT_MRP = [5.76, 6.81, 7.85, 8.90];
+const minWage = (year) => (year >= 2027 ? TAX_YEARS[2027].MZP : 85000);
+
+// Доход, который ГФСС учтёт за один месяц.
+function countedIncome(status, income, year) {
+  const mzp = minWage(year);
+  if (income <= 0) return 0;
+  if (status === 'self') return Math.min(income, 7 * mzp) * 0.01 / 0.05;
+  const base = status === 'worker' ? income * 0.9 : income;
+  return clamp(base, mzp, 7 * mzp);
+}
+
+export function calculateMaternity({ status = 'worker', income, startYear, startMonth, workedMonths = 24, days = 126, child = 1 }) {
+  income = positive(income);
+  const start = startYear * 12 + startMonth;
+  const birth = start + 2;
+  const sum = (end, count) => {
+    let total = 0;
+    for (let m = end - count; m < end; m++) {
+      if (m < start && m >= start - workedMonths) total += countedIncome(status, income, Math.floor(m / 12));
+    }
+    return total;
+  };
+  const average12 = sum(start, 12) / 12;
+  const average24 = sum(birth, 24) / 24;
+  const birthYear = clamp(Math.floor(birth / 12), 2026, 2027);
+  const { MRP } = TAX_YEARS[birthYear];
+
+  const maternityGross = average12 * days / 30;
+  // Не меньше бюджетного пособия с учётом удержания ОПВ и не больше 40% от 7 МЗП.
+  const floor = CHILD_BENEFIT_MRP[clamp(child, 1, 4) - 1] * MRP;
+  const participant = average24 > 0;
+  const careNet = participant
+    ? Math.max(Math.min(average24 * 0.4, 0.4 * 7 * minWage(birthYear)) * 0.9, floor)
+    : floor;
+  return {
+    average12,
+    average24,
+    maternityGross,
+    maternityNet: maternityGross * 0.9,
+    careNet,
+    careIsMinimum: careNet === floor,
+    birthBenefit: (child >= 4 ? 63 : 38) * MRP,
+  };
+}
+
+// ─── Криптовалюта: прирост стоимости, ст. 363 НК ───
+export function calculateCrypto({ year, buy, sell, otherIncome = 0 }) {
+  const threshold = 8500 * TAX_YEARS[year].MRP;
+  const profit = Math.max(0, positive(sell) - positive(buy));
+  const other = positive(otherIncome);
+  const tax = progressive(other + profit, threshold) - progressive(other, threshold);
+  return { profit, tax, threshold };
+}

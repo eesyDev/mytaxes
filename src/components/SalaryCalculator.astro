@@ -1,6 +1,7 @@
 ---
-import { TAX_YEAR } from '../data/tax-rates-2026.js'
+import { YEARS_LABEL } from '../data/tax-years.js'
 import CalcNav from './CalcNav.astro'
+import YearSwitch from './YearSwitch.astro'
 
 interface Props {
   mode: 'our' | 'simplified'
@@ -37,8 +38,9 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
 
   <!-- Контекст расчёта (фиксирован страницей) — простой текст без плашки -->
   <p class="text-center mb-8 eyebrow">
-    {dirLabel} · ТОО · {modeLabel} · {TAX_YEAR}
+    {dirLabel} · ТОО · {modeLabel}
   </p>
+  <div class="max-w-xs mx-auto mb-8"><YearSwitch /></div>
 
   <div class="grid lg:grid-cols-12 gap-6 lg:gap-10 items-start">
 
@@ -92,7 +94,7 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
           <span class="font-bold text-text text-sm">Повышенная ставка ИПН (15%)</span>
           <span class="tip" title="Применяется к доходу свыше 8 500 МРП за год. Калькулятор применяет 15% к текущему месяцу.">i</span>
         </label>
-        <label id="row-high-div" class:list={{ hidden: direction === 'reverse' }}>
+        <label id="row-high-div" class:list={['items-center gap-3 cursor-pointer', direction === 'reverse' ? 'hidden' : 'flex']}>
           <input type="checkbox" id="chk-high-div" class="w-5 h-5 rounded-panel border-border text-accent focus:ring-accent cursor-pointer">
           <span class="font-bold text-text text-sm">Дивиденды: ставка 15% (свыше порога)</span>
           <span class="tip" title="Дивиденды свыше 230 000 МРП за год облагаются по 15% вместо 5%.">i</span>
@@ -122,8 +124,8 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
         <div class="space-y-3">
           <label class="flex items-center gap-3 cursor-pointer">
             <input type="checkbox" id="chk-ded30" checked class="w-5 h-5 rounded-panel border-border text-accent focus:ring-accent cursor-pointer">
-            <span class="font-bold text-text text-sm">30 МРП (129 750 ₸)</span>
-            <span class="tip" title="Базовый вычет 129 750 ₸. Доступен резидентам РК.">i</span>
+            <span class="font-bold text-text text-sm">30 МРП (<span id="ded30-sum">129 750 ₸</span>)</span>
+            <span class="tip" title="Базовый вычет в месяц. Доступен резидентам РК.">i</span>
           </label>
           <label class="flex items-center gap-3 cursor-pointer">
             <input type="checkbox" id="chk-ded882" class="w-5 h-5 rounded-panel border-border text-accent focus:ring-accent cursor-pointer">
@@ -288,7 +290,7 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
           <p>ИПН по прогрессивной ставке считается нарастающим итогом за год; калькулятор показывает помесячное приближение. Для точного расчёта обратитесь к бухгалтеру.</p>
           <p>При ГПХ социальные отчисления (СО) удерживаются из дохода исполнителя, а не оплачиваются работодателем сверху.</p>
           <p>Льготные статусы (Astana Hub, AFSA, инвалиды, пенсионеры) применяются при соблюдении условий, установленных законодательством.</p>
-          <p>Информация носит справочный характер. Актуально на {TAX_YEAR} год.</p>
+          <p>Информация носит справочный характер. Ставки {YEARS_LABEL} годов.</p>
         </div>
       </div>
     </div>
@@ -297,9 +299,9 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
 </div>
 
 <aside class="mt-8 rounded-panel border border-note-border bg-note-bg p-5 text-sm text-text leading-relaxed">
-  <strong>Границы расчёта.</strong> Калькулятор применим к одному месяцу 2026 года и не знает доход/вычеты с начала года.
+  <strong>Границы расчёта.</strong> Калькулятор применим к одному месяцу 2026 или 2027 года и не знает доход/вычеты с начала года.
   Поэтому он не рассчитывает прогрессивную ставку у годового порога и сложные льготные случаи автоматически. Проверено
-  10.10.2026. Формулы, округление и официальные источники: <a class="underline" href="/methodology">методика расчёта</a>.
+  22.12.2026. Формулы, округление и официальные источники: <a class="underline" href="/methodology">методика расчёта</a>.
 </aside>
 
 <style is:global>
@@ -316,6 +318,8 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
 
 <script>
   import { calculateSalary, calculateGrossFromNet } from '../lib/salary-calc.js'
+  import { TAX_YEARS, WORKDAYS } from '../data/tax-years.js'
+  import { yearSwitch } from '../lib/calc-ui'
 
   const $ = (id: string) => document.getElementById(id) as HTMLElement
   const fmt = (n: number) => {
@@ -337,12 +341,13 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
     dividend: 'Дивиденды',
   }
 
-  // Рабочие дни по месяцам, производственный календарь РК 2026 (5-дневная неделя).
+  const year = yearSwitch(() => { syncWorkdays(); recalc() })
+
+  // Рабочие дни по месяцам выбранного года (5-дневная неделя).
   // Используется для автоподстановки в неполном месяце; поле остаётся редактируемым.
-  const workdays2026 = [19, 20, 18, 22, 17, 22, 22, 21, 22, 21, 21, 22]
   function syncWorkdays() {
     const m = Number(($('sel-month') as HTMLSelectElement).value) || 0
-    ;($('inp-workdays') as HTMLInputElement).value = String(workdays2026[m] ?? 22)
+    ;($('inp-workdays') as HTMLInputElement).value = String(WORKDAYS[year()][m] ?? 22)
   }
 
   function renderIncomeRows() {
@@ -369,10 +374,11 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
     const disabledOn = ($('chk-disabled') as HTMLInputElement).checked
     return {
       employerMode,
+      year: year(),
       gph: ($('chk-gph') as HTMLInputElement).checked,
       partialMonth: ($('chk-hired') as HTMLInputElement).checked, // месяц найма/увольнения → мин. базы off
       highIpn: false,
-      highDividendIpn: false,
+      highDividendIpn: ($('chk-high-div') as HTMLInputElement).checked,
       deductions: {
         ded30: ($('chk-ded30') as HTMLInputElement).checked,
         ded882: ($('chk-ded882') as HTMLInputElement).checked,
@@ -396,6 +402,7 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
 
   function recalc() {
     applyResidency()
+    $('ded30-sum').textContent = fmt(TAX_YEARS[year()].DEDUCTIONS.base)
     const options = gatherOptions()
 
     // Неполный месяц: делим оклад по отработанным дням (только прямой режим; в обратном
@@ -546,7 +553,7 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
 
   renderIncomeRows()
   applyDir()
-  // По умолчанию — текущий месяц (календарь 2026); подставляем норму рабочих дней
+  // По умолчанию — текущий месяц (календарь выбранного года); подставляем норму рабочих дней
   ;($('sel-month') as HTMLSelectElement).value = String(new Date().getMonth())
   syncWorkdays()
   recalc()

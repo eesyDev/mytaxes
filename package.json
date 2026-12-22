@@ -10,7 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node src/lib/salary-calc.test.js"
+    "test": "node src/lib/salary-calc.test.js && node src/lib/calculators.test.js"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.2",

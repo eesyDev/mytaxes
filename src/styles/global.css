@@ -71,6 +71,11 @@ button, input:not([type="radio"]), select, textarea {
 }
 .bg-note-bg { border-inline-start: 3px solid var(--note-border); }
 
+/* Year and mode switches in calculators. */
+.calc-segment { display: flex; flex-wrap: wrap; gap: .25rem; background: var(--surface-muted); padding: .25rem; border-radius: var(--panel-radius); }
+.calc-segment button { flex: 1 1 auto; padding: .55rem .9rem; font-size: .9rem; font-weight: 500; color: var(--text-muted); cursor: pointer; }
+.calc-segment button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 700; box-shadow: inset 0 0 0 1px var(--border); }
+
 /* Reserve the first client-rendered income row before calculator startup. */
 #income-rows { min-block-size: 52px; }
 

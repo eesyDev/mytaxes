@@ -1,38 +1,26 @@
 ---
-// Общая навигация по калькуляторам (компактный сегмент-бар сверху).
-// Используется на страницах зарплаты, ИП и Формы 240. href: null → заглушка «скоро».
-interface Props {
-  active: string
-}
+// Общая навигация по калькуляторам. На телефоне прокручивается, на широком экране переносится по строкам.
+import { calculators } from '../data/calculators'
+interface Props { active: string }
 const { active } = Astro.props
-
-const tabs = [
-  { key: 'ip', label: 'ИП УСН и ОУР', href: '/calculators/ip' },
-  { key: 'too-usn', label: 'ТОО УСН', href: '/calculators/salary-too-usn' },
-  { key: 'too-our', label: 'ТОО ОУР', href: '/calculators/salary-too-our' },
-  { key: 'reverse', label: 'Расчёт от обратного', href: '/calculators/salary-reverse' },
-  { key: 'declarations', label: 'Декларации', href: '/blog/250-vs-270' },
-  { key: 'ediny', label: 'Единый платёж', href: null },
-]
-
-// Текущая страница определяется по URL (нормализуем хвостовой слэш), плюс явный
-// `active` для встраивания (напр. на главной, где путь не совпадает ни с одним табом).
-// Любой таб, ведущий на текущую страницу, становится неактивным (не ссылкой).
 const current = Astro.url.pathname.replace(/\/+$/, '') || '/'
-const isCurrent = (tab: (typeof tabs)[number]) =>
-  tab.key === active || (tab.href != null && tab.href === current)
 ---
 
-<nav class="mb-8 overflow-x-auto flex sm:justify-center">
-  <div class="inline-flex gap-1 bg-surface-muted p-1 rounded-panel w-max">
-    {tabs.map((tab) => (
-      isCurrent(tab) ? (
-        <span aria-current="page" class="px-4 py-2 rounded-panel text-[13px] font-bold bg-accent text-on-accent whitespace-nowrap cursor-default border border-border">{tab.label}</span>
-      ) : tab.href ? (
-        <a href={tab.href} class="px-4 py-2 rounded-panel text-[13px] font-medium text-muted hover:text-accent-hover whitespace-nowrap transition-colors cursor-pointer">{tab.label}</a>
+<nav id="calc-nav" class="mb-8 overflow-x-auto" aria-label="Калькуляторы">
+  <div class="flex gap-1 bg-surface-muted p-1 rounded-panel w-max sm:w-auto sm:flex-wrap sm:justify-center">
+    {calculators.map((tab) => (
+      tab.key === active || tab.href === current ? (
+        <span aria-current="page" class="px-3 py-2 rounded-panel text-[13px] font-bold bg-accent text-on-accent whitespace-nowrap cursor-default">{tab.tab}</span>
       ) : (
-        <span class="px-4 py-2 rounded-panel text-[13px] font-medium text-muted cursor-not-allowed whitespace-nowrap opacity-40" title="Скоро">{tab.label}</span>
+        <a href={tab.href} class="px-3 py-2 rounded-panel text-[13px] font-medium text-muted hover:text-accent-hover whitespace-nowrap transition-colors">{tab.tab}</a>
       )
     ))}
   </div>
 </nav>
+
+<script>
+  // На телефоне список прокручивается: показываем текущий калькулятор.
+  const nav = document.getElementById('calc-nav')
+  const tab = nav?.querySelector<HTMLElement>('[aria-current="page"]')
+  if (nav && tab) nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2
+</script>

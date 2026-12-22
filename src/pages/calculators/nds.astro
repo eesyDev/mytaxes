@@ -1,0 +1,46 @@
+---
+import CalcShell from '../../components/CalcShell.astro'
+const faqs = [
+  { q: 'Как выделить НДС 16% из суммы?', a: 'Умножьте сумму с НДС на 16 и разделите на 116. Из 116 000 ₸ НДС составит 16 000 ₸.' },
+  { q: 'Как начислить НДС сверху?', a: 'Умножьте сумму без НДС на 16%. На 100 000 ₸ НДС составит 16 000 ₸, итого 116 000 ₸.' },
+  { q: 'Какая ставка НДС в Казахстане в 2027 году?', a: 'Основная ставка — 16%. Для лекарств, медицинских изделий и ряда медицинских услуг — 10% (в 2026 году было 5%). Для отечественных периодических печатных изданий — 10%.' },
+  { q: 'Платит ли НДС ИП на упрощёнке?', a: 'Нет. С 2026 года плательщики на специальных налоговых режимах не являются плательщиками НДС.' },
+]
+---
+<CalcShell
+  title="Калькулятор НДС 16% в Казахстане 2027: выделить и начислить НДС онлайн"
+  description="Выделите НДС из суммы или начислите сверху. Ставки 16%, 10% и 5%, а также прежняя 12% для старых документов. Формулы и примеры."
+  heading="Калькулятор НДС"
+  subheading="Начислить НДС сверху или выделить из суммы. Основная ставка — 16%."
+  active="vat" faqs={faqs}
+>
+  <Fragment slot="inputs">
+    <div class="calc-field"><span class="calc-label">Что сделать</span>
+      <div id="mode" class="calc-segment" role="group" aria-label="Действие"><button type="button" data-value="extract">Выделить из суммы</button><button type="button" data-value="add">Начислить сверху</button></div></div>
+    <div class="calc-field"><label for="amount" id="amount-label">Сумма с НДС, ₸</label><input id="amount" type="number" inputmode="decimal" min="0" step="any" value="116000" /></div>
+    <div class="calc-field"><label for="rate">Ставка</label><select id="rate"><option value="16">16% — основная</option><option value="10">10% — лекарства и медизделия с 2027 года, печатные издания</option><option value="5">5% — лекарства и медизделия в 2026 году</option><option value="12">12% — операции до 2026 года</option></select></div>
+  </Fragment>
+
+  <h2>Формулы</h2>
+  <ul>
+    <li><strong>Выделить:</strong> сумма с НДС × 16 / 116.</li>
+    <li><strong>Начислить:</strong> сумма без НДС × 16%.</li>
+  </ul>
+  <p>Частая ошибка — взять 16% от суммы, в которой НДС уже есть. Из 116 000 ₸ получится 18 560 ₸ вместо правильных 16 000 ₸.</p>
+  <h2>Кому нужен НДС</h2>
+  <p>Вставать на учёт обязаны налогоплательщики на общеустановленном режиме с оборотом свыше 10 000 МРП за год. В 2027 году это 46 930 000 ₸. Подробнее — в статье <a href="/blog/porog-nds-2027">«Порог НДС в 2027 году»</a>. Ставки установлены ст. 503 <a href="https://adilet.zan.kz/rus/docs/K2500000214">Налогового кодекса</a>.</p>
+</CalcShell>
+<script>
+  import { el, num, val, segment, showResult, onInput } from '../../lib/calc-ui'
+  import { calculateVat } from '../../lib/calculators.js'
+  // В счетах важны тиыны, поэтому здесь показываем до двух знаков.
+  const exact = (n: number) => `${n.toLocaleString('ru-KZ', { maximumFractionDigits: 2 })} ₸`
+  const mode = segment('mode', 'extract', run)
+  function run() {
+    el('amount-label').textContent = mode() === 'extract' ? 'Сумма с НДС, ₸' : 'Сумма без НДС, ₸'
+    const r = calculateVat({ amount: num('amount'), rate: Number(val('rate')), mode: mode() })
+    showResult({ label: `НДС ${val('rate')}%`, value: exact(r.vat) }, [['Сумма без НДС', exact(r.net)], ['НДС', exact(r.vat)], ['Сумма с НДС', exact(r.gross), true]])
+  }
+  onInput(run)
+  run()
+</script>

@@ -1,0 +1,51 @@
+---
+import CalcShell from '../../components/CalcShell.astro'
+import { ENPF_THRESHOLDS } from '../../data/enpf-thresholds.js'
+const money = (n: number) => `${n.toLocaleString('ru-KZ')} ₸`
+const faqs = [
+  { q: 'Сколько пенсионных можно снять в 2027 году?', a: 'Разницу между вашими накоплениями ОПВ и порогом достаточности для вашего возраста. Например, в 40 лет порог 2027 года — 18 310 000 ₸.' },
+  { q: 'Нужно ли платить налог при снятии?', a: 'Нет, если вы налоговый резидент. С 2026 года единовременные пенсионные выплаты освобождены от ИПН, рассрочка на 16 лет больше не нужна.' },
+  { q: 'До какого числа действуют пороги 2026 года?', a: 'До конца 2026 года. Важна дата, когда ЕНПФ получил уведомление от оператора, а не дата вашего заявления.' },
+  { q: 'Можно ли снять взносы работодателя (ОПВР)?', a: 'Нет. На жильё и лечение используют только накопления за счёт обязательных пенсионных взносов (ОПВ).' },
+]
+---
+<CalcShell
+  title="Калькулятор снятия пенсионных накоплений 2027: порог ЕНПФ по возрасту"
+  description="Узнайте, сколько пенсионных можно снять на жильё или лечение: введите возраст и накопления. Пороги достаточности ЕНПФ на 2026 и 2027 годы для возрастов 20–62 лет."
+  heading="Сколько пенсионных можно снять"
+  subheading="Введите возраст и накопления: покажем доступную сумму по порогам 2026 и 2027 годов."
+  active="pension" faqs={faqs}
+>
+  <Fragment slot="inputs">
+    <div class="calc-field"><label for="age">Возраст, полных лет</label><input id="age" type="number" inputmode="numeric" min="20" max="62" value="40" /><p class="calc-hint">ЕНПФ публикует пороги для возрастов 20–62 лет.</p></div>
+    <div class="calc-field"><label for="savings">Накопления за счёт ОПВ, ₸</label><input id="savings" type="number" inputmode="numeric" min="0" value="20000000" /><p class="calc-hint">Без ОПВР и добровольных взносов. Сумма есть в кабинете ЕНПФ.</p></div>
+  </Fragment>
+
+  <h2>Как это работает</h2>
+  <p>Доступная сумма — это накопления минус порог. Деньги можно направить на жильё или отдельные виды лечения, наличными их не выдают. Налог при снятии не удерживают.</p>
+  <p>Порог не применяется, если вы заключили договор пенсионного аннуитета или получаете пенсию за выслугу лет. Для пенсионеров действует отдельное правило: до 50% накоплений, если пенсия заменяет не меньше 40% прежнего дохода.</p>
+  <h2>Пороги по возрастам</h2>
+  <table><thead><tr><th scope="col">Возраст</th><th scope="col">2026 год</th><th scope="col">2027 год</th></tr></thead>
+    <tbody>{ENPF_THRESHOLDS.filter((t) => t.age % 5 === 0 || t.age === 62).map((t) => <tr><th scope="row">{t.age}</th><td>{money(t.y26)}</td><td>{money(t.y27)}</td></tr>)}</tbody></table>
+  <p>Все возраста, цели и порядок действий — в статье <a href="/blog/snyat-pensionnye-nakopleniya-2027">«Снять пенсионные в 2027 году»</a>. Источник порогов — <a href="http://www.enpf.kz/ru/services/vyplaty/57499/">ЕНПФ</a>.</p>
+</CalcShell>
+<script>
+  import { num, fmt, showResult, onInput } from '../../lib/calc-ui'
+  import { calculatePension } from '../../lib/calculators.js'
+  import { defaultYear } from '../../data/tax-years.js'
+  function run() {
+    const r = calculatePension({ age: Math.floor(num('age')), savings: num('savings') })
+    if (!r) return showResult({ label: 'Доступно к снятию', value: '—' }, [], 'Введите возраст от 20 до 62 лет.')
+    const year = defaultYear()
+    const now = year === 2026 ? r.y26 : r.y27
+    showResult({ label: `Доступно к снятию по порогу ${year} года`, value: fmt(now.available) }, [
+      ['Порог 2026 года', fmt(r.y26.threshold)],
+      ['Доступно в 2026 году', fmt(r.y26.available), true],
+      ['Порог 2027 года', fmt(r.y27.threshold)],
+      ['Доступно в 2027 году', fmt(r.y27.available), true],
+      ['Налог (ИПН)', fmt(0)],
+    ], r.y27.missing > 0 ? `До порога 2027 года не хватает ${fmt(r.y27.missing)}.` : '')
+  }
+  onInput(run)
+  run()
+</script>

@@ -1,0 +1,50 @@
+---
+import CalcShell from '../../components/CalcShell.astro'
+import YearSwitch from '../../components/YearSwitch.astro'
+const faqs = [
+  { q: 'Какая ставка единого платежа в 2027 году?', a: '25,8% от дохода работника. В 2026 году было 24,8%, с 2028 года будет 26,3%.' },
+  { q: 'Кто может платить единый платёж?', a: 'ИП и компании малого и среднего бизнеса на специальных налоговых режимах, а также сельхозпроизводители и сельхозкооперативы. За работников-нерезидентов его не платят.' },
+  { q: 'Единый платёж целиком платит работодатель?', a: 'Нет. ИПН, ОПВ и взносы на ОСМС удерживают из зарплаты работника. ОПВР, социальные отчисления и отчисления на ОСМС платит работодатель.' },
+  { q: 'Когда перечислять единый платёж?', a: 'Не позднее 25-го числа месяца, следующего за месяцем выплаты дохода.' },
+]
+---
+<CalcShell
+  title="Калькулятор единого платежа 2027: 25,8% с зарплаты, разбивка и сравнение"
+  description="Рассчитайте единый платёж с зарплаты на 2026 год (24,8%) и 2027 год (25,8%): разбивка по ИПН, ОПВ, ОПВР, СО и ОСМС, сумма на руки и сравнение с раздельной уплатой."
+  heading="Калькулятор единого платежа"
+  subheading="Для работодателей на специальных режимах: сумма платежа, зарплата на руки и сравнение с раздельной уплатой."
+  active="ediny" faqs={faqs}
+>
+  <Fragment slot="inputs">
+    <div class="calc-field"><span class="calc-label">Год</span><YearSwitch /></div>
+    <div class="calc-field"><label for="gross">Оклад до вычетов, ₸ в месяц</label><input id="gross" type="number" inputmode="numeric" min="0" value="300000" /></div>
+    <label class="calc-check"><input id="ded" type="checkbox" checked /><span>При раздельной уплате применяется вычет 30 МРП</span></label>
+  </Fragment>
+
+  <h2>Что сравнивает калькулятор</h2>
+  <p>Единый платёж и обычную схему на упрощёнке, где ИПН, ОПВ, ОПВР, СО и ОСМС платят отдельно. В едином платеже вычет 30 МРП отдельно не применяют: доля ИПН уже зашита в ставку.</p>
+  <p>Смотрите на две строки сразу: сколько получит работник и во сколько он обойдётся вам. Разница зависит от оклада, поэтому универсального ответа, что выгоднее, нет.</p>
+  <h2>Ограничения</h2>
+  <p>Расчёт сделан для работника без льгот с полным месяцем. Учтены верхние пределы баз, например 7 МЗП для социальных отчислений. Для окладов ниже минимальной зарплаты и работников с освобождениями сумма будет другой.</p>
+  <p>Состав и правила — в статье <a href="/blog/edinyy-platezh-2027">«Единый платёж в 2027 году»</a>. Нормы: ст. 820–823 <a href="https://adilet.zan.kz/rus/docs/K2500000214">Налогового кодекса</a>.</p>
+</CalcShell>
+<script>
+  import { num, fmt, checked, yearSwitch, showResult, onInput } from '../../lib/calc-ui'
+  import { calculateSinglePayment } from '../../lib/calculators.js'
+  import { calculateSalary } from '../../lib/salary-calc.js'
+  import { TAX_YEARS } from '../../data/tax-years.js'
+  const year = yearSwitch(run)
+  function run() {
+    const gross = num('gross')
+    const r = calculateSinglePayment({ year: year(), gross })
+    const s = calculateSalary({ incomeItems: [{ type: 'salary', amount: gross }], options: { year: year(), employerMode: 'simplified', deductions: { ded30: checked('ded') } } })
+    showResult({ label: `Единый платёж за месяц, ${year()} год`, value: fmt(r.total) }, [
+      ['ИПН', fmt(r.parts.ipn)], ['ОПВ', fmt(r.parts.opv)], ['Взносы на ОСМС', fmt(r.parts.vosms)],
+      ['ОПВР', fmt(r.parts.opvr)], ['Социальные отчисления', fmt(r.parts.so)], ['Отчисления на ОСМС', fmt(r.parts.oosms)],
+      ['На руки работнику', fmt(r.net), true], ['Расходы работодателя с окладом', fmt(r.cost), true],
+      ['На руки при раздельной уплате', fmt(s.naRuki)], ['Расходы при раздельной уплате', fmt(s.totalCost)],
+    ], gross > 0 && gross < TAX_YEARS[year()].MZP ? 'Оклад ниже минимальной зарплаты: для части взносов действуют минимальные базы, и сумма может отличаться.' : '')
+  }
+  onInput(run)
+  run()
+</script>

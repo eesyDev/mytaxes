@@ -1,13 +1,7 @@
 // src/lib/salary-calc.js
 // Чистая функция расчёта зарплаты. Не зависит от UI.
 
-import {
-  MRP,
-  MZP,
-  DEDUCTIONS,
-  RATES,
-  LIMITS,
-} from '../data/tax-rates-2026.js';
+import { TAX_YEARS } from '../data/tax-years.js';
 
 function clamp(val, min, max) {
   return Math.min(Math.max(val, min), max);
@@ -19,6 +13,7 @@ function clamp(val, min, max) {
  * @param {Object} params
  * @param {Array<{type: 'salary'|'sick'|'dividend', amount: number}>} params.incomeItems
  * @param {Object} params.options
+ * @param {2026|2027} params.options.year — год ставок и показателей, по умолчанию 2026
  * @param {'our'|'simplified'} params.options.employerMode — ОУР или Упрощёнка
  * @param {boolean} params.options.gph — договор ГПХ
  * @param {boolean} params.options.highIpn — повышенная ставка ИПН (15%)
@@ -54,7 +49,9 @@ export function calculateSalary(params) {
     // Месяц найма/увольнения: минимальные базы СО/ОПВР/ООСМС/СН не применяются,
     // берётся фактический доход (ст. НК РК). Оклад проратируется до вызова функции.
     partialMonth = false,
+    year = 2026,
   } = options;
+  const { DEDUCTIONS, RATES, LIMITS } = TAX_YEARS[year];
 
   // ─── 1. Разбивка доходов по типам ───
   let salaryGross = 0;

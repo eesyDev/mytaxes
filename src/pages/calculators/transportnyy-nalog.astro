@@ -1,0 +1,69 @@
+---
+import CalcShell from '../../components/CalcShell.astro'
+import YearSwitch from '../../components/YearSwitch.astro'
+import { CAR_BANDS } from '../../lib/calculators.js'
+const cc = (n: number) => n.toLocaleString('ru-KZ')
+const faqs = [
+  { q: 'До какого числа платить транспортный налог в 2027 году?', a: 'Физлица платят налог за 2026 год не позднее 1 апреля 2027 года.' },
+  { q: 'Какой МРП брать для расчёта?', a: 'Тот, что действовал на 1 января налогового года. Для налога за 2026 год это 4 325 ₸, даже если вы платите в 2027 году.' },
+  { q: 'Есть ли скидка на старую машину?', a: 'Да. Для легковых авто старше 10 лет применяется коэффициент 0,7, старше 20 лет — 0,5.' },
+  { q: 'Машину продали в середине года. Кто платит?', a: 'Продавец платит до 1-го числа месяца продажи, покупатель — с 1-го числа этого месяца. При продаже в мае продавец платит за четыре месяца.' },
+]
+---
+<CalcShell
+  title="Калькулятор транспортного налога 2027 в Казахстане: налог на авто по объёму двигателя"
+  description="Рассчитайте налог на машину за 2026 год (платить до 1 апреля 2027) и за 2027 год: по объёму двигателя, году выпуска и месяцам владения. По новому Налоговому кодексу."
+  heading="Калькулятор транспортного налога"
+  subheading="Налог на авто по новому Налоговому кодексу. За 2026 год физлица платят до 1 апреля 2027 года."
+  active="vehicle" faqs={faqs}
+>
+  <Fragment slot="inputs">
+    <div class="calc-field"><span class="calc-label">За какой год налог</span><YearSwitch label="Налоговый год" /><p id="due" class="calc-hint"></p></div>
+    <div class="calc-field"><label for="type">Транспорт</label><select id="type"><option value="car">Легковой автомобиль</option><option value="truck">Грузовой или специальный</option><option value="bus">Автобус</option><option value="moto">Мотоцикл</option></select></div>
+    <div class="calc-field"><label for="value" id="value-label">Объём двигателя, см³</label><input id="value" type="number" inputmode="decimal" min="0" step="any" value="1998" /><p id="value-hint" class="calc-hint"></p></div>
+    <div class="calc-field" id="made-field"><label for="made">Год выпуска</label><input id="made" type="number" inputmode="numeric" min="1950" max="2027" value="2018" /></div>
+    <div class="calc-field"><label for="months">Месяцев владения за год</label><select id="months">{Array.from({ length: 12 }, (_, i) => 12 - i).map((m) => <option value={m}>{m}</option>)}</select></div>
+  </Fragment>
+
+  <h2>Ставки для легковых автомобилей</h2>
+  <table><thead><tr><th scope="col">Объём, см³</th><th scope="col">Ставка</th><th scope="col">Надбавка</th></tr></thead>
+    <tbody>{CAR_BANDS.map((b) => <tr><th scope="row">{b.to === Infinity ? `свыше ${cc(b.from)}` : b.from ? `${cc(b.from + 1)}–${cc(b.to)}` : `до ${cc(b.to)}`}</th><td>{b.mrp} МРП</td><td>{b.from >= 1500 ? `7 ₸ за каждый см³ свыше ${cc(b.from)}` : 'нет'}</td></tr>)}</tbody></table>
+  <p>Объём возьмите из техпаспорта: «двухлитровая» машина обычно имеет 1 998 см³, а не 2 000. На границе ступени несколько кубиков могут изменить ставку вдвое.</p>
+  <h2>Что калькулятор не учитывает</h2>
+  <ul>
+    <li>Льготы ветеранов, людей с инвалидностью и многодетных матерей с наградами: они не платят за одну машину.</li>
+    <li>Электромобили: объёма двигателя у них нет, а отдельного правила в кодексе мы не нашли.</li>
+    <li>Спорный момент: коэффициент за возраст мы применяем ко всей сумме, вместе с надбавкой. Если машине ровно 10 или 20 лет, сверьте результат с сервисом КГД.</li>
+  </ul>
+  <p>Подробности и льготы — в статье <a href="/blog/transportnyy-nalog-2027">«Транспортный налог в 2027 году»</a>. Нормы: ст. 565–567 <a href="https://adilet.zan.kz/rus/docs/K2500000214">Налогового кодекса</a>.</p>
+</CalcShell>
+<script>
+  import { el, num, val, fmt, yearSwitch, showResult, onInput } from '../../lib/calc-ui'
+  import { calculateVehicleTax } from '../../lib/calculators.js'
+  const fields: Record<string, [string, string, string]> = {
+    car: ['Объём двигателя, см³', 'Точное число из техпаспорта. 2,0 л — это около 2 000 см³.', '1998'],
+    truck: ['Грузоподъёмность, тонн', 'Без учёта прицепа.', '1.5'],
+    bus: ['Посадочных мест', '', '18'],
+    moto: ['Мощность, кВт', '55 кВт — это 75 л. с.', '50'],
+  }
+  const year = yearSwitch(run)
+  el('type').addEventListener('change', () => { el<HTMLInputElement>('value').value = fields[val('type')][2] })
+  function run() {
+    const type = val('type')
+    el('value-label').textContent = fields[type][0]
+    el('value-hint').textContent = fields[type][1]
+    el('made-field').hidden = type !== 'car'
+    el('due').textContent = `Физлица платят до 1 апреля ${year() + 1} года.`
+    const months = Number(val('months'))
+    const r = calculateVehicleTax({ year: year(), type, value: num('value'), made: num('made'), months })
+    showResult({ label: `Налог за ${year()} год`, value: fmt(r.tax) }, [
+      [`Ставка: ${r.rateMrp} МРП`, fmt(r.base)],
+      ...(r.extra ? [['Надбавка 7 ₸ за см³', fmt(r.extra)] as [string, string]] : []),
+      ...(r.coefficient < 1 ? [['Коэффициент за возраст', String(r.coefficient).replace('.', ',')] as [string, string]] : []),
+      ['За полный год', fmt(r.full), true],
+      ...(months < 12 ? [[`За ${months} мес. владения`, fmt(r.tax)] as [string, string]] : []),
+    ], type === 'car' && num('value') > 0 && num('value') < 100 ? 'Введите объём в кубических сантиметрах: 2,0 л — это около 2000.' : '')
+  }
+  onInput(run)
+  run()
+</script>

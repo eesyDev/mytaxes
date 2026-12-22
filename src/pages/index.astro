@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro'
 import SalaryCalculator from '../components/SalaryCalculator.astro'
 import FaqSection from '../components/FaqSection.astro'
 import FeaturedPosts from '../components/FeaturedPosts.astro'
+import { calculators } from '../data/calculators'
 
 // FAQ — структура на 10 вопросов
 const faqs = [
@@ -24,7 +25,7 @@ const faqs = [
   },
   {
     q: 'Как считается налог на криптовалюту?',
-    a: 'Доход от продажи крипты облагается ИПН 10% с прибыли (разница между ценой продажи и покупки). Доход фиксируется в тенге по курсу Нацбанка на дату операции и декларируется в форме 270.00.',
+    a: 'Доход от продажи крипты облагается ИПН 10% с прибыли (разница между ценой продажи и покупки). С дохода свыше 8 500 МРП за год — 15% на превышение. Прирост в валюте пересчитывают в тенге по среднегодовому курсу года продажи и декларируют в форме 270.00.',
   },
   {
     q: 'Чем формы 240.00, 250.00 и 270.00 отличаются в 2026 году?',
@@ -50,23 +51,30 @@ const faqs = [
 
 // Базовые ставки по годам
 const baseRates = [
-  { label: 'МЗП', y2026: '85 000 тг', y2025: '85 000 тг' },
-  { label: 'МРП', y2026: '4 325 тг', y2025: '3 932 тг' },
-  { label: 'КПН', y2026: '20 %', y2025: '20 %' },
-  { label: 'ИПН', y2026: '10 / 15 %', y2025: '10 %' },
-  { label: 'ОПВ', y2026: '10 %', y2025: '10 %' },
-  { label: 'ОППВ', y2026: '5 %', y2025: '5 %' },
-  { label: 'ОПВР', y2026: '3.5 %', y2025: '2.5 %' },
-  { label: 'Социальный налог', y2026: '6 %', y2025: '11 %' },
-  { label: 'Социальные отчисления', y2026: '5 %', y2025: '5 %' },
-  { label: 'НДС', y2026: '16 %', y2025: '12 %' },
-  { label: 'ООСМС', y2026: '3 %', y2025: '3 %' },
-  { label: 'ВОСМС', y2026: '2 %', y2025: '2 %' },
-  { label: 'Единый платеж', y2026: '24.8 %', y2025: '23.8 %' },
+  { label: 'МЗП', y2027: '110 000 тг', y2026: '85 000 тг', y2025: '85 000 тг' },
+  { label: 'МРП', y2027: '4 693 тг', y2026: '4 325 тг', y2025: '3 932 тг' },
+  { label: 'КПН', y2027: '20 %', y2026: '20 %', y2025: '20 %' },
+  { label: 'ИПН', y2027: '10 / 15 %', y2026: '10 / 15 %', y2025: '10 %' },
+  { label: 'ОПВ', y2027: '10 %', y2026: '10 %', y2025: '10 %' },
+  { label: 'ОППВ', y2027: '5 %', y2026: '5 %', y2025: '5 %' },
+  { label: 'ОПВР', y2027: '4.5 %', y2026: '3.5 %', y2025: '2.5 %' },
+  { label: 'Социальный налог', y2027: '6 %', y2026: '6 %', y2025: '11 %' },
+  { label: 'Социальные отчисления', y2027: '5 %', y2026: '5 %', y2025: '5 %' },
+  { label: 'НДС', y2027: '16 %', y2026: '16 %', y2025: '12 %' },
+  { label: 'ООСМС', y2027: '3 %', y2026: '3 %', y2025: '3 %' },
+  { label: 'ВОСМС', y2027: '2 %', y2026: '2 %', y2025: '2 %' },
+  { label: 'Единый платеж', y2027: '25.8 %', y2026: '24.8 %', y2025: '23.8 %' },
 ]
 
 // Пределы для исчисления (минимум / максимум) по годам
 const limits: Record<string, Array<{ label: string; min: string; max: string }>> = {
+  '2027': [
+    { label: 'ОПВ', min: 'нет', max: '550 000 ₸' },
+    { label: 'СО', min: '5 500 ₸', max: '38 500 ₸' },
+    { label: 'ОСМС', min: 'нет', max: '132 000 ₸' },
+    { label: 'ВОСМС', min: 'нет', max: '44 000 ₸' },
+    { label: 'ОПВР', min: '4 950 ₸', max: '247 500 ₸' },
+  ],
   '2026': [
     { label: 'ОПВ', min: 'нет', max: '425 000 ₸' },
     { label: 'СО', min: '4 250 ₸', max: '29 750 ₸' },
@@ -84,15 +92,15 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
 }
 ---
 
-<Layout title="Калькулятор налогов для ИП и ТОО (упрощёнка, ОУР) — Казахстан 2026">
+<Layout title="Калькулятор налогов для ИП и ТОО (упрощёнка, ОУР) — Казахстан 2026–2027">
 
   <!-- Hero -->
   <section class="text-center pt-10 pb-6">
     <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
-      Калькулятор налогов для ИП и ТОО<br class="hidden sm:block" /> на упрощёнке и ОУР — Казахстан 2026
+      Калькулятор налогов для ИП и ТОО<br class="hidden sm:block" /> на упрощёнке и ОУР — Казахстан 2026–2027
     </h1>
     <p class="text-muted text-lg max-w-xl mx-auto">
-      Быстро рассчитайте зарплату и налоги для ИП и ТОО. Актуальные ставки 2026 года.
+      Быстро рассчитайте зарплату и налоги для ИП и ТОО. Ставки 2026 и 2027 годов.
     </p>
   </section>
 
@@ -102,37 +110,16 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
   </section>
 
   <!-- Calculator cards -->
-  <section class="grid sm:grid-cols-2 gap-4 mb-20">
-    <a href="/calculators/ip" class="group border border-border rounded-panel p-6 hover:border-accent transition-all">
-      <div class="text-2xl mb-3">📊</div>
-      <h2 class="font-semibold text-lg mb-1">ИП — упрощёнка и ОУР</h2>
-      <p class="text-sm text-muted">Базовая ставка упрощёнки 4% (регионально 2–6%). Патент отменён.</p>
-      <span class="mt-4 inline-block text-sm text-accent group-hover:underline">Рассчитать →</span>
-    </a>
-    <a href="/calculators/salary-too-our" class="group border border-border rounded-panel p-6 hover:border-accent transition-all">
-      <div class="text-2xl mb-3">💰</div>
-      <h2 class="font-semibold text-lg mb-1">Зарплата ТОО на ОУР</h2>
-      <p class="text-sm text-muted">Зарплата на руки и стоимость найма: ОПВ, ВОСМС, ИПН, СО, ОПВР, ООСМС, СН.</p>
-      <span class="mt-4 inline-block text-sm text-accent group-hover:underline">Рассчитать →</span>
-    </a>
-    <a href="/calculators/salary-too-usn" class="group border border-border rounded-panel p-6 hover:border-accent transition-all">
-      <div class="text-2xl mb-3">🧾</div>
-      <h2 class="font-semibold text-lg mb-1">Зарплата ТОО на упрощёнке</h2>
-      <p class="text-sm text-muted">Расчёт зарплаты для ТОО на упрощённой декларации — без соцналога подушево.</p>
-      <span class="mt-4 inline-block text-sm text-accent group-hover:underline">Рассчитать →</span>
-    </a>
-    <a href="/calculators/salary-reverse" class="group border border-border rounded-panel p-6 hover:border-accent transition-all">
-      <div class="text-2xl mb-3">🔄</div>
-      <h2 class="font-semibold text-lg mb-1">Расчёт зарплаты от обратного</h2>
-      <p class="text-sm text-muted">По сумме на руки подбираем оклад и полную стоимость найма.</p>
-      <span class="mt-4 inline-block text-sm text-accent group-hover:underline">Рассчитать →</span>
-    </a>
-    <a href="/blog/250-vs-270" class="group border border-border rounded-panel p-6 hover:border-accent transition-all">
-      <div class="text-2xl mb-3">📄</div>
-      <h2 class="font-semibold text-lg mb-1">Исторический расчёт формы 240</h2>
-      <p class="text-sm text-muted">Форма упразднена с 2025 года. Для текущей обязанности проверяйте форму 270.00.</p>
-      <span class="mt-4 inline-block text-sm text-accent group-hover:underline">Рассчитать →</span>
-    </a>
+  <section class="mb-20">
+    <h2 class="text-xl font-bold mb-5">Все калькуляторы</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {calculators.map((c) => (
+        <a href={c.href} class="block border border-border rounded-panel p-6 hover:border-accent transition-colors">
+          <h3 class="font-semibold text-lg mb-1">{c.title}</h3>
+          <p class="text-sm text-muted">{c.text}</p>
+        </a>
+      ))}
+    </div>
   </section>
 
   <!-- Rates & limits section -->
@@ -140,6 +127,7 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
       <h2 class="text-xl font-bold">Ставки и лимиты</h2>
       <div class="inline-flex self-start bg-surface-muted rounded-panel p-1" role="tablist" aria-label="Выбор года">
+        <button type="button" data-year-btn="2027" role="tab" class="year-btn rounded-panel px-5 py-1.5 text-sm font-medium transition-colors">2027</button>
         <button type="button" data-year-btn="2026" role="tab" class="year-btn rounded-panel px-5 py-1.5 text-sm font-medium transition-colors">2026</button>
         <button type="button" data-year-btn="2025" role="tab" class="year-btn rounded-panel px-5 py-1.5 text-sm font-medium transition-colors">2025</button>
       </div>
@@ -154,6 +142,7 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
             <div class="flex items-center justify-between gap-4 py-3">
               <span class="text-muted">{r.label}</span>
               <span class="font-semibold text-text whitespace-nowrap">
+                <span data-year="2027" hidden>{r.y2027}</span>
                 <span data-year="2026">{r.y2026}</span>
                 <span data-year="2025" hidden>{r.y2025}</span>
               </span>
@@ -196,6 +185,7 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
   <FaqSection faqs={faqs} />
 
   <script>
+    import { defaultYear } from '../data/tax-years.js'
     const section = document.getElementById('rates')
     if (section) {
       const buttons = section.querySelectorAll<HTMLButtonElement>('[data-year-btn]')
@@ -214,7 +204,7 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
         section.querySelectorAll<HTMLElement>('[data-active-year]').forEach((el) => { el.textContent = year })
       }
       buttons.forEach((b) => b.addEventListener('click', () => setYear(b.dataset.yearBtn!)))
-      setYear('2026')
+      setYear(String(defaultYear()))
     }
   </script>
 
