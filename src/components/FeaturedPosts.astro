@@ -1,5 +1,8 @@
 ---
-// Подборка статей блога — одинаковая на всех страницах (главная + калькуляторы).
+// Статьи блога: свежие (latest) на главной, постоянная подборка на страницах калькуляторов.
+import { getArticleDates } from '../data/article-dates'
+interface Props { latest?: number }
+const { latest } = Astro.props
 const modules = import.meta.glob('../pages/blog/*.astro', { eager: true })
 const allPosts = Object.entries(modules)
   .filter(([, mod]) => (mod as any).meta && (mod as any).meta.draft !== true)
@@ -20,18 +23,21 @@ const featuredSlugs = [
   'nds-porog',
   'nalogovye-vychety',
 ]
-const featured = featuredSlugs
+const published = (slug: string) => getArticleDates(`/blog/${slug}`).published ?? ''
+const newest = [...allPosts].sort((a, b) => published(b.slug).localeCompare(published(a.slug))).slice(0, latest)
+const selected = featuredSlugs
   .map((slug) => {
     const post = allPosts.find((p) => p.slug === slug)
     if (!post) console.warn(`[FeaturedPosts] статья не найдена: ${slug}`)
     return post
   })
-  .filter(Boolean) as Array<{ slug: string; title: string; description: string; category: string }>
+  .filter(Boolean)
+const featured = (latest ? newest : selected) as Array<{ slug: string; title: string; description: string; category: string }>
 ---
 
 <section class="mb-16">
   <div class="flex items-center justify-between mb-6">
-    <h2 class="text-xl font-bold">Статьи о налогах</h2>
+    <h2 class="text-xl font-bold">{latest ? 'Свежие статьи' : 'Статьи о налогах'}</h2>
     <a href="/blog" class="text-sm text-accent hover:underline">Все статьи →</a>
   </div>
   <div class="grid sm:grid-cols-2 gap-4">

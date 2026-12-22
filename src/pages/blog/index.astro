@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro'
 import { getArticleDates, formatArticleDate } from '../../data/article-dates'
+import { topics, getTopics } from '../../data/blog-topics'
 
 const modules = import.meta.glob('./*.astro', { eager: true })
 
@@ -21,7 +22,7 @@ const sortedPosts = posts
 
 <Layout
   title="Статьи о налогах Казахстана: 2026 и изменения 2027 года"
-  description="Налоги для ИП, ТОО и физлиц: правила 2026 года, предварительные показатели 2027, расчёты и сроки отчётности."
+  description="Налоги для ИП, ТОО и физлиц: правила 2026 года, показатели 2027, расчёты и сроки отчётности."
   pageType="CollectionPage"
   itemList={sortedPosts.map((post) => ({ name: post.title, url: `/blog/${post.slug}/` }))}
   breadcrumbs={[
@@ -31,11 +32,23 @@ const sortedPosts = posts
 >
 
   <h1 class="text-3xl font-bold mb-2">Статьи о налогах</h1>
-  <p class="text-muted mb-10">Понятно о налогах в Казахстане. Без воды.</p>
+  <p class="text-muted mb-8">Понятно о налогах в Казахстане. Без воды.</p>
+
+  <!-- Поиск и темы работают в браузере; без JavaScript виден полный список. -->
+  <div id="post-filter" hidden class="mb-8 space-y-4">
+    <input id="post-search" type="search" aria-label="Поиск по статьям" placeholder="Поиск: декретные, НДС, налог на машину" autocomplete="off"
+      class="w-full bg-surface border border-border px-4 py-3" />
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Темы">
+      {[{ key: '', label: 'Все' }, ...topics].map((t) => (
+        <button type="button" data-topic={t.key} aria-pressed={String(t.key === '')} class="topic-btn border border-border bg-surface px-4 py-2 text-sm cursor-pointer">{t.label}</button>
+      ))}
+    </div>
+    <p id="post-count" class="text-sm text-muted" aria-live="polite"></p>
+  </div>
 
   <div class="space-y-4" data-post-list>
     {sortedPosts.map(post => (
-      <a href={`/blog/${post.slug}`} data-post class="group flex gap-4 border border-border rounded-panel p-6 hover:border-border transition-all">
+      <a href={`/blog/${post.slug}`} data-post data-topics={getTopics(post.slug, post.category).join(' ')} class="group flex gap-4 border border-border rounded-panel p-6 hover:border-border transition-all">
         <div class="flex-1">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span class="eyebrow">{post.category}</span>
@@ -72,43 +85,83 @@ const sortedPosts = posts
 
   <script>
     const PAGE_SIZE = 10
-    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-post-list] [data-post]'))
-    const more = document.querySelector<HTMLElement>('[data-post-more]')
-    const button = document.querySelector<HTMLButtonElement>('[data-post-more-button]')
-    const sentinel = document.querySelector<HTMLElement>('[data-post-sentinel]')
-    const status = document.querySelector<HTMLElement>('[data-post-status]')
+    const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+    const more = document.querySelector<HTMLElement>('[data-post-more]')!
+    const button = document.querySelector<HTMLButtonElement>('[data-post-more-button]')!
+    const sentinel = document.querySelector<HTMLElement>('[data-post-sentinel]')!
+    const status = document.querySelector<HTMLElement>('[data-post-status]')!
+    const list = document.querySelector<HTMLElement>('[data-post-list]')!
+    const search = byId<HTMLInputElement>('post-search')
+    const topicButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-topic]'))
 
-    if (more && button && sentinel && items.length > PAGE_SIZE) {
-      let shown = PAGE_SIZE
-      items.slice(shown).forEach((el) => { el.hidden = true })
-      more.hidden = false
+    const normalize = (s: string) => s.toLowerCase().replace(/ё/g, 'е')
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-post]')).map((el) => ({
+      el,
+      text: normalize(el.textContent ?? ''),
+      title: normalize(el.querySelector('h2')?.textContent ?? ''),
+      topics: (el.dataset.topics ?? '').split(' '),
+    }))
+    // Отбрасываем окончание, чтобы «пенсия» находила «пенсионные».
+    const stem = (word: string) => (/^[а-я]+$/.test(word) && word.length > 4 ? word.slice(0, Math.max(4, word.length - 2)) : word)
 
-      let observer: IntersectionObserver | undefined
+    let topic = ''
+    let shown = PAGE_SIZE
+    let matches = items
 
-      const showNext = () => {
-        const next = Math.min(shown + PAGE_SIZE, items.length)
-        items.slice(shown, next).forEach((el) => { el.hidden = false })
-        shown = next
-        if (status) status.textContent = `Показано статей: ${shown} из ${items.length}`
-        if (shown >= items.length) {
-          observer?.disconnect()
-          more.hidden = true
-        }
-      }
-
-      button.addEventListener('click', () => {
-        const firstNew = items[shown]
-        showNext()
-        firstNew?.focus()
-      })
-
-      if ('IntersectionObserver' in window) {
-        observer = new IntersectionObserver((entries) => {
-          if (entries.some((e) => e.isIntersecting)) showNext()
-        }, { rootMargin: '400px 0px' })
-        observer.observe(sentinel)
-      }
+    function render() {
+      const visible = new Set(matches.slice(0, shown))
+      items.forEach((item) => { item.el.hidden = !visible.has(item) })
+      more.hidden = shown >= matches.length
+      // Повторное наблюдение нужно, если после фильтра граница списка осталась на экране.
+      observer?.unobserve(sentinel)
+      if (!more.hidden) observer?.observe(sentinel)
     }
+    function showNext() {
+      shown += PAGE_SIZE
+      status.textContent = `Показано статей: ${Math.min(shown, matches.length)} из ${matches.length}`
+      render()
+    }
+    function apply() {
+      const words = normalize(search.value).split(/[^a-zа-я0-9]+/).filter((w) => w.length > 1 && w !== 'на' && w !== 'по').map(stem)
+      matches = items.filter((i) => (!topic || i.topics.includes(topic)) && words.every((w) => i.text.includes(w)))
+      // Сначала статьи, где все слова есть в заголовке; внутри групп порядок по дате сохраняется.
+      if (words.length) {
+        const inTitle = (i: (typeof items)[number]) => words.every((w) => i.title.includes(w))
+        matches = [...matches.filter(inTitle), ...matches.filter((i) => !inTitle(i))]
+      }
+      list.append(...matches.map((i) => i.el))
+      shown = PAGE_SIZE
+      topicButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.topic === topic)))
+      byId('post-count').textContent = matches.length
+        ? (topic || words.length ? `Найдено статей: ${matches.length}` : '')
+        : 'Ничего не нашлось. Попробуйте другое слово или тему «Все».'
+      render()
+    }
+
+    const observer = 'IntersectionObserver' in window
+      ? new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) showNext() }, { rootMargin: '400px 0px' })
+      : undefined
+
+    button.addEventListener('click', () => {
+      const firstNew = matches[shown]
+      showNext()
+      firstNew?.el.focus()
+    })
+    search.addEventListener('input', apply)
+    topicButtons.forEach((b) => b.addEventListener('click', () => {
+      topic = b.dataset.topic ?? ''
+      history.replaceState(null, '', topic ? `#${topic}` : location.pathname)
+      apply()
+    }))
+    // Ссылка вида /blog/#salary открывает нужную тему.
+    const fromHash = location.hash.slice(1)
+    if (topicButtons.some((b) => b.dataset.topic === fromHash)) topic = fromHash
+    byId('post-filter').hidden = false
+    apply()
   </script>
+
+  <style>
+    .topic-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+  </style>
 
 </Layout>

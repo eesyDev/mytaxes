@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "og": "node scripts/og-images.mjs",
     "test": "node src/lib/salary-calc.test.js && node src/lib/calculators.test.js"
   },
   "dependencies": {
