@@ -30,6 +30,7 @@ interface Props {
   contactPoint?: ContactPointSchema
   person?: boolean
   noindex?: boolean
+  noAds?: boolean
   description?: string
   article?: ArticleSchema
   calculator?: CalculatorSchema
@@ -50,6 +51,7 @@ const {
   contactPoint,
   person = false,
   noindex = false,
+  noAds = false,
 } = Astro.props
 
 const baseUrl = 'https://www.mytaxes.kz'
@@ -275,12 +277,12 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
     <meta name="twitter:image" content={socialImage} />
 
     <script type="application/ld+json" set:html={jsonLd} />
-    <script
+    {!noAds && <script
       is:inline
       async
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4986723458682186"
       crossorigin="anonymous"
-    ></script>
+    ></script>}
   </head>
   <body class:list={['bg-bg text-text font-sans antialiased', { 'article-page': !!article || draftArticle, 'blog-page': pageType === 'CollectionPage' }]}>
 
@@ -293,6 +295,7 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
         <nav class="flex gap-2.5 sm:gap-6 text-[13px] sm:text-sm text-muted">
           <a href="/calculators" class="hover:text-accent-hover transition-colors">Калькуляторы</a>
           <a href="/nalogovyy-kalendar" class="hover:text-accent-hover transition-colors">Календарь</a>
+          <a href="/dokumenty" class="hidden sm:inline hover:text-accent-hover transition-colors">Документы</a>
           <a href="/blog" class="hover:text-accent-hover transition-colors">Статьи</a>
         </nav>
       </div>
@@ -322,6 +325,7 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
           <nav class="flex flex-wrap gap-4 text-xs">
             <a href="/about" class="hover:text-accent-hover">О проекте</a>
             <a href="/mrp-mzp" class="hover:text-accent-hover">Ставки 2027</a>
+            <a href="/dokumenty" class="hover:text-accent-hover">Документы</a>
             <a href="/methodology" class="hover:text-accent-hover">Методика</a>
             <a href="/contact" class="hover:text-accent-hover">Контакты</a>
             <a href="/legal" class="hover:text-accent-hover">Конфиденциальность</a>
