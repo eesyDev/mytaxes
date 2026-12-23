@@ -38,9 +38,9 @@ const dates: Readonly<Record<string, ArticleDates>> = {
   // Publication dates supplied by the owner.
   'edinyy-platezh-2027': { published: '2026-12-01', updated: '2026-12-13' },
   'porog-nds-2027': { published: '2026-12-03', updated: '2026-12-13' },
-  'nalogovyy-kalendar-yanvar-2027': { published: '2026-12-06', updated: '2026-12-13' },
+  'nalogovyy-kalendar-yanvar-2027': { published: '2026-12-06', updated: '2026-12-23' },
   'nalogovaya-registraciya-s-15-dekabrya-2026': { published: '2026-12-12', updated: '2026-12-12' },
-  'forma-910-2-polugodie-2026': { published: '2026-11-17', updated: '2026-12-20' },
+  'forma-910-2-polugodie-2026': { published: '2026-11-17', updated: '2026-12-23' },
   'ipn-2027': { published: '2026-11-17', updated: '2026-12-20' },
   'mrp-2027': { published: '2026-11-17', updated: '2026-12-13' },
   'mzp-2027': { published: '2026-11-17', updated: '2026-12-20' },

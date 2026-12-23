@@ -103,7 +103,7 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
   </section>
 
   <!-- Выбор калькулятора -->
-  <section class="grid lg:grid-cols-3 gap-4 mb-16" aria-label="Калькуляторы">
+  <section class="grid lg:grid-cols-3 gap-4 mb-4" aria-label="Калькуляторы">
     {groups.map((group) => (
       <div class="bg-surface border border-border rounded-panel p-5 sm:p-6">
         <h2 class="text-xl font-bold mb-2">{group}</h2>
@@ -123,6 +123,14 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
       </div>
     ))}
   </section>
+
+  <a href="/nalogovyy-kalendar" class="group flex items-center justify-between gap-4 bg-accent-soft border border-border rounded-panel p-5 sm:p-6 mb-16">
+    <span>
+      <span class="block text-xl font-bold group-hover:text-accent-hover transition-colors">Налоговый календарь 2027</span>
+      <span class="block text-sm text-muted mt-1">Только ваши сроки и напоминания в телефон.</span>
+    </span>
+    <span class="text-accent" aria-hidden="true">→</span>
+  </a>
 
   <!-- Встроенный калькулятор зарплаты (ТОО на упрощёнке) -->
   <section class="mb-16">

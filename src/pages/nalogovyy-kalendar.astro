@@ -1,0 +1,185 @@
+---
+import Layout from '../layouts/Layout.astro'
+import FaqSection from '../components/FaqSection.astro'
+import { DEADLINES, PROFILES, OPTIONS } from '../lib/tax-calendar.js'
+
+const monthName = (key: string) => {
+  const s = new Date(`${key}-01T00:00:00Z`).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric', timeZone: 'UTC' }).replace(' г.', '')
+  return s[0].toUpperCase() + s.slice(1)
+}
+const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+const weekday = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('ru-RU', { weekday: 'long', timeZone: 'UTC' })
+const months = [...new Set(DEADLINES.map((d) => d.date.slice(0, 7)))]
+const types: Record<string, string> = { report: 'Сдать', pay: 'Заплатить', both: 'Сдать и заплатить' }
+const faqs = [
+  { q: 'Когда сдавать форму 910.00 в 2027 году?', a: 'За второе полугодие 2026 года — до 15 февраля 2027 года, налог платят до 25 февраля. За первое полугодие 2027 года — до 16 августа, потому что 15 августа выпадает на воскресенье. Налог — до 25 августа.' },
+  { q: 'Что делать, если срок выпал на выходной?', a: 'Срок переходит на ближайший следующий рабочий день. В календаре это уже учтено.' },
+  { q: 'До какого числа ИП платит за себя?', a: 'До 25-го числа следующего месяца. Например, за январь 2027 года — до 25 февраля.' },
+  { q: 'Как добавить сроки в телефон?', a: 'Выберите, кто вы, и нажмите «Добавить в календарь телефона». Скачается файл, откройте его в приложении календаря. Напоминание придёт за три дня до срока.' },
+]
+---
+<Layout
+  title="Налоговый календарь 2027 Казахстан: сроки для ИП, ТОО и физлиц"
+  description="Налоговый календарь на 2027 год: выберите режим и увидите только свои сроки. Формы 910, 200, 300, 220, 100 и 270, платежи до 25-го, переносы с выходных, напоминания в телефон."
+  breadcrumbs={[{ name: 'Главная', item: 'https://www.mytaxes.kz' }, { name: 'Налоговый календарь' }]}
+>
+  <div class="text-center mb-8">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-3">Налоговый календарь 2027</h1>
+    <p class="text-muted max-w-2xl mx-auto">Выберите, кто вы, и останутся только ваши сроки.</p>
+  </div>
+
+  <div class="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+    <form id="cal-form" class="lg:col-span-5 min-w-0 bg-surface border border-border rounded-panel p-5 sm:p-7 space-y-6 lg:sticky lg:top-8" onsubmit="return false">
+      <fieldset>
+        <legend class="font-semibold text-sm mb-2">Кто вы</legend>
+        <div class="grid grid-cols-2 gap-2">
+          {PROFILES.map((p, i) => (
+            <label class="cal-choice"><input type="radio" name="who" value={p.key} checked={i === 0} /><span>{p.label}</span></label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset id="options" class="space-y-3">
+        <legend class="font-semibold text-sm mb-3">Что ещё про вас</legend>
+        {OPTIONS.map((o) => (
+          <label class="flex items-start gap-3 text-sm cursor-pointer" data-for={o.who.join(' ')}>
+            <input type="checkbox" name="option" value={o.key} class="w-5 h-5 shrink-0" /><span>{o.label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p id="own-hint" class="text-sm text-muted">Личную машину и квартиру смотрите в пункте «Физлицо».</p>
+      <button id="download" type="button" class="w-full bg-accent text-on-accent rounded-panel px-4 py-3 font-semibold cursor-pointer hover:bg-accent-hover">Добавить в календарь телефона</button>
+      <noscript><p class="text-sm">Для выбора режима включите JavaScript. Ниже показаны сроки для всех.</p></noscript>
+    </form>
+
+    <div class="lg:col-span-7 min-w-0">
+      <div id="next" hidden class="bg-text text-on-accent rounded-panel p-6 mb-6" aria-live="polite">
+        <p class="eyebrow mb-1">Ближайший срок</p>
+        <p id="next-date" class="text-3xl font-bold tracking-tight"></p>
+        <p id="next-title" class="mt-2"></p>
+      </div>
+      <button id="show-past" type="button" hidden class="text-sm text-accent underline mb-4 cursor-pointer">Показать прошедшие</button>
+      {months.map((m) => (
+        <section class="mb-8" data-month>
+          <h2 class="text-xl font-bold mb-3">{monthName(m)}</h2>
+          <ul class="bg-surface border border-border rounded-panel divide-y divide-border">
+            {DEADLINES.filter((d) => d.date.startsWith(m)).map((d) => (
+              <li class="p-4 sm:p-5" data-id={d.id}>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <p class="font-bold"><time datetime={d.date}>{day(d.date)}</time><span class="font-normal text-muted">, {weekday(d.date)}</span></p>
+                  <p class="text-sm text-muted">{types[d.type]}<span data-left></span></p>
+                </div>
+                <p class="mt-1">{d.href ? <a href={d.href} class="text-accent underline">{d.title}</a> : d.title}</p>
+                {d.text && <p class="text-sm text-muted mt-1">{d.text}</p>}
+                {d.date !== d.due && <p class="text-sm text-muted mt-1">Перенос: {day(d.due)} — нерабочий день.</p>}
+                <p class="text-sm text-muted mt-1" data-who>{PROFILES.filter((p) => d.who.includes(p.key)).map((p) => p.label).join(', ')}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <section class="cal-text my-14">
+    <h2>Как считаются даты</h2>
+    <p>Если последний день срока нерабочий, он переходит на следующий рабочий день (п. 2 ст. 64 Налогового кодекса). Праздники взяты из закона о праздниках. Если правительство дополнительно перенесёт выходные в 2027 году, некоторые даты могут измениться.</p>
+    <p>Социальные платежи спокойнее отправить до выходных. Банк может провести платёж не сразу.</p>
+    <h2>Чего нет в календаре</h2>
+    <p>Мы не показываем акцизы, сроки крестьянских хозяйств, недропользователей, нотариусов и адвокатов, а также разовые обязанности, например при закрытии ИП. Личные сроки проверяйте в Кабинете налогоплательщика.</p>
+    <h2>Подробно по месяцам</h2>
+    <ul>
+      <li><a href="/blog/nalogovyy-kalendar-yanvar-2027">Январь 2027</a></li>
+      <li><a href="/blog/nalogovyy-kalendar-fevral-2027">Февраль 2027</a></li>
+      <li><a href="/blog/nalogovyy-kalendar-mart-2027">Март 2027</a></li>
+    </ul>
+    <p class="text-sm text-muted">Нормы: ст. 64, 347, 349, 350, 418–421, 440, 505, 506, 530, 560, 567, 569, 593, 596, 727 <a href="https://adilet.zan.kz/rus/docs/K2500000214">Налогового кодекса</a>, ст. 246 и 248 <a href="https://adilet.zan.kz/rus/docs/K2300000224">Социального кодекса</a>. Проверено 23.12.2026.</p>
+  </section>
+  <FaqSection faqs={faqs} />
+</Layout>
+
+<script>
+  import { DEADLINES, filterDeadlines, daysBetween, toIcs, OPTIONS } from '../lib/tax-calendar.js'
+  const form = document.getElementById('cal-form') as HTMLFormElement
+  const items = new Map([...document.querySelectorAll<HTMLElement>('[data-id]')].map((li) => [li.dataset.id, li]))
+  const next = document.getElementById('next')!
+  const pastButton = document.getElementById('show-past') as HTMLButtonElement
+  const KEY = 'tax-calendar'
+  let showPast = false
+  // Сегодняшняя дата в Казахстане, а не в часовом поясе устройства.
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Almaty' })
+  const date = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+  const left = (d: string) => {
+    const n = daysBetween(today, d)
+    if (n < 0) return 'срок прошёл'
+    if (n === 0) return 'сегодня'
+    if (n === 1) return 'завтра'
+    const form = new Intl.PluralRules('ru').select(n)
+    return `через ${n} ${form === 'one' ? 'день' : form === 'few' ? 'дня' : 'дней'}`
+  }
+  function state() {
+    const who = (form.querySelector('input[name="who"]:checked') as HTMLInputElement).value
+    const allowed = OPTIONS.filter((o) => o.who.includes(who)).map((o) => o.key)
+    const checked = [...form.querySelectorAll<HTMLInputElement>('input[name="option"]:checked')].map((i) => i.value)
+    return { who, checked, options: checked.filter((o) => allowed.includes(o)) }
+  }
+  function render() {
+    const { who, options } = state()
+    let any = false
+    form.querySelectorAll<HTMLElement>('[data-for]').forEach((l) => { l.hidden = !l.dataset.for!.split(' ').includes(who); any ||= !l.hidden })
+    document.getElementById('options')!.hidden = !any
+    document.getElementById('own-hint')!.hidden = who === 'person'
+    const mine = filterDeadlines(who, options)
+    const ids = new Set(mine.map((d) => d.id))
+    for (const d of DEADLINES) {
+      const li = items.get(d.id)!
+      const past = d.date < today
+      li.hidden = !ids.has(d.id) || (past && !showPast)
+      li.querySelector('[data-left]')!.textContent = `, ${left(d.date)}`
+      li.querySelector<HTMLElement>('[data-who]')!.hidden = true
+    }
+    document.querySelectorAll<HTMLElement>('[data-month]').forEach((s) => { s.hidden = !s.querySelector('[data-id]:not([hidden])') })
+    const future = mine.filter((d) => d.date >= today)
+    pastButton.hidden = future.length === mine.length
+    pastButton.textContent = showPast ? 'Скрыть прошедшие' : 'Показать прошедшие'
+    next.hidden = !future.length
+    if (future.length) {
+      document.getElementById('next-date')!.textContent = `${date(future[0].date)}, ${left(future[0].date)}`
+      document.getElementById('next-title')!.textContent = future.filter((d) => d.date === future[0].date).map((d) => d.title).join('. ')
+    }
+    (document.getElementById('download') as HTMLButtonElement).disabled = !future.length
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null')
+    if (saved) {
+      form.querySelectorAll<HTMLInputElement>('input[name="who"]').forEach((i) => { if (i.value === saved.who) i.checked = true })
+      form.querySelectorAll<HTMLInputElement>('input[name="option"]').forEach((i) => { i.checked = saved.checked.includes(i.value) })
+    }
+  } catch { /* хранилище недоступно: остаётся выбор по умолчанию */ }
+  form.addEventListener('change', () => {
+    const { who, checked } = state()
+    try { localStorage.setItem(KEY, JSON.stringify({ who, checked })) } catch { /* не критично */ }
+    render()
+  })
+  pastButton.addEventListener('click', () => { showPast = !showPast; render() })
+  document.getElementById('download')!.addEventListener('click', () => {
+    const { who, options } = state()
+    const url = URL.createObjectURL(new Blob([toIcs(filterDeadlines(who, options).filter((d) => d.date >= today))], { type: 'text/calendar;charset=utf-8' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'nalogovyy-kalendar-2027.ics'
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
+  })
+  render()
+</script>
+
+<style>
+  .cal-choice { display: flex; align-items: center; gap: .6rem; padding: .7rem .8rem; background: var(--surface-muted); border-radius: var(--panel-radius); font-size: .9rem; cursor: pointer; }
+  .cal-choice:has(input:checked) { box-shadow: inset 0 0 0 2px var(--accent); font-weight: 600; }
+  [hidden] { display: none !important; }
+  .cal-text { max-width: 720px; margin-inline: auto; line-height: 1.75; }
+  .cal-text h2 { font-size: 1.4rem; font-weight: 700; margin: 2rem 0 .75rem; }
+  .cal-text p, .cal-text ul { margin-bottom: 1rem; }
+  .cal-text ul { list-style: disc; padding-left: 1.4rem; }
+  .cal-text a { color: var(--accent); text-decoration: underline; }
+</style>

@@ -1,7 +1,7 @@
 // Ожидаемые значения посчитаны вручную по нормам или взяты из статей блога.
 import assert from 'node:assert/strict';
 import { calculateIp, calculateSelfEmployed, calculateSinglePayment, calculateVat, calculateVehicleTax,
-  calculatePension, calculateMaternity, calculateCrypto, SINGLE_PAYMENT, calculateJobLoss } from './calculators.js';
+  calculatePension, calculateMaternity, calculateCrypto, SINGLE_PAYMENT, calculateJobLoss, calculateForm910 } from './calculators.js';
 import { calculateSalary } from './salary-calc.js';
 import { salaryExample, PLANNING_2027 } from '../data/planning-2027.js';
 import { WORKDAYS } from '../data/tax-years.js';
@@ -98,6 +98,19 @@ const tests = {
     near(calculateJobLoss({ income: 400000, totalMonths: 60, workedMonths: 12 }).net, 72900);
     near(calculateJobLoss({ income: 1000000, totalMonths: 60, startMonth: 6 }).average, (18 * 595000 + 6 * 770000) / 24);
     near(calculateJobLoss({ status: 'self', income: 500000, totalMonths: 60 }).average, 100000);
+  },
+  'Форма 910: строки, взносы, пределы': () => {
+    const r = calculateForm910({ year: 2026, income: 12000000, base: 85000 });
+    near(r.tax, 480000); near(r.perMonth, 21675); near(r.opvBase, 510000); near(r.vosms, 35700);
+    near(calculateForm910({ year: 2027, income: 1 }).perMonth, 29150);
+    near(calculateForm910({ year: 2026, income: 12000000, olderThan1975: true }).perMonth, 21675 - 2975);
+    const big = calculateForm910({ year: 2026, income: 150000000, base: 1000000, months: 3, workerCosts: 300000 });
+    near(big.taxable, 149700000); near(big.soBase, 595000 * 3); near(big.opvBase, 3000000); near(big.reductionThreshold, 103800000);
+    const too = calculateForm910({ year: 2026, ip: false, income: 1000000, rate: 3 });
+    near(too.tax, 30000); near(too.so + too.opv + too.opvr + too.vosms + too.perMonth, 0);
+    near(calculateForm910({ year: 2026, income: 100, workerCosts: 500 }).tax, 0);
+    assert.equal(calculateForm910({ year: 2026, income: 2595000001 }).overLimit, true);
+    assert.equal(calculateForm910({ year: 2026, income: 1, rate: 7 }).badRate, true);
   },
   'Крипта: 10% и 15% сверх 8 500 МРП вместе с другими доходами': () => {
     near(calculateCrypto({ year: 2026, buy: 500000, sell: 800000 }).tax, 30000);
