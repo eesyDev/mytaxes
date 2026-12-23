@@ -1,7 +1,7 @@
 // Ожидаемые значения посчитаны вручную по нормам или взяты из статей блога.
 import assert from 'node:assert/strict';
 import { calculateIp, calculateSelfEmployed, calculateSinglePayment, calculateVat, calculateVehicleTax,
-  calculatePension, calculateMaternity, calculateCrypto, SINGLE_PAYMENT } from './calculators.js';
+  calculatePension, calculateMaternity, calculateCrypto, SINGLE_PAYMENT, calculateJobLoss } from './calculators.js';
 import { calculateSalary } from './salary-calc.js';
 import { salaryExample, PLANNING_2027 } from '../data/planning-2027.js';
 import { WORKDAYS } from '../data/tax-years.js';
@@ -84,6 +84,20 @@ const tests = {
     const low = calculateMaternity({ startYear: 2027, startMonth: 0, status: 'self', income: 100000 });
     near(low.careNet, 5.76 * 4693); assert.equal(low.careIsMinimum, true);
     near(calculateMaternity({ startYear: 2027, startMonth: 0, income: 0, child: 2 }).careNet, 6.81 * 4693);
+  },
+  'Потеря работы: примеры статьи, стаж, потолок, перерывы': () => {
+    near(calculateJobLoss({ income: 400000, totalMonths: 60 }).net, 145800);
+    near(calculateJobLoss({ income: 400000, totalMonths: 60 }).totalNet, 437400);
+    near(calculateJobLoss({ income: 1000000, totalMonths: 60 }).net, 240975);
+    const top = calculateJobLoss({ income: 1000000, totalMonths: 400 });
+    near(top.gross, 346500); near(top.coefficient, 1.3); assert.equal(top.capped, true);
+    for (const [months, term, k] of [[5, 0, 0], [6, 1, 0.7], [11, 1, 0.7], [12, 2, 0.75], [24, 3, 0.85], [36, 3, 0.9], [48, 3, 0.95], [59, 3, 0.95], [71, 3, 1], [72, 3, 1.02]]) {
+      const r = calculateJobLoss({ income: 300000, totalMonths: months });
+      assert.equal(r.term, term); near(r.coefficient, k);
+    }
+    near(calculateJobLoss({ income: 400000, totalMonths: 60, workedMonths: 12 }).net, 72900);
+    near(calculateJobLoss({ income: 1000000, totalMonths: 60, startMonth: 6 }).average, (18 * 595000 + 6 * 770000) / 24);
+    near(calculateJobLoss({ status: 'self', income: 500000, totalMonths: 60 }).average, 100000);
   },
   'Крипта: 10% и 15% сверх 8 500 МРП вместе с другими доходами': () => {
     near(calculateCrypto({ year: 2026, buy: 500000, sell: 800000 }).tax, 30000);

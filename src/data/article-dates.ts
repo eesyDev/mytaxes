@@ -44,22 +44,34 @@ const dates: Readonly<Record<string, ArticleDates>> = {
   'ipn-2027': { published: '2026-11-17', updated: '2026-12-20' },
   'mrp-2027': { published: '2026-11-17', updated: '2026-12-13' },
   'mzp-2027': { published: '2026-11-17', updated: '2026-12-20' },
-  'snr-2026': { published: '2026-10-10', updated: '2026-10-10' },
-  'oklad-ot-summy-na-ruki': { published: '2026-10-10', updated: '2026-10-10' },
-  'pochemu-raschet-zarplaty-otlichaetsya': { published: '2026-10-10', updated: '2026-10-10' },
-  // TODO(owner): confirm original publication dates; October is a revision.
-  'nds-porog': { updated: '2026-10-10' },
-  'nalogovye-vychety': { updated: '2026-10-10' },
+  'snr-2026': { published: '2026-10-10', updated: '2026-12-23' },
+  'oklad-ot-summy-na-ruki': { published: '2026-10-10', updated: '2026-12-23' },
+  'pochemu-raschet-zarplaty-otlichaetsya': { published: '2026-10-10', updated: '2026-12-23' },
+  // TODO(owner): confirm original publication dates; only the revision is known.
+  '270-forma': { updated: '2026-12-23' },
+  '250-vs-270': { updated: '2026-12-23' },
+  'crypto': { updated: '2026-12-23' },
+  'dividendy': { updated: '2026-12-23' },
+  'etf-pif': { updated: '2026-12-23' },
+  'kerri-forward': { updated: '2026-12-23' },
+  'mayning-steyking': { updated: '2026-12-23' },
+  'mobile-transfers': { updated: '2026-12-23' },
+  'nalichka': { updated: '2026-12-23' },
+  'nft': { updated: '2026-12-23' },
+  'p2p-karta': { updated: '2026-12-23' },
+  'podarki': { updated: '2026-12-23' },
+  'zarubezhnie-brokery': { updated: '2026-12-23' },
+  'nds-porog': { updated: '2026-12-23' },
+  'nalogovye-vychety': { updated: '2026-12-23' },
   'dohod-v-inostrannoy-valyute-deklaraciya': { published: '2026-09-23', updated: '2026-12-18' },
   'inflyaciya-kurs-tenge-rashody-nalogi': { published: '2026-09-23', updated: '2026-12-18' },
-  'prodazha-kvartiry-avto': { published: '2026-06-01', updated: '2026-12-18' },
+  'prodazha-kvartiry-avto': { published: '2026-06-01', updated: '2026-12-23' },
   'kak-zakryt-ip-2027': { published: '2026-12-19', updated: '2026-12-19' },
   'peni-za-prosrochku-naloga-2027': { published: '2026-12-19', updated: '2026-12-19' },
   'nasledstvo-nalogi-2027': { published: '2026-12-19', updated: '2026-12-19' },
 }
 
-// TODO(owner): supply publication/revision dates for the other 13 articles.
-// Their shared January/May dates were added in bulk and are not confirmed.
+// Bulk January/May publication dates in the sources are not confirmed, so they are not shown.
 export function getArticleDates(slugOrPath: string): ArticleDates {
   const slug = slugOrPath.replace(/^\/blog\//, '').replace(/\/+$/, '')
   return dates[slug] ?? {}

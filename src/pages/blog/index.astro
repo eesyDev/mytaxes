@@ -15,7 +15,7 @@ const posts = Object.entries(modules)
 const sortedPosts = posts
   .map((post) => ({ ...post, dates: getArticleDates(post.slug) }))
   .sort((a, b) =>
-    (b.dates.published ?? b.dates.updated ?? '').localeCompare(a.dates.published ?? a.dates.updated ?? '')
+    (b.dates.published ?? '').localeCompare(a.dates.published ?? '')
     || a.title.localeCompare(b.title, 'ru')
   )
 ---

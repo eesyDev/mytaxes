@@ -66,6 +66,7 @@ button, input:not([type="radio"]), select, textarea {
 /* Keep existing dark callouts readable until their layout phase. */
 .bg-text .eyebrow, .bg-accent .eyebrow { color: var(--surface); }
 .bg-text .text-positive { color: var(--surface); }
+:is(.bg-text, .bg-accent) > :is(h2, h3).text-text { color: var(--surface); }
 :is(.bg-text, .bg-accent, .bg-accent-hover, .bg-positive) :is(a, .text-accent, .text-muted) {
   color: var(--surface);
 }

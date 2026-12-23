@@ -9,6 +9,7 @@ export const calculators: CalculatorLink[] = [
   { key: 'self', tab: 'Самозанятый', group: 'Бизнес', title: 'Самозанятый или ИП', text: '4% с дохода, проверка лимита и сравнение с упрощёнкой.', href: '/calculators/samozanyatyy' },
   { key: 'vat', tab: 'НДС', group: 'Бизнес', title: 'НДС 16%', text: 'Начислить НДС на сумму или выделить его из цены.', href: '/calculators/nds' },
   { key: 'maternity', tab: 'Декретные', group: 'Личное', title: 'Декретные и выплата до 1,5 лет', text: 'Для работниц, ИП и самозанятых с учётом даты декрета.', href: '/calculators/dekretnye' },
+  { key: 'jobloss', tab: 'Потеря работы', group: 'Личное', title: 'Выплата по потере работы', text: 'Сумма и срок выплаты ГФСС по правилам 2027 года.', href: '/calculators/poterya-raboty' },
   { key: 'pension', tab: 'Пенсионные', group: 'Личное', title: 'Сколько пенсионных можно снять', text: 'Пороги ЕНПФ по возрасту на 2026 и 2027 годы.', href: '/calculators/pensionnye-nakopleniya' },
   { key: 'vehicle', tab: 'Налог на авто', group: 'Личное', title: 'Транспортный налог', text: 'По объёму двигателя, возрасту машины и месяцам владения.', href: '/calculators/transportnyy-nalog' },
   { key: 'crypto', tab: 'Крипта', group: 'Личное', title: 'Налог на криптовалюту', text: 'ИПН с прироста: 10% и 15% выше годового порога.', href: '/calculators/crypto' },
