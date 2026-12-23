@@ -51,10 +51,15 @@ try {
     writeFileSync(file, await sharp(Buffer.from(data, 'base64')).png({ palette: true, colours: 64 }).toBuffer())
   }
   console.log(`Готово: ${pages.length}`)
-  ws.close()
-} finally {
+  // Штатное закрытие: иначе Chrome дописывает профиль, пока мы его удаляем.
   const closed = new Promise((resolve) => chrome.on('exit', resolve))
-  chrome.kill()
+  ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' }))
   await closed
-  if (existsSync(profile)) rmSync(profile, { recursive: true, force: true, maxRetries: 5 })
+} finally {
+  if (chrome.exitCode === null && chrome.signalCode === null) {
+    const closed = new Promise((resolve) => chrome.on('exit', resolve))
+    chrome.kill()
+    await closed
+  }
+  if (existsSync(profile)) rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
 }

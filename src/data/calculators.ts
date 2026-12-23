@@ -14,5 +14,6 @@ export const calculators: CalculatorLink[] = [
   { key: 'jobloss', tab: 'Потеря работы', group: 'Личное', title: 'Выплата по потере работы', text: 'Сумма и срок выплаты ГФСС по правилам 2027 года.', href: '/calculators/poterya-raboty' },
   { key: 'pension', tab: 'Пенсионные', group: 'Личное', title: 'Сколько пенсионных можно снять', text: 'Пороги ЕНПФ по возрасту на 2026 и 2027 годы.', href: '/calculators/pensionnye-nakopleniya' },
   { key: 'vehicle', tab: 'Налог на авто', group: 'Личное', title: 'Транспортный налог', text: 'По объёму двигателя, возрасту машины и месяцам владения.', href: '/calculators/transportnyy-nalog' },
+  { key: 'carimport', tab: 'Растаможка авто', group: 'Личное', title: 'Растаможка авто', text: 'Таможня, утильсбор и регистрация машины, которую вы везёте для себя.', href: '/calculators/rastamozhka-avto' },
   { key: 'crypto', tab: 'Крипта', group: 'Личное', title: 'Налог на криптовалюту', text: 'ИПН с прироста: 10% и 15% выше годового порога.', href: '/calculators/crypto' },
 ]

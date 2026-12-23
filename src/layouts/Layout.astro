@@ -233,7 +233,9 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
     <meta name="description" content={description} />
     {(draftArticle || noindex || !articleVerified) && <meta name="robots" content="noindex,follow" />}
     <meta name="google-site-verification" content="_OQXWII4T_Av5SBj3O66yzD5P2DvWWiTp7rbDQZMy5g" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href={currentUrl} />
     <title>{title} | MyTaxes.kz</title>
     {(article || draftArticle || pageType === 'CollectionPage') && (
