@@ -124,13 +124,22 @@ const limits: Record<string, Array<{ label: string; min: string; max: string }>>
     ))}
   </section>
 
-  <a href="/nalogovyy-kalendar" class="group flex items-center justify-between gap-4 bg-accent-soft border border-border rounded-panel p-5 sm:p-6 mb-16">
-    <span>
-      <span class="block text-xl font-bold group-hover:text-accent-hover transition-colors">Налоговый календарь 2027</span>
-      <span class="block text-sm text-muted mt-1">Только ваши сроки и напоминания в телефон.</span>
-    </span>
-    <span class="text-accent" aria-hidden="true">→</span>
-  </a>
+  <div class="grid sm:grid-cols-2 gap-4 mb-16">
+    <a href="/nalogovyy-kalendar" class="group flex items-center justify-between gap-4 bg-accent-soft border border-border rounded-panel p-5 sm:p-6">
+      <span>
+        <span class="block text-xl font-bold group-hover:text-accent-hover transition-colors">Налоговый календарь 2027</span>
+        <span class="block text-sm text-muted mt-1">Только ваши сроки и напоминания в телефон.</span>
+      </span>
+      <span class="text-accent" aria-hidden="true">→</span>
+    </a>
+    <a href="/proizvodstvennyy-kalendar" class="group flex items-center justify-between gap-4 bg-accent-soft border border-border rounded-panel p-5 sm:p-6">
+      <span>
+        <span class="block text-xl font-bold group-hover:text-accent-hover transition-colors">Производственный календарь 2027</span>
+        <span class="block text-sm text-muted mt-1">Рабочие дни, часы и праздники по месяцам.</span>
+      </span>
+      <span class="text-accent" aria-hidden="true">→</span>
+    </a>
+  </div>
 
   <!-- Встроенный калькулятор зарплаты (ТОО на упрощёнке) -->
   <section class="mb-16">

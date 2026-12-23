@@ -5,6 +5,7 @@ export const calculators: CalculatorLink[] = [
   { key: 'too-usn', tab: 'Зарплата упрощёнка', group: 'Зарплата', title: 'Зарплата на упрощёнке', text: 'То же для работодателей на упрощённой декларации, без социального налога.', href: '/calculators/salary-too-usn' },
   { key: 'reverse', tab: 'От суммы на руки', group: 'Зарплата', title: 'Оклад от суммы на руки', text: 'Сколько начислить, чтобы работник получил нужную сумму.', href: '/calculators/salary-reverse' },
   { key: 'ediny', tab: 'Единый платёж', group: 'Зарплата', title: 'Единый платёж с зарплаты', text: 'Ставка 25,8% в 2027 году: разбивка и сравнение с раздельной уплатой.', href: '/calculators/edinyy-platezh' },
+  { key: 'vacation', tab: 'Отпускные', group: 'Зарплата', title: 'Отпускные и компенсация', text: 'Сумма на руки за отпуск или за неиспользованные дни при увольнении.', href: '/calculators/otpusknye' },
   { key: 'ip', tab: 'ИП', group: 'Бизнес', title: 'Налоги ИП', text: 'Упрощёнка или ОУР, платежи за себя и за работников.', href: '/calculators/ip' },
   { key: 'f910', tab: 'Форма 910', group: 'Бизнес', title: 'Форма 910.00 по строкам', text: 'Готовые суммы для отчёта на упрощёнке: налог и взносы за себя.', href: '/calculators/forma-910' },
   { key: 'self', tab: 'Самозанятый', group: 'Бизнес', title: 'Самозанятый или ИП', text: '4% с дохода, проверка лимита и сравнение с упрощёнкой.', href: '/calculators/samozanyatyy' },
