@@ -18,8 +18,8 @@ export function segment(id: string, initial: string, onChange: () => void) {
   return () => current
 }
 
-export function yearSwitch(onChange: () => void) {
-  const read = segment('year-switch', String(defaultYear()), onChange)
+export function yearSwitch(onChange: () => void, preset?: string | null) {
+  const read = segment('year-switch', preset === '2026' || preset === '2027' ? preset : String(defaultYear()), onChange)
   return () => Number(read()) as Year
 }
 

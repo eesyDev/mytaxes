@@ -9,7 +9,7 @@ export const PLANNING_2027 = {
   budgetSource: 'https://adilet.zan.kz/rus/docs/Z2600000014',
 };
 
-export const money = (value) => `${Math.round(value).toLocaleString('ru-KZ')} ₸`;
+export const money = (value) => `${Math.round(value).toLocaleString('ru-KZ')}\u00a0₸`;
 
 // Иллюстрация для статей: резидент без льгот, полный месяц, ИПН 10%,
 // базовый вычет у этого работодателя, отдельные платежи, без единого платежа.
