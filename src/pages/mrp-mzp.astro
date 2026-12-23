@@ -1,76 +1,182 @@
 ---
 import Layout from '../layouts/Layout.astro'
-import PlanningNotice from '../components/PlanningNotice.astro'
-import { MRP, MZP, BUSINESS_2026, OFFICIAL_SOURCES, VERIFIED_AT } from '../data/tax-rates-2026.js'
+import FaqSection from '../components/FaqSection.astro'
+import { TAX_YEARS } from '../data/tax-years.js'
+import { SINGLE_PAYMENT } from '../lib/calculators.js'
+import { PLANNING_2027, money } from '../data/planning-2027.js'
 
-// Централизованные данные на 2026 год
-export const stats = {
-  mrp: MRP,
-  mzp: MZP,
-  year: 2026,
-  limits: {
-    nds: 10_000, // порог НДС в МРП
-    simplified: BUSINESS_2026.simplified.annualIncomeMrp,
-  }
-}
+// Суммы считаются из src/data/tax-years.js; кратности и ставки сверены с Налоговым кодексом 23.12.2026.
+type Year = 2026 | 2027
+type Row = { label: string; note?: string; href?: string; y: [string, string] }
+const both = (fn: (t: (typeof TAX_YEARS)[2026], year: Year) => string): [string, string] => [fn(TAX_YEARS[2026], 2026), fn(TAX_YEARS[2027], 2027)]
+const same = (value: string): [string, string] => [value, value]
+const percent = (v: number) => `${(v * 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%`
+const mrp = (k: number) => both((t) => money(k * t.MRP))
+
+const sections: Array<{ id: string; title: string; intro?: string; rows: Row[] }> = [
+  { id: 'zarplata', title: 'Налоги и взносы с зарплаты', intro: 'Первые три платежа удерживают из зарплаты. Остальные работодатель платит сверху.', rows: [
+    { label: 'ОПВ', note: 'Пенсионные взносы, база до 50 МЗП', y: both((t) => percent(t.RATES.opv)) },
+    { label: 'ВОСМС', note: 'Медицинские взносы работника, база до 20 МЗП', y: both((t) => percent(t.RATES.vosms)) },
+    { label: 'ИПН', note: 'После вычетов; 15% — только с дохода свыше 8 500 МРП за год', href: '/blog/ipn-2027', y: same('10% и 15%') },
+    { label: 'ОПВР', note: 'Пенсионные взносы работодателя, база до 50 МЗП', y: both((t) => percent(t.RATES.opvr)) },
+    { label: 'Социальные отчисления', note: 'База от 1 до 7 МЗП', y: both((t) => percent(t.RATES.so)) },
+    { label: 'ООСМС', note: 'Медицинские отчисления работодателя, база до 40 МЗП', y: both((t) => percent(t.RATES.oosms)) },
+    { label: 'Социальный налог', note: 'ТОО на общем режиме, база не меньше 14 МРП', y: both((t) => percent(t.RATES.sn)) },
+    { label: 'Единый платёж', note: 'Вместо отдельных платежей, если вы вправе его применять', href: '/blog/edinyy-platezh-2027', y: both((_, year) => percent(SINGLE_PAYMENT[year].rate / 100)) },
+  ] },
+  { id: 'predely', title: 'Максимум взносов в месяц', intro: 'Больше этих сумм с одной зарплаты не платят, даже если она выше предельной базы.', rows: [
+    { label: 'ОПВ', note: '10% от 50 МЗП', y: both((t) => money(t.LIMITS.opvMaxBase * t.RATES.opv)) },
+    { label: 'ВОСМС', note: '2% от 20 МЗП', y: both((t) => money(t.LIMITS.vosmsMaxBase * t.RATES.vosms)) },
+    { label: 'ОПВР', note: 'От 50 МЗП', y: both((t) => money(t.LIMITS.opvrMaxBase * t.RATES.opvr)) },
+    { label: 'Социальные отчисления', note: '5% от 7 МЗП', y: both((t) => money(t.LIMITS.soMaxBase * t.RATES.so)) },
+    { label: 'ООСМС', note: '3% от 40 МЗП', y: both((t) => money(t.LIMITS.oosmsMaxBase * t.RATES.oosms)) },
+  ] },
+  { id: 'vychety', title: 'Вычеты по ИПН', rows: [
+    { label: 'Базовый за месяц', note: '30 МРП', href: '/blog/nalogovye-vychety', y: mrp(30) },
+    { label: 'Базовый за год', note: 'Не больше 360 МРП', y: mrp(360) },
+    { label: 'Инвалидность I и II группы, за год', note: '5 000 МРП', y: mrp(5000) },
+    { label: 'Инвалидность III группы, родители ребёнка с инвалидностью и другие, за год', note: '882 МРП', y: mrp(882) },
+  ] },
+  { id: 'ip', title: 'ИП за себя: минимум в месяц', intro: 'Расчёт с базы 1 МЗП. С большего заявленного дохода платежи выше, кроме ВОСМС.', rows: [
+    { label: 'ОПВ', note: '10%', y: both((t) => money(t.MZP * t.RATES.opv)) },
+    { label: 'ОПВР', note: '3,5% в 2026 году и 4,5% в 2027-м', y: both((t) => money(t.MZP * t.RATES.opvr)) },
+    { label: 'Социальные отчисления', note: '5%', y: both((t) => money(t.MZP * t.RATES.so)) },
+    { label: 'ВОСМС', note: '5% от 1,4 МЗП', y: both((t) => money(1.4 * t.MZP * 0.05)) },
+    { label: 'Всего', href: '/blog/ip-za-sebya-2027', y: both((t) => money(t.MZP * (t.RATES.opv + t.RATES.opvr + t.RATES.so + 0.07))) },
+  ] },
+  { id: 'biznes', title: 'Налоги бизнеса', rows: [
+    { label: 'Упрощёнка', note: 'С дохода. В районе ставка может быть от 2% до 6%', href: '/calculators/forma-910', y: same('4%') },
+    { label: 'ИП на общем режиме', note: 'С дохода минус расходы; 15% — с суммы свыше 230 000 МРП за год', href: '/calculators/ip', y: same('10% и 15%') },
+    { label: 'Социальный налог ИП на общем режиме за себя, в месяц', note: '2 МРП', y: mrp(2) },
+    { label: 'Социальный налог такого ИП за работника, в месяц', note: '1 МРП', y: mrp(1) },
+    { label: 'Самозанятый', note: 'ИПН 0%, социальные платежи по 1% четырёх видов', href: '/blog/samozanyatye-2027', y: same('4%') },
+    { label: 'Частная практика', note: 'Нотариусы, адвокаты и другие', y: same('9%') },
+    { label: 'КПН, основная ставка', y: same('20%') },
+    { label: 'КПН, банки и игорный бизнес', note: 'Кроме дохода банков от кредитования бизнеса', y: same('25%') },
+    { label: 'КПН, социальная сфера', note: 'Организации, которые подходят под условия кодекса', href: '/blog/nalogi-chto-izmenitsya-2027', y: ['5%', '10%'] },
+  ] },
+  { id: 'nds', title: 'НДС', rows: [
+    { label: 'Основная ставка', href: '/calculators/nds', y: same('16%') },
+    { label: 'Лекарства, медизделия и платные медуслуги', note: 'Часть из них освобождена от НДС', y: ['5%', '10%'] },
+    { label: 'Печатные периодические издания', note: 'Отечественные', y: same('10%') },
+    { label: 'Экспорт', note: 'Если подтвердить его документами', y: same('0%') },
+  ] },
+  { id: 'limity', title: 'Пороги и лимиты', rows: [
+    { label: 'Обязательный учёт по НДС, оборот за год', note: '10 000 МРП, для общего режима', href: '/blog/porog-nds-2027', y: mrp(10000) },
+    { label: 'Упрощёнка, доход за год', note: '600 000 МРП', y: mrp(600000) },
+    { label: 'Самозанятый, доход за месяц', note: '300 МРП', y: mrp(300) },
+    { label: 'ИПН 15%, доход за год', note: 'Свыше 8 500 МРП', y: mrp(8500) },
+    { label: 'ИПН 15% для дивидендов и ИП на общем режиме, за год', note: 'Свыше 230 000 МРП', y: mrp(230000) },
+  ] },
+  { id: 'fizlica', title: 'Физлицам и инвесторам', rows: [
+    { label: 'Прибыль от продажи крипты, акций, имущества', note: 'Если доход не освобождён; 15% — свыше 8 500 МРП за год', href: '/calculators/crypto', y: same('10% и 15%') },
+    { label: 'Дивиденды', note: 'Если не освобождены; 15% — свыше 230 000 МРП за год', href: '/blog/dividendy', y: same('5% и 15%') },
+    { label: 'Плата за майнинг, за 1 кВт·ч', note: 'Обычная ставка', href: '/blog/mayning-steyking', y: same('2 ₸') },
+    { label: 'Майнинг на своей зелёной энергии или вне единой энергосистемы, за 1 кВт·ч', y: same('1 ₸') },
+    { label: 'Майнинг без лицензии или исправных счётчиков, за 1 кВт·ч', y: same('25 ₸') },
+  ] },
+]
+const multiples = [1, 2, 3, 5, 10, 15, 20, 30, 50, 100, 200, 300, 500, 1000]
+const faqs = [
+  { q: 'Какой МРП в 2027 году?', a: 'С 1 января 2027 года — 4 693 ₸. В 2026 году было 4 325 ₸.' },
+  { q: 'Какая минимальная зарплата в 2027 году?', a: 'С 1 января 2027 года МЗП — 110 000 ₸. В 2026 году было 85 000 ₸.' },
+  { q: 'Какие ставки изменились в 2027 году?', a: 'ОПВР выросли с 3,5% до 4,5%, единый платёж — с 24,8% до 25,8%, НДС на лекарства и платные медуслуги — с 5% до 10%, КПН для социальной сферы — с 5% до 10%. Основные ставки НДС, КПН и ИПН прежние.' },
+  { q: 'Какой МРП брать для порогов за год?', a: 'Для порогов НДС, упрощёнки, самозанятых и ИПН берут МРП, который действует на 1 января этого года.' },
+]
 ---
-
 <Layout
-  title={`МРП и МЗП на ${stats.year} год в Казахстане`}
-  description={`Актуальные размеры МРП (${stats.mrp} тг) и МЗП (${stats.mzp} тг) в Казахстане на ${stats.year} год. Применение в налогах и социальных выплатах.`}
-  breadcrumbs={[
-    { name: 'Главная', item: 'https://mytaxes.kz' },
-    { name: `МРП и МЗП ${stats.year}` },
-  ]}
+  title="Ставки налогов 2027 в Казахстане: МРП, МЗП, взносы и лимиты"
+  description="Все ставки 2027 года на одной странице: МРП 4 693 ₸, МЗП 110 000 ₸, ОПВ, ОПВР, ИПН, КПН, НДС, единый платёж, вычеты и лимиты. Рядом цифры 2026 года."
+  breadcrumbs={[{ name: 'Главная', item: 'https://www.mytaxes.kz' }, { name: 'Ставки налогов 2027' }]}
 >
-  <article class="max-w-4xl mx-auto py-16 px-4">
-    
-    <header class="text-center mb-16">
-      <h1 class="text-6xl font-black text-text mb-4 tracking-tighter">
-        {stats.year} <span class="text-accent">Показатели</span>
-      </h1>
-      <p class="text-xl text-muted">Актуальные расчетные показатели Республики Казахстан</p>
-    </header>
+  <div class="text-center mb-8">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-3">Ставки налогов и взносов 2027</h1>
+    <p class="text-muted max-w-2xl mx-auto">Цифры действуют с 1 января 2027 года. Рядом — 2026 год для сравнения.</p>
+  </div>
 
-    <div class="grid md:grid-cols-2 gap-8 mb-16">
-      <div class="bg-surface border border-border p-8 rounded-panel">
-        <h2 class="eyebrow mb-2">МРП (Месячный расчетный показатель)</h2>
-        <p class="text-7xl font-black text-text">{stats.mrp.toLocaleString()} <span class="text-3xl">₸</span></p>
-        <p class="mt-4 text-muted text-sm leading-relaxed">
-          Используется для исчисления пособий, штрафов, налогов и других платежей. 
-          <br/><strong>В 2025 году был:</strong> 3 932 ₸.
-        </p>
-      </div>
+  <div class="grid sm:grid-cols-2 gap-4 mb-6">
+    <section class="bg-accent-soft border border-border rounded-panel p-6">
+      <h2 class="font-bold">МРП</h2>
+      <p class="text-4xl font-bold my-1">{money(TAX_YEARS[2027].MRP)}</p>
+      <p class="text-sm text-muted">В 2026 году — {money(TAX_YEARS[2026].MRP)}. Через МРП считают лимиты, вычеты и штрафы.</p>
+    </section>
+    <section class="bg-accent-soft border border-border rounded-panel p-6">
+      <h2 class="font-bold">Минимальная зарплата, МЗП</h2>
+      <p class="text-4xl font-bold my-1">{money(TAX_YEARS[2027].MZP)}</p>
+      <p class="text-sm text-muted">В 2026 году — {money(TAX_YEARS[2026].MZP)}. От МЗП зависят базы социальных платежей.</p>
+    </section>
+  </div>
 
-      <div class="bg-accent p-8 rounded-panel text-on-accent border border-border">
-        <h2 class="eyebrow mb-2">МЗП (Минимальная зарплата)</h2>
-        <p class="text-7xl font-black">{stats.mzp.toLocaleString()} <span class="text-3xl">₸</span></p>
-        <p class="mt-4 opacity-80 text-sm leading-relaxed">
-          Минимальный порог оплаты труда. От этой суммы считаются ваши пенсионные (ОПВ) и социальные отчисления (СО).
-        </p>
-      </div>
-    </div>
+  <aside class="bg-note-bg border border-note-border rounded-panel p-5 mb-8">
+    <strong>Что выросло:</strong> ОПВР — до 4,5%, единый платёж — до 25,8%, НДС на лекарства и платные медуслуги — до 10%, КПН для социальной сферы — до 10%. Основные ставки НДС, КПН и ИПН прежние.
+  </aside>
 
-    <PlanningNotice />
-    <p class="mb-8 text-sm text-muted">Расчёты на 2027 год: <a class="text-accent underline" href="/blog/mrp-2027">пороги и лимиты 2027 года</a> · <a class="text-accent underline" href="/blog/mzp-2027">МЗП и стоимость сотрудника</a>. Действующие значения 2026 года приведены ниже.</p>
-    <section class="bg-surface-muted rounded-panel p-10">
-      <h3 class="text-2xl font-bold mb-8">Важные лимиты на {stats.year} год</h3>
-      <div class="space-y-6">
-        <div class="flex justify-between items-center border-b pb-4">
-          <span>Порог постановки на НДС (10 000 МРП)</span>
-          <span class="font-bold text-xl">{(stats.limits.nds * stats.mrp).toLocaleString()} ₸</span>
-        </div>
-        <div class="flex justify-between items-center border-b pb-4">
-          <span>Патент в 2026 году</span>
-          <span class="font-bold text-xl">отменён</span>
-        </div>
-        <div class="flex justify-between items-center border-b pb-4">
-          <span>Лимит упрощёнки за 2026 год (600 000 МРП)</span>
-          <span class="font-bold text-xl text-accent">{(stats.limits.simplified * stats.mrp).toLocaleString()} ₸</span>
-        </div>
+  <nav class="flex flex-wrap gap-2 mb-10 text-sm" aria-label="Разделы страницы">
+    {[...sections, { id: 'mrp', title: 'МРП в тенге' }].map((s) => <a class="bg-surface border border-border rounded-panel px-3 py-2 hover:text-accent-hover" href={`#${s.id}`}>{s.title}</a>)}
+  </nav>
+
+  {sections.map((s) => (
+    <section id={s.id} class="rt-section mb-12">
+      <h2 class="text-2xl font-bold mb-2">{s.title}</h2>
+      {s.intro && <p class="text-muted mb-4">{s.intro}</p>}
+      <div class="bg-surface border border-border rounded-panel">
+        <table class="rt">
+          <thead><tr><th scope="col">Показатель</th><th scope="col">2026</th><th scope="col">2027</th></tr></thead>
+          <tbody>
+            {s.rows.map((r) => (
+              <tr>
+                <th scope="row">
+                  {r.href ? <a class="text-accent underline" href={r.href}>{r.label}</a> : r.label}
+                  {r.note && <span class="rt-note">{r.note}</span>}
+                </th>
+                <td data-y="2026">{r.y[0]}</td>
+                <td data-y="2027" class:list={[{ 'rt-changed': r.y[0] !== r.y[1] }]}>{r.y[1]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
-    <p class="mt-8 text-sm text-muted">Проверено {VERIFIED_AT}. Порог НДС относится к ОУР; плательщики СНР не являются плательщиками НДС. Источники: <a class="text-accent underline" href={OFFICIAL_SOURCES.indicators}>государственные показатели</a>, <a class="text-accent underline" href={OFFICIAL_SOURCES.vat}>КГД о НДС</a>.</p>
+  ))}
 
-  </article>
+  <section id="mrp" class="rt-section mb-12">
+    <h2 class="text-2xl font-bold mb-2">Сколько это в тенге: от 1 до 1 000 МРП</h2>
+    <p class="text-muted mb-4">Пригодится, чтобы перевести штраф, пошлину или пособие.</p>
+    <div class="bg-surface border border-border rounded-panel">
+      <table class="rt">
+        <thead><tr><th scope="col">МРП</th><th scope="col">2026</th><th scope="col">2027</th></tr></thead>
+        <tbody>
+          {multiples.map((k) => { const [a, b] = mrp(k); return <tr><th scope="row">{k.toLocaleString('ru-RU')} МРП</th><td data-y="2026">{a}</td><td data-y="2027">{b}</td></tr> })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="text-2xl font-bold mb-4">Посчитать на своих цифрах</h2>
+    <p class="mb-3">Быстрее всего в <a class="text-accent underline" href="/calculators">калькуляторах</a>: зарплата, ИП, НДС, отпускные, декретные и другие. Сроки оплаты собраны в <a class="text-accent underline" href="/nalogovyy-kalendar">налоговом календаре</a>.</p>
+    <p class="text-sm text-muted">Здесь общие правила: у пенсионеров, людей с инвалидностью, фермеров и нерезидентов ставки могут отличаться. Источники: <a class="underline" href={PLANNING_2027.budgetSource}>закон о республиканском бюджете на 2027–2029 годы</a> (ст. 8), <a class="underline" href="https://adilet.zan.kz/rus/docs/K2500000214">Налоговый кодекс</a> (ст. 99, 357, 363, 403, 404, 503, 557, 659, 726, 822) и Социальный кодекс. Проверено 23.12.2026.</p>
+  </section>
+  <FaqSection faqs={faqs} />
 </Layout>
+<style>
+  .rt-section { scroll-margin-top: 6rem; }
+  .rt { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .rt th, .rt td { padding: .7rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .rt tbody tr:last-child > * { border-bottom: 0; }
+  .rt th { text-align: left; font-weight: 500; }
+  .rt td, .rt thead th:not(:first-child) { text-align: right; white-space: nowrap; width: 11rem; font-variant-numeric: tabular-nums; }
+  .rt thead th { color: var(--text-muted); font-size: .85rem; }
+  .rt td[data-y="2026"] { color: var(--text-muted); }
+  .rt .rt-changed { font-weight: 700; }
+  .rt-note { display: block; color: var(--text-muted); font-size: .85rem; font-weight: 400; }
+  @media (max-width: 560px) {
+    .rt thead { display: none; }
+    .rt tr { display: grid; grid-template-columns: 1fr 1fr; padding: .7rem 1rem; border-bottom: 1px solid var(--border); }
+    .rt tbody tr:last-child { border-bottom: 0; }
+    .rt th, .rt td { padding: 0; border: 0; width: auto; }
+    .rt th { grid-column: 1 / -1; margin-bottom: .3rem; }
+    .rt td { text-align: left; }
+    .rt td::before { content: attr(data-y); display: block; font-size: .75rem; font-weight: 400; color: var(--text-muted); }
+  }
+</style>
