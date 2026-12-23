@@ -6,6 +6,9 @@ export interface ArticleDates {
 // Display dates only. Existing Open Graph and JSON-LD values are unchanged.
 // These values come from the article sources and the history audited in phase 0.
 const dates: Readonly<Record<string, ArticleDates>> = {
+  'posylki-temu-aliexpress-2027': { published: '2026-12-23', updated: '2026-12-23' },
+  'poterya-raboty-vyplaty-2027': { published: '2026-12-23', updated: '2026-12-23' },
+  'prignat-mashinu-rastamozhka-2027': { published: '2026-12-23', updated: '2026-12-23' },
   'dekretnye-vyplaty-2027': { published: '2026-12-22', updated: '2026-12-22' },
   'snyat-pensionnye-nakopleniya-2027': { published: '2026-12-22', updated: '2026-12-22' },
   'nalogi-taksistov-kurerov-2027': { published: '2026-12-22', updated: '2026-12-22' },

@@ -22,6 +22,7 @@ const bySection: Record<string, string[]> = {
 }
 const bySlug: Record<string, string[]> = {
   '270-forma': ['reports', 'personal'],
+  'poterya-raboty-vyplaty-2027': ['salary', 'personal'],
   'nalogi-chto-izmenitsya-2027': ['business', 'salary', 'personal'],
 }
 
