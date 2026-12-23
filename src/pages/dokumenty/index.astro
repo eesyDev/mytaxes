@@ -1,0 +1,29 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { documents } from '../../data/documents'
+---
+<Layout
+  title="Шаблоны документов для ИП и ТОО в Казахстане: счёт, акт, договор ГПХ"
+  description="Заполните счёт на оплату, акт выполненных работ Р-1 или договор ГПХ и сохраните PDF. Бесплатно, без регистрации."
+  pageType="CollectionPage"
+  itemList={documents.map((d) => ({ name: d.title, url: `${d.href}/` }))}
+  breadcrumbs={[{ name: 'Главная', item: 'https://www.mytaxes.kz' }, { name: 'Документы' }]}
+>
+  <h1 class="text-3xl font-bold mb-2">Шаблоны документов</h1>
+  <p class="text-muted mb-8">Заполните поля и сохраните PDF. Бесплатно и без регистрации.</p>
+  <div class="grid sm:grid-cols-3 gap-4 mb-10">
+    {documents.map((d) => (
+      <a href={d.href} class="block bg-surface border border-border rounded-panel p-6 hover:border-accent transition-colors">
+        <h2 class="font-semibold text-lg mb-1">{d.title}</h2>
+        <p class="text-sm text-muted">{d.text}</p>
+      </a>
+    ))}
+  </div>
+  <h2 class="text-xl font-bold mb-3">В каком порядке оформлять</h2>
+  <ol class="list-decimal pl-5 space-y-2">
+    <li>До начала работы подпишите договор.</li>
+    <li>Для аванса или оплаты выставьте счёт.</li>
+    <li>Когда работа готова, подпишите акт.</li>
+  </ol>
+  <p class="mt-4 text-muted">Реквизиты можно запомнить в браузере, тогда они подставятся во все три документа.</p>
+</Layout>

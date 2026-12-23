@@ -11,7 +11,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "og": "node scripts/og-images.mjs",
-    "test": "node src/lib/salary-calc.test.js && node src/lib/calculators.test.js && node src/lib/tax-calendar.test.js && node src/lib/workdays.test.js"
+    "test": "node src/lib/salary-calc.test.js && node src/lib/calculators.test.js && node src/lib/tax-calendar.test.js && node src/lib/workdays.test.js && node src/lib/documents.test.js"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.2",

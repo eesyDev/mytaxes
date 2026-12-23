@@ -1,0 +1,299 @@
+---
+// Форма, предпросмотр и печать документа. Тексты документов — в src/lib/documents.js.
+import Layout from '../layouts/Layout.astro'
+import FaqSection from './FaqSection.astro'
+import { documents, type DocumentType } from '../data/documents'
+interface Props { type: DocumentType; title: string; description: string; heading: string; subheading: string; faqs: Array<{ q: string; a: string }> }
+const { type, title, description, heading, subheading, faqs } = Astro.props
+const invoice = type === 'invoice'
+const act = type === 'act'
+const contract = type === 'contract'
+const sellerTitle = invoice ? 'Поставщик, то есть вы' : 'Исполнитель'
+const buyerTitle = invoice ? 'Покупатель' : 'Заказчик'
+const kinds = { ip: 'ИП', too: 'ТОО', person: 'Физлицо' }
+const sellerKinds = (contract ? ['person', 'ip'] : ['ip', 'too', 'person']) as Array<keyof typeof kinds>
+const buyerKinds = (contract ? ['too', 'ip'] : ['too', 'ip', 'person']) as Array<keyof typeof kinds>
+---
+<Layout title={title} description={description} calculator={{ name: heading, description }} noAds>
+  <div class="doc-top text-center mb-8">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-3">{heading}</h1>
+    <p class="text-muted max-w-2xl mx-auto">{subheading}</p>
+  </div>
+  <nav class="flex flex-wrap justify-center gap-2 mb-8 text-sm" aria-label="Документы">
+    {documents.map((d) => d.type === type
+      ? <span aria-current="page" class="rounded-panel px-3 py-2 font-bold bg-accent text-on-accent">{d.title}</span>
+      : <a class="bg-surface border border-border rounded-panel px-3 py-2 hover:text-accent-hover" href={d.href}>{d.title}</a>)}
+  </nav>
+
+  <div class="doc-tool" data-type={type}>
+    <form id="doc-form" class="bg-surface border border-border rounded-panel p-5 sm:p-6" onsubmit="return false" autocomplete="off">
+      <fieldset>
+        <legend>Документ</legend>
+        <div class="df-row">
+          <label>Номер<input data-f="number" type="text" /></label>
+          <label>Дата<input data-f="date" type="date" /></label>
+        </div>
+        {contract && <Fragment>
+          <label>Город<input data-f="city" type="text" /></label>
+          <div class="df-row"><label>Услуги с<input data-f="start" type="date" /></label><label>по<input data-f="end" type="date" /></label></div>
+        </Fragment>}
+        {!contract && <div class="df-row"><label>Номер договора, если есть<input data-f="contractNumber" type="text" /></label><label>Дата договора<input data-f="contractDate" type="date" /></label></div>}
+        {invoice && <label>Оплатить до<input data-f="payUntil" type="date" /></label>}
+      </fieldset>
+
+      {[{ key: 'seller', name: sellerTitle, list: sellerKinds, bank: !act }, { key: 'buyer', name: buyerTitle, list: buyerKinds, bank: contract }].map((p) => (
+        <fieldset>
+          <legend>{p.name}</legend>
+          <label>Кто это<select data-f={`${p.key}.kind`}>{p.list.map((k) => <option value={k}>{kinds[k]}</option>)}</select></label>
+          <label>Название или ФИО<input data-f={`${p.key}.name`} type="text" placeholder={p.key === 'seller' ? (contract ? 'Иванов Иван Иванович' : 'ИП Иванов И. И.') : 'ТОО «Название»'} /></label>
+          <div class="df-row"><label>ИИН или БИН<input data-f={`${p.key}.id`} type="text" inputmode="numeric" maxlength="14" /></label><label>Телефон<input data-f={`${p.key}.phone`} type="tel" /></label></div>
+          <label>Адрес<input data-f={`${p.key}.address`} type="text" /></label>
+          {p.bank && <Fragment>
+            <label>Номер счёта, ИИК<input data-f={`${p.key}.iban`} type="text" placeholder="KZ…" maxlength="28" /></label>
+            <div class="df-row"><label>Банк<input data-f={`${p.key}.bank`} type="text" /></label><label>БИК<input data-f={`${p.key}.bik`} type="text" maxlength="11" /></label></div>
+          </Fragment>}
+          {act && <label>Должность подписанта<input data-f={`${p.key}.position`} type="text" /></label>}
+          {(!invoice || p.key === 'seller') && <label>{contract && p.key === 'buyer' ? 'ФИО директора или ИП' : 'Кто подписывает, ФИО'}<input data-f={`${p.key}.signer`} type="text" /></label>}
+          {contract && p.key === 'buyer' && <label data-show="buyer.kind=too">Основание полномочий<input data-f="buyer.basis" type="text" placeholder="устав" /></label>}
+        </fieldset>
+      ))}
+
+      <fieldset>
+        <legend>{invoice ? 'Товары и услуги' : 'Услуги'}</legend>
+        <div id="doc-items"></div>
+        <button id="doc-add" type="button" class="df-link">+ Добавить строку</button>
+        <label data-show={contract ? 'seller.kind=ip' : undefined}>НДС<select data-f="vat"><option value="">Без НДС</option><option value="16">16%, уже в цене</option><option value="10">10%, уже в цене</option></select></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Дополнительно</legend>
+        {invoice && <Fragment><label>КНП, код назначения платежа<input data-f="knp" type="text" inputmode="numeric" maxlength="3" /></label><label>Примечание<textarea data-f="note" rows="2"></textarea></label></Fragment>}
+        {act && <Fragment>
+          <label>Отчёт об услугах: дата, номер, страниц<input data-f="report" type="text" /></label>
+          <label>Материалы заказчика, которые вы использовали<input data-f="stock" type="text" placeholder="нет" /></label>
+          <label>Приложения<input data-f="attachment" type="text" placeholder="нет" /></label>
+          <label>Дата приёмки<input data-f="acceptDate" type="date" /></label>
+        </Fragment>}
+        {contract && <Fragment>
+          <label>Что получит заказчик<input data-f="result" type="text" placeholder="Готовый сайт из пяти страниц" /></label>
+          <div class="df-row"><label>Аванс, %<input data-f="advance" type="number" min="0" max="100" /></label><label>Неустойка, % в день<input data-f="penalty" type="number" min="0" step="0.01" /></label></div>
+          <div class="df-row"><label>Оплата, рабочих дней<input data-f="payDays" type="number" min="1" /></label><label>Приёмка, рабочих дней<input data-f="acceptDays" type="number" min="1" /></label></div>
+          <label class="df-check"><input data-f="helpers" type="checkbox" />Исполнитель может привлекать помощников</label>
+          <label>Ваши условия, каждое с новой строки<textarea data-f="extra" rows="3"></textarea></label>
+        </Fragment>}
+      </fieldset>
+      <label class="df-check"><input id="doc-save" type="checkbox" />Запомнить данные в этом браузере</label>
+      <p class="df-hint">Тогда они подставятся и в другие документы. На чужом компьютере не включайте.</p>
+      <button id="doc-clear" type="button" class="df-link">Очистить форму</button>
+    </form>
+
+    <div class="doc-side">
+      <div class="doc-bar">
+        <button id="doc-print" type="button" class="bg-accent text-on-accent rounded-panel px-5 py-3 font-bold">Сохранить PDF или распечатать</button>
+        <p class="df-hint">В окне печати выберите «Сохранить как PDF».</p>
+        <ul id="doc-check" class="df-warn" aria-live="polite"></ul>
+      </div>
+      <div id="doc-frame" class="doc-frame"><table class={`doc-paper doc-${type}`} role="presentation"><thead><tr><td></td></tr></thead><tbody><tr><td id="doc-out"></td></tr></tbody><tfoot><tr><td></td></tr></tfoot></table></div>
+      <noscript><p>Чтобы заполнить документ, включите JavaScript.</p></noscript>
+    </div>
+  </div>
+
+  <section class="doc-text my-14">
+    <slot />
+    <p class="text-sm text-muted">Введённые данные остаются в вашем браузере: сайт их не получает, рекламы на этой странице нет. Шаблон справочный. Для крупной или необычной сделки покажите документ юристу.</p>
+  </section>
+  <FaqSection faqs={faqs} />
+</Layout>
+
+<style is:inline set:html={`@page{size:A4 ${act ? 'landscape' : 'portrait'};margin:0}`}></style>
+
+<script>
+  import { RENDER, checkDocument } from '../lib/documents.js'
+  type Item = { name: string; dates?: string; unit: string; qty: string; price: string }
+  type Doc = { [key: string]: any; seller: Record<string, string>; buyer: Record<string, string>; items: Item[] }
+  const KEY = 'mytaxes-documents'
+  const root = document.querySelector<HTMLElement>('.doc-tool')!
+  const type = root.dataset.type as keyof typeof RENDER
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const form = $<HTMLFormElement>('doc-form')
+  const save = $<HTMLInputElement>('doc-save')
+  const fields = Array.from(form.querySelectorAll<HTMLInputElement>('[data-f]'))
+  const now = new Date()
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  const blank = (): Item => ({ name: '', dates: '', unit: 'услуга', qty: '1', price: '' })
+  const fresh = (): Doc => ({ number: '1', date: today, vat: '', helpers: true, payDays: '5', acceptDays: '5', penalty: '0.1', seller: { kind: type === 'contract' ? 'person' : 'ip' }, buyer: { kind: 'too' }, items: [blank()] })
+
+  // Хранилище может быть недоступно (частный режим) или содержать чужой формат.
+  function stored(): Doc | null {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY) ?? 'null')
+      return d && typeof d === 'object' && d.seller && d.buyer && Array.isArray(d.items) && d.items.length ? d : null
+    } catch { return null }
+  }
+  function remember() {
+    try { if (save.checked) localStorage.setItem(KEY, JSON.stringify(doc)); else localStorage.removeItem(KEY) } catch { /* печать работает и без сохранения */ }
+  }
+  const old = stored()
+  let doc: Doc = old ? { ...fresh(), ...old, date: today } : fresh()
+  save.checked = !!old
+
+  const read = (path: string) => path.split('.').reduce<any>((o, k) => o?.[k], doc)
+  function write(path: string, value: unknown) {
+    const [a, b] = path.split('.')
+    if (b) (doc[a] as Record<string, unknown>)[b] = value; else doc[a] = value
+  }
+  function fill() {
+    for (const f of fields) {
+      const value = read(f.dataset.f!)
+      if (f.type === 'checkbox') f.checked = !!value
+      else f.value = value ?? ''
+      // Сохранённый вид стороны может не подходить этому документу, например ТОО в договоре ГПХ.
+      if (f instanceof HTMLSelectElement && f.selectedIndex < 0) { f.selectedIndex = 0; write(f.dataset.f!, f.value) }
+    }
+    drawItems()
+  }
+  function drawItems() {
+    const list = $('doc-items')
+    const columns: Array<[keyof Item, string, string]> = [['name', 'Название', 'df-wide'], ...(type === 'act' ? [['dates', 'Дата выполнения', 'df-wide'] as [keyof Item, string, string]] : []), ['qty', 'Кол-во', ''], ['unit', 'Ед.', ''], ['price', 'Цена, ₸', '']]
+    list.replaceChildren(...doc.items.map((item, i) => {
+      const box = document.createElement('div')
+      box.className = 'df-item'
+      for (const [key, label, cls] of columns) {
+        const wrap = document.createElement('label')
+        const input = document.createElement('input')
+        wrap.className = cls
+        wrap.textContent = label
+        input.type = 'text'
+        if (key === 'qty' || key === 'price') input.inputMode = 'decimal'
+        input.value = item[key] ?? ''
+        input.addEventListener('input', () => { item[key] = input.value })
+        wrap.append(input)
+        box.append(wrap)
+      }
+      if (doc.items.length > 1) {
+        const remove = document.createElement('button')
+        remove.type = 'button'
+        remove.className = 'df-link df-wide'
+        remove.textContent = `Убрать строку ${i + 1}`
+        remove.addEventListener('click', () => { doc.items.splice(i, 1); drawItems(); render() })
+        box.append(remove)
+      }
+      return box
+    }))
+  }
+  const paper = root.querySelector<HTMLElement>('.doc-paper')!
+  function fit() {
+    const width = type === 'act' ? 1123 : 794
+    paper.style.setProperty('zoom', String(Math.min(1, $('doc-frame').clientWidth / width)))
+  }
+  function render() {
+    $('doc-out').innerHTML = RENDER[type](doc)
+    form.querySelectorAll<HTMLElement>('[data-show]').forEach((el) => {
+      const [path, value] = el.dataset.show!.split('=')
+      el.hidden = read(path) !== value
+    })
+    $('doc-check').replaceChildren(...checkDocument(type, doc).map((t) => { const li = document.createElement('li'); li.textContent = t; return li }))
+    remember()
+  }
+  form.addEventListener('input', (e) => {
+    const f = e.target as HTMLInputElement
+    if (f.dataset.f) write(f.dataset.f, f.type === 'checkbox' ? f.checked : f.value)
+    render()
+  })
+  $('doc-add').addEventListener('click', () => { doc.items.push(blank()); drawItems(); render(); $('doc-items').querySelector<HTMLInputElement>('.df-item:last-child input')?.focus() })
+  $('doc-clear').addEventListener('click', () => { save.checked = false; doc = fresh(); fill(); render() })
+  // Название вкладки становится именем файла PDF.
+  const title = document.title
+  const names = { invoice: 'Счёт', act: 'Акт', contract: 'Договор' }
+  window.addEventListener('beforeprint', () => { document.title = `${names[type]} ${doc.number || ''} от ${doc.date || ''}`.replace(/[\\/:*?"<>|]/g, '-') })
+  window.addEventListener('afterprint', () => { document.title = title })
+  $('doc-print').addEventListener('click', () => window.print())
+  new ResizeObserver(fit).observe($('doc-frame'))
+  fill()
+  render()
+  fit()
+</script>
+
+<style is:global>
+  .doc-tool { display: grid; gap: 1.5rem; }
+  .doc-tool > * { min-width: 0; }
+  @media (min-width: 1024px) {
+    .doc-tool { grid-template-columns: 22rem 1fr; align-items: start; }
+    .doc-side { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+  }
+  #doc-form fieldset { border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; margin-bottom: 1.25rem; }
+  #doc-form legend { font-weight: 700; font-size: 1.05rem; margin-bottom: .6rem; }
+  #doc-form label { display: block; font-size: .85rem; color: var(--text-muted); margin-bottom: .75rem; min-width: 0; }
+  #doc-form [hidden] { display: none; }
+  #doc-form :is(input:not([type="checkbox"]), select, textarea) { display: block; width: 100%; margin-top: .25rem; padding: .6rem .75rem; font-size: 1rem; color: var(--text); background: var(--surface-muted); border: 1px solid transparent; }
+  .df-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; align-items: end; }
+  #doc-form .df-check { display: flex; gap: .6rem; align-items: flex-start; color: var(--text); font-size: .9rem; }
+  .df-check input { width: 1.1rem; height: 1.1rem; flex-shrink: 0; margin-top: .1rem; }
+  .df-item { display: grid; grid-template-columns: 1fr 1.2fr 1.5fr; gap: 0 .6rem; border-left: 3px solid var(--border); padding-left: .75rem; margin-bottom: .75rem; }
+  .df-wide { grid-column: 1 / -1; }
+  .df-link { color: var(--accent); text-decoration: underline; font-size: .9rem; padding: .4rem 0; margin-bottom: .5rem; cursor: pointer; text-align: left; }
+  .df-hint { font-size: .8rem; color: var(--text-muted); margin: .4rem 0 .75rem; }
+  .df-warn { font-size: .85rem; list-style: disc; padding-left: 1.2rem; margin-bottom: .75rem; }
+  .doc-bar button { cursor: pointer; width: 100%; }
+  .doc-frame { overflow: hidden; border: 1px solid var(--border); background: #fff; }
+  .doc-text { max-width: 720px; margin-inline: auto; line-height: 1.75; }
+  .doc-text h2 { font-size: 1.4rem; font-weight: 700; margin: 2rem 0 .75rem; }
+  .doc-text :is(p, ul, ol) { margin-bottom: 1rem; }
+  .doc-text ul { list-style: disc; padding-left: 1.4rem; }
+  .doc-text ol { list-style: decimal; padding-left: 1.4rem; }
+  .doc-text a { color: var(--accent); text-decoration: underline; }
+
+  /* Лист A4. thead и tfoot повторяются при печати и дают поля каждой странице. */
+  .doc-paper { width: 794px; background: #fff; color: #000; font: 14px/1.4 "Times New Roman", Times, serif; border-collapse: collapse; table-layout: fixed; }
+  .doc-paper.doc-act { width: 1123px; font-size: 12.5px; }
+  .doc-paper > thead td, .doc-paper > tfoot td { height: 48px; }
+  .doc-paper.doc-act > :is(thead, tfoot) td { height: 30px; }
+  .doc-act #doc-out p { margin-bottom: 5px; }
+  .doc-act #doc-out h1 { margin: 8px 0; }
+  .doc-act #doc-out .d-form { line-height: 1.25; margin-bottom: 0; }
+  .doc-paper #doc-out { padding: 0 56px; vertical-align: top; overflow-wrap: anywhere; }
+  #doc-out p { margin: 0 0 8px; }
+  #doc-out h1 { font-size: 18px; font-weight: 700; margin: 18px 0 12px; }
+  .doc-act #doc-out h1, .doc-contract #doc-out h1 { text-align: center; }
+  #doc-out h2 { font-size: 14px; font-weight: 700; margin: 14px 0 6px; break-after: avoid; }
+  #doc-out table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+  #doc-out td, #doc-out th { vertical-align: top; }
+  #doc-out tr { break-inside: avoid; }
+  /* Внутренние шапки не повторяем: вместе с повтором полей листа Chrome зависал при печати акта. */
+  #doc-out thead { display: table-row-group; }
+  #doc-out small { display: block; font-size: 10.5px; }
+  #doc-out .d-grid :is(td, th) { border: 1px solid #000; padding: 4px 6px; }
+  #doc-out .d-items { table-layout: fixed; }
+  #doc-out .d-items th { font-weight: 700; text-align: center; }
+  #doc-out .d-items:not(.d-act) th:nth-child(1) { width: 34px; }
+  #doc-out .d-items:not(.d-act) th:nth-child(3) { width: 62px; }
+  #doc-out .d-items:not(.d-act) th:nth-child(4) { width: 72px; }
+  #doc-out .d-items:not(.d-act) th:nth-child(n+5) { width: 116px; }
+  #doc-out .d-act th { font-weight: 400; font-size: 10.5px; }
+  #doc-out .d-act tr:first-child th:nth-child(1) { width: 62px; }
+  #doc-out .d-act tr:first-child th:nth-child(3) { width: 120px; }
+  #doc-out .d-act tr:first-child th:nth-child(4) { width: 170px; }
+  #doc-out .d-act tr:first-child th:nth-child(5) { width: 76px; }
+  #doc-out .d-act tr:first-child th:nth-child(6) { width: 296px; }
+  #doc-out .c { text-align: center; }
+  #doc-out .r { text-align: right; }
+  #doc-out .d-key { display: inline-block; min-width: 90px; }
+  #doc-out .d-total td { text-align: right; font-weight: 700; }
+  #doc-out .d-total td:last-child { width: 130px; }
+  #doc-out .d-pre { white-space: pre-line; }
+  #doc-out .d-sign { margin-top: 34px; }
+  #doc-out .d-form { text-align: right; font-size: 11px; }
+  #doc-out .d-parties td:first-child { width: 90px; }
+  #doc-out .d-parties td:last-child { width: 150px; text-align: center; }
+  #doc-out .d-number { width: 320px; margin-left: auto; text-align: center; }
+  #doc-out .d-hint { font-size: 10.5px; }
+  #doc-out .d-place td:last-child { text-align: right; }
+  #doc-out .d-sides td { width: 50%; padding-right: 24px; }
+  @media print {
+    html, body { background: #fff !important; }
+    body > header, body > footer, main > :not(.doc-tool), #doc-form, .doc-bar { display: none !important; }
+    main, .doc-tool, .doc-side { display: block !important; max-width: none !important; max-height: none !important; padding: 0 !important; margin: 0 !important; position: static !important; overflow: visible !important; }
+    .doc-frame { border: 0; overflow: visible; }
+    .doc-paper { zoom: 1 !important; width: 100% !important; }
+  }
+</style>
