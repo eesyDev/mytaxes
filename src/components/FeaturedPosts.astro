@@ -15,13 +15,13 @@ const featuredSlugs = [
   'mzp-2027',
   'mrp-2027',
   'ipn-2027',
-  'forma-910-2-polugodie-2026',
-  'snr-2026',
-  'pochemu-raschet-zarplaty-otlichaetsya',
-  'oklad-ot-summy-na-ruki',
-  'crypto',
-  'nds-porog',
+  'kuda-uhodit-zarplata-2027',
+  'edinyy-platezh-2027',
+  'pervyy-sotrudnik-ip-2027',
+  'poterya-raboty-vyplaty-2027',
   'nalogovye-vychety',
+  'oklad-ot-summy-na-ruki',
+  'pochemu-raschet-zarplaty-otlichaetsya',
 ]
 const published = (slug: string) => getArticleDates(`/blog/${slug}`).published ?? ''
 const newest = [...allPosts].sort((a, b) => published(b.slug).localeCompare(published(a.slug))).slice(0, latest)

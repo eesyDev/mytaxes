@@ -1,0 +1,66 @@
+---
+import CalcShell from '../../components/CalcShell.astro'
+const months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь']
+const faqs = [
+  { q: 'Сколько месяцев платят по потере работы в 2027 году?', a: 'Один месяц при стаже отчислений от 6 до 12 месяцев, два — от 12 до 24, три — от 24 месяцев и больше. До 2027 года максимум был шесть месяцев.' },
+  { q: 'Какая максимальная выплата в 2027 году?', a: '346 500 ₸ в месяц до удержания 10% пенсионных взносов. На руки это 311 850 ₸.' },
+  { q: 'Платят ли, если уволился сам?', a: 'Да. Причина увольнения не важна. Нужны статус безработного и отчисления минимум за шесть месяцев.' },
+  { q: 'Берут ли с выплаты подоходный налог?', a: 'Нет. Удерживают только 10% пенсионных взносов на ваш счёт в ЕНПФ.' },
+]
+---
+<CalcShell
+  title="Калькулятор выплаты по потере работы 2027 — Казахстан, ГФСС"
+  description="Рассчитайте выплату по потере работы из ГФСС в 2027 году: сумма на руки и срок по окладу, стажу отчислений и дате обращения. Для работников, ИП и самозанятых."
+  heading="Калькулятор выплаты по потере работы"
+  subheading="Сколько и как долго будет платить ГФСС по правилам 2027 года."
+  active="jobloss" faqs={faqs}
+>
+  <Fragment slot="inputs">
+    <div class="calc-field"><span class="calc-label">Кем вы были</span>
+      <div id="status" class="calc-segment" role="group" aria-label="Кем вы были">
+        <button type="button" data-value="worker">Работник</button><button type="button" data-value="ip">ИП</button><button type="button" data-value="self">Самозанятый</button>
+      </div></div>
+    <div class="calc-field"><label for="income" id="income-label">Оклад до вычетов, ₸ в месяц</label><input id="income" type="number" inputmode="numeric" min="0" value="400000" /><p id="income-hint" class="calc-hint"></p></div>
+    <div class="calc-field"><label for="total">Сколько всего месяцев платили отчисления</label><input id="total" type="number" inputmode="numeric" min="0" value="60" /><p class="calc-hint">За все годы. Пять лет — это 60 месяцев.</p></div>
+    <div class="calc-field"><label for="worked">Из них за последние два года</label><input id="worked" type="number" inputmode="numeric" min="0" max="24" value="24" /><p class="calc-hint">От 0 до 24. Если перерывов не было, оставьте 24.</p></div>
+    <div class="calc-field"><label for="start">Когда получите статус безработного</label><select id="start">{months.map((m, i) => <option value={i}>{m} 2027</option>)}</select><p class="calc-hint">Обычно через 13 дней после обращения в карьерный центр.</p></div>
+  </Fragment>
+
+  <h2>Как считает калькулятор</h2>
+  <ul>
+    <li><strong>Средний доход:</strong> доход, с которого платили отчисления за последние 24 месяца, всегда делят на 24.</li>
+    <li><strong>Выплата:</strong> средний доход × 0,45 × коэффициент стажа от 0,7 до 1,3, минус 10% ОПВ.</li>
+    <li><strong>Пределы:</strong> в месяце учитывают не больше 7 МЗП: 595 000 ₸ до конца 2026 года и 770 000 ₸ в 2027-м. Сама выплата — не больше 346 500 ₸ до удержаний.</li>
+  </ul>
+  <p>Доход считается одинаковым во все месяцы, перерывы — в начале двухлетнего периода. Если вы уже получали такую выплату, вычтите из стажа 12 месяцев за каждый её месяц. Новую назначат не раньше чем через 12 месяцев после последней.</p>
+  <h2>Если выплату назначили до 1 января 2027 года</h2>
+  <p>Её продолжат платить до конца прежнего срока, который мог быть до шести месяцев. Этот калькулятор считает только по новым правилам.</p>
+  <p>Подробный разбор и план действий — в статье <a href="/blog/poterya-raboty-vyplaty-2027">«Потеряли работу в 2027 году»</a>. Нормы: ст. 113, 117 и 118 <a href="https://adilet.zan.kz/rus/docs/K2300000224">Социального кодекса</a> с поправками <a href="https://adilet.zan.kz/rus/docs/Z2600000306">Закона № 306-VIII</a>.</p>
+</CalcShell>
+<script>
+  import { el, num, val, fmt, segment, showResult, onInput } from '../../lib/calc-ui'
+  import { calculateJobLoss } from '../../lib/calculators.js'
+  const labels: Record<string, [string, string]> = {
+    worker: ['Оклад до вычетов, ₸ в месяц', 'Сумма из трудового договора, до удержания налогов.'],
+    ip: ['С какой суммы платили отчисления за себя, ₸', 'Не оборот, а база для платежей. Чаще всего это одна минимальная зарплата. ИП перед обращением нужно закрыть.'],
+    self: ['Доход, ₸ в месяц', 'Весь доход, с которого удержаны 4%. ГФСС учтёт только пятую часть.'],
+  }
+  const status = segment('status', 'worker', run)
+  function run() {
+    const s = status()
+    el('income-label').textContent = labels[s][0]
+    el('income-hint').textContent = labels[s][1]
+    const r = calculateJobLoss({ status: s, income: num('income'), startMonth: Number(val('start')), totalMonths: num('total'), workedMonths: num('worked') })
+    const eligible = r.term > 0
+    showResult({ label: 'На руки в месяц', value: fmt(r.net) }, [
+      ['Срок выплаты', eligible ? `${r.term} мес.` : 'не положена', true],
+      ['Всего за весь срок, на руки', fmt(r.totalNet), true],
+      ['Средний доход за 24 месяца', fmt(r.average)],
+      ['Коэффициент стажа', r.coefficient.toLocaleString('ru-KZ')],
+      ['Начислено в месяц', fmt(r.gross)],
+      ['ОПВ 10% на ваш пенсионный счёт', fmt(r.gross - r.net)],
+    ], !eligible ? 'Нужны отчисления минимум за шесть месяцев.' : r.capped ? 'Применён максимум: 45% от 7 минимальных зарплат.' : '')
+  }
+  onInput(run)
+  run()
+</script>

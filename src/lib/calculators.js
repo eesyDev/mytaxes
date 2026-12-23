@@ -183,6 +183,25 @@ export function calculateMaternity({ status = 'worker', income, startYear, start
   };
 }
 
+// ─── Потеря работы, ст. 117–118 СК в редакции с 01.01.2027 ───
+// totalMonths — весь стаж отчислений; workedMonths — сколько из последних 24 месяцев шли отчисления.
+export function calculateJobLoss({ status = 'worker', income, startYear = 2027, startMonth = 0, totalMonths, workedMonths = 24 }) {
+  income = positive(income);
+  const total = Math.floor(positive(totalMonths));
+  const worked = Math.min(24, total, Math.floor(positive(workedMonths)));
+  const start = startYear * 12 + startMonth;
+  let sum = 0;
+  for (let m = start - worked; m < start; m++) sum += countedIncome(status, income, Math.floor(m / 12));
+  const average = sum / 24;
+  const term = total < 6 ? 0 : total < 12 ? 1 : total < 24 ? 2 : 3;
+  const coefficient = total < 6 ? 0 : total < 12 ? 0.7 : total < 24 ? 0.75 : total < 36 ? 0.85 : total < 48 ? 0.9
+    : total < 60 ? 0.95 : Math.min(1.3, 1 + 0.02 * Math.floor((total - 60) / 12));
+  const max = 0.45 * 7 * minWage(startYear);
+  const calculated = average * 0.45 * coefficient;
+  const gross = Math.min(calculated, max);
+  return { average, term, coefficient, max, capped: calculated > max, gross, net: gross * 0.9, totalNet: gross * 0.9 * term };
+}
+
 // ─── Криптовалюта: прирост стоимости, ст. 363 НК ───
 export function calculateCrypto({ year, buy, sell, otherIncome = 0 }) {
   const threshold = 8500 * TAX_YEARS[year].MRP;
