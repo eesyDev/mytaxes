@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { money, PLANNING_2027 } from '../../data/planning-2027.js'
 import { MRP as MRP_2026 } from '../../data/tax-rates-2026.js'
 
@@ -142,6 +143,7 @@ const eur = (n) => `${n.toLocaleString('ru-KZ')} €`
   <p>Обычный гибрид льгот электромобиля не получает: его считают по объёму бензинового мотора.</p>
 
   <h2>Когда пригонять самому ещё есть смысл</h2>
+  <Diagram id="prignat-mashinu-rastamozhka-2027" />
   <ul>
     <li><strong>Есть:</strong> машине до двух лет, мотор до 1,5–2 литров, модели нет у местных дилеров.</li>
     <li><strong>Почти нет:</strong> машине от трёх до пяти лет, мотор больше двух литров.</li>

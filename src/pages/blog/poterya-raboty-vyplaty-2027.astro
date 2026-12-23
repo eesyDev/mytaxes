@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { money, PLANNING_2027 } from '../../data/planning-2027.js'
 import { MZP as MZP_2026 } from '../../data/tax-rates-2026.js'
 
@@ -139,6 +140,7 @@ const severanceNet = severance - opv - vosms - ipn
   <p>Базовый вычет дают один раз в месяц. Если его уже применили к зарплате за тот же месяц, ИПН с компенсации будет выше на {money(3 * mrp)}. Как устроены удержания, рассказано в статье <a href="/blog/kuda-uhodit-zarplata-2027">«Куда уходит ваша зарплата»</a>.</p>
 
   <h2>Что делать: план по шагам</h2>
+  <Diagram id="poterya-raboty-vyplaty-2027" />
   <ol>
     <li><strong>До последнего рабочего дня</strong> проверьте причину увольнения в приказе и число дней неиспользованного отпуска.</li>
     <li><strong>Проверьте отчисления.</strong> На eGov.kz можно заказать сведения о социальных отчислениях. Если работодатель за какие-то месяцы не платил, требуйте доплату до обращения: после назначения сумму не пересчитают.</li>

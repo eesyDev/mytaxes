@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro'
+import Diagram from '../../components/Diagram.astro'
 import AuthorBlock from '../../components/AuthorBlock.astro'
 
 export const meta = {
@@ -52,25 +53,26 @@ export const meta = {
 
       <section>
         <h2 class="text-2xl font-bold text-text mb-6">Кто всё еще обязан сдавать декларации</h2>
+        <Diagram id="250-vs-270" />
         <p>
           Деления на «волны» в новом Кодексе нет — обязанность возникает при наличии конкретного основания. Основные категории:
         </p>
         <div class="mt-6 space-y-4">
-          <div class="flex gap-4 p-5 border border-border rounded-panel">
+          <div class="flex flex-col sm:flex-row gap-4 p-5 border border-border rounded-panel">
             <div class="bg-accent text-on-accent font-black text-sm px-3 py-1 rounded-panel h-fit shrink-0">По статусу</div>
             <div>
               <p class="font-bold">Госслужащие и другие лица по закону «О противодействии коррупции»</p>
               <p class="text-muted text-base">Сдают 270.00 ежегодно (пп. 1 п. 1 ст. 417), а также 250.00 в случаях, установленных этими законами.</p>
             </div>
           </div>
-          <div class="flex gap-4 p-5 border border-border rounded-panel">
+          <div class="flex flex-col sm:flex-row gap-4 p-5 border border-border rounded-panel">
             <div class="bg-accent text-on-accent font-black text-sm px-3 py-1 rounded-panel h-fit shrink-0">По статусу</div>
             <div>
               <p class="font-bold">Квазигоссектор и участники компаний</p>
               <p class="text-muted text-base">Руководители и учредители субъектов квазигоссектора, участники юрлиц с долей более 10% и их супруги (пп. 2 п. 1 ст. 417). Сам по себе статус ИП в этот перечень не входит — ИП отчитывается по своему налоговому режиму.</p>
             </div>
           </div>
-          <div class="flex gap-4 p-5 border border-border rounded-panel bg-note-bg border-note-border">
+          <div class="flex flex-col sm:flex-row gap-4 p-5 border border-border rounded-panel bg-note-bg border-note-border">
             <div class="bg-text text-on-accent font-black text-sm px-3 py-1 rounded-panel h-fit shrink-0">По активам и доходам</div>
             <div>
               <p class="font-bold text-text">Любой резидент при наличии основания</p>

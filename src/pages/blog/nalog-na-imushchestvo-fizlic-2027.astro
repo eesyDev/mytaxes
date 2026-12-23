@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { money } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -94,6 +95,7 @@ const examples = [5_000_000, 12_000_000, 25_000_000, 60_000_000]
   </div>
 
   <h2>Сколько платить: примеры</h2>
+  <Diagram id="nalog-na-imushchestvo-fizlic-2027" />
   <div class="table-scroll" tabindex="0" role="region" aria-label="Примеры расчёта налога на имущество">
     <table>
       <caption>Налог за полный год по стоимости, рассчитанной Госкорпорацией</caption>

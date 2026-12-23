@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro'
+import Diagram from '../../components/Diagram.astro'
 import AuthorBlock from '../../components/AuthorBlock.astro'
 
 export const meta = {
@@ -65,6 +66,7 @@ export const meta = {
 
       <section>
         <h2 class="text-3xl font-black text-text mb-6">3. Как считать налог: Математика профита</h2>
+        <Diagram id="crypto" />
         <p class="mb-8 text-lg text-muted">Налог платится только тогда, когда вы <strong>продали</strong> крипту (вышли в фиат или стейблкоины). Пока она лежит на холодном кошельке — налога нет.</p>
         
         <div class="bg-surface border border-border rounded-panel overflow-hidden">

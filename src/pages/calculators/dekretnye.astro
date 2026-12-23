@@ -1,5 +1,6 @@
 ---
 import CalcShell from '../../components/CalcShell.astro'
+import Diagram from '../../components/Diagram.astro'
 const months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь']
 // С октября 2026 по январь 2028: для этих дат известны МЗП всех учитываемых месяцев.
 const starts = Array.from({ length: 16 }, (_, i) => 2026 * 12 + 9 + i).map((m) => ({ value: m, label: `${months[m % 12]} ${Math.floor(m / 12)}` }))
@@ -30,6 +31,7 @@ const faqs = [
   </Fragment>
 
   <h2>Как считает калькулятор</h2>
+  <Diagram id="calc-dekretnye" />
   <ul>
     <li><strong>Беременность и роды:</strong> средний доход за 12 месяцев × дни больничного / 30, минус 10% ОПВ.</li>
     <li><strong>Уход до 1,5 лет:</strong> 40% среднего дохода за 24 месяца до родов, минус 10% ОПВ. Выплата не бывает меньше бюджетного пособия.</li>

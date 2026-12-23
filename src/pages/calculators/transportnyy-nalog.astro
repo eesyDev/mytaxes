@@ -1,5 +1,6 @@
 ---
 import CalcShell from '../../components/CalcShell.astro'
+import Diagram from '../../components/Diagram.astro'
 import YearSwitch from '../../components/YearSwitch.astro'
 import { CAR_BANDS } from '../../lib/calculators.js'
 const cc = (n: number) => n.toLocaleString('ru-KZ')
@@ -26,6 +27,7 @@ const faqs = [
   </Fragment>
 
   <h2>Ставки для легковых автомобилей</h2>
+  <Diagram id="calc-transportnyy-nalog" />
   <table><thead><tr><th scope="col">Объём, см³</th><th scope="col">Ставка</th><th scope="col">Надбавка</th></tr></thead>
     <tbody>{CAR_BANDS.map((b) => <tr><th scope="row">{b.to === Infinity ? `свыше ${cc(b.from)}` : b.from ? `${cc(b.from + 1)}–${cc(b.to)}` : `до ${cc(b.to)}`}</th><td>{b.mrp} МРП</td><td>{b.from >= 1500 ? `7 ₸ за каждый см³ свыше ${cc(b.from)}` : 'нет'}</td></tr>)}</tbody></table>
   <p>Объём возьмите из техпаспорта: «двухлитровая» машина обычно имеет 1 998 см³, а не 2 000. На границе ступени несколько кубиков могут изменить ставку вдвое.</p>

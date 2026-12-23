@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { money, PLANNING_2027 } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -102,6 +103,7 @@ const counted = (income) => Math.min(income, soCap) * 0.01 / 0.05
   <p>Доход мимо платформы, например постоянный пассажир или прямой заказ от магазина, тоже идёт в лимит. С него никто ничего не удержит: пробейте чек в приложении e-Salyq Business и заплатите 4% сами. Доход, с которого уже удержала платформа, второй раз не облагается (п. 2 ст. 720 НК).</p>
 
   <h2>Что делать, если превысили лимит</h2>
+  <Diagram id="nalogi-taksistov-kurerov-2027" />
   <p>Порядок описан в пункте 11 статьи 716 НК:</p>
   <ol>
     <li>В течение <strong>пяти рабочих дней</strong> после превышения подайте уведомление о начале деятельности в качестве ИП.</li>

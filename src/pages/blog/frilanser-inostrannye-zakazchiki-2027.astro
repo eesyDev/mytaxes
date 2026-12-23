@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { money } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -32,6 +33,7 @@ const scenarios = [500000, 1000000, 3000000].map((monthly) => {
   <p>Программисты, дизайнеры, переводчики и маркетологи из Казахстана всё чаще получают деньги от клиентов из США, Европы и с платформ вроде Upwork. Валюта и иностранный заказчик не освобождают от налогов в Казахстане: если вы налоговый резидент, доход из-за рубежа облагается здесь. Хорошая новость — для большинства фрилансеров есть законный режим с нагрузкой около 4%. Разбираем, какой выбрать в 2027 году и о чём не забыть.</p>
 
   <h2>Коротко: какой режим кому подходит</h2>
+  <Diagram id="frilanser-inostrannye-zakazchiki-2027" />
   <div class="table-scroll" tabindex="0" role="region" aria-label="Режимы для фрилансера">
     <table>
       <caption>Варианты для фрилансера с зарубежными клиентами в 2027 году</caption>

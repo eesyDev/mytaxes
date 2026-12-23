@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { money } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -67,6 +68,7 @@ const scenarios = [200000, 450000, 2000000].map((monthly) => {
   <p>Годовой лимит дохода на упрощёнке — 600 000 МРП, поэтому ИП нужен тем, кто вырос из лимита самозанятого или сдаёт несколько объектов. Как считаются платежи за себя — в статье <a href="/blog/ip-za-sebya-2027">«Сколько ИП платит за себя в 2027 году»</a>.</p>
 
   <h2>Сравнение: сколько заплатить за год</h2>
+  <Diagram id="arenda-kvartiry-nalog-2027" />
   <div class="table-scroll" tabindex="0" role="region" aria-label="Сравнение налоговой нагрузки арендодателя">
     <table>
       <caption>Нагрузка за 2027 год при сдаче жилья физлицам, ставка упрощёнки 4%</caption>

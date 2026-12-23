@@ -1,5 +1,6 @@
 ---
 import CalcShell from '../../components/CalcShell.astro'
+import Diagram from '../../components/Diagram.astro'
 import YearSwitch from '../../components/YearSwitch.astro'
 
 const faqs = [
@@ -68,6 +69,7 @@ const faqs = [
   </Fragment>
 
   <h2>Из чего складывается сумма</h2>
+  <Diagram id="calc-ip" />
   <ul>
     <li><strong>Налог на упрощёнке</strong> — 4% с дохода, расходы не вычитают. Отчёт 910.00 сдают раз в полгода.</li>
     <li><strong>Налог на ОУР</strong> — 10% с дохода за вычетом расходов и 15% с части свыше 230 000 МРП в год. К нему добавляется социальный налог: 2 МРП в месяц за себя и 1 МРП за каждого работника.</li>

@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { money, PLANNING_2027, salaryExample } from '../../data/planning-2027.js'
 import { MRP, MZP, RATES } from '../../data/tax-rates-2026.js'
 
@@ -114,6 +115,7 @@ const vatInPrice = (price) => price * vatRate / (1 + vatRate)
   <p>При окладе {money(150000)} ИПН равен нулю: после ОПВ и ВОСМС остаётся {money(150000 - y27[0].opv - y27[0].vosms)}, а это меньше вычета {money(baseDeduction27)}. При окладе {money(1000000)} срабатывает предел по СО: база ограничена 7 МЗП, то есть {money(soCap27)}, поэтому СО — {money(y27[3].so)}, а не {money((1000000 - y27[3].opv) * 0.05)}. Остальные пределы — ВОСМС с {money(vosmsCap)}, ООСМС с {money(oosmsCap)}, ОПВ и ОПВР с {money(50 * mzp)} — при этих окладах не достигаются.</p>
 
   <h2>Из каждых 100 ₸ полной стоимости работника</h2>
+  <Diagram id="kuda-uhodit-zarplata-2027" />
   <p>Та же таблица, но в долях от полной стоимости для ТОО на ОУР. Это и есть ответ на вопрос «сколько забирает государство»: смотря что считать «забирает».</p>
   <div class="table-scroll" tabindex="0" role="region" aria-label="Распределение полной стоимости работника для ТОО на ОУР в 2027 году">
     <table>

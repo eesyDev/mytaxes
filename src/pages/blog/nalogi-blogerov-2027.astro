@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { PLANNING_2027, money } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -61,6 +62,7 @@ const kzTurnoverYear = (kzBrands + barter) * 12
   <p>Блогер платит налоги со всего, что получает за рекламу: с денег от брендов, с товаров по бартеру, с выплат YouTube или TikTok, с партнёрских вознаграждений. Режим самозанятого блогеру не подходит: рекламы в его перечне нет. Обычный вариант — ИП на упрощённой декларации: 4% с дохода плюс {money(selfMin)} в месяц за себя. Рекламные коды деятельности в перечень запретов для упрощёнки не входят. Отдельно стоят донаты: деньги, которые зрители-физлица дарят обычному физлицу, по кодексу доходом не считаются, но у этого правила есть границы.</p>
 
   <h2>Какие доходы облагаются</h2>
+  <Diagram id="nalogi-blogerov-2027" />
   <div class="table-scroll" tabindex="0" role="region" aria-label="Доходы блогера и их налогообложение">
     <table>
       <caption>Доходы блогера в 2027 году: кто платит налог</caption>

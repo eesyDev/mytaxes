@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { PLANNING_2027, money } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -63,6 +64,7 @@ const totalOurNoVatPayer = profitOurNoVatPayer * 0.10 + socialTaxOur + selfMin
   <p>Разовая лекция или гонорар за выступление — другая ситуация: такой доход физлицо может задекларировать по форме 270.00. Но регулярные продажи курсов с сайта и рекламой — это бизнес, как бы ни шли деньги.</p>
 
   <h2>Какой режим выбрать</h2>
+  <Diagram id="onlayn-shkoly-kursy-nalogi-2027" />
   <div class="table-scroll" tabindex="0" role="region" aria-label="Режимы для эксперта и онлайн-школы">
     <table>
       <caption>Варианты для эксперта и онлайн-школы в 2027 году</caption>

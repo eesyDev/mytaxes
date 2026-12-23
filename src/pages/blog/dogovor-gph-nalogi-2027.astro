@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { money, salaryExample } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -122,6 +123,7 @@ const ipNet = 300000 - ipTax - ipSelf
   <p>Социальные вычеты, например для людей с инвалидностью, по ГПХ тоже применяются (ст. 404, п. 2 ст. 439 НК). Подробнее — в статье <a href="/blog/nalogovye-vychety">о налоговых вычетах</a>.</p>
 
   <h2>Пример: договор на 300 000 и 1 000 000 ₸</h2>
+  <Diagram id="dogovor-gph-nalogi-2027" />
   <p>Условия: исполнитель — резидент, не ИП, не пенсионер, без льгот и социальных вычетов. Вся сумма начислена и выплачена в одном месяце 2027 года. МЗП — {money(MZP_2027)}, МРП — {money(MRP_2027)}. Колонки «с вычетом» предполагают, что исполнитель подал заказчику заявление и не получает вычет у другого агента.</p>
   <div class="table-scroll" tabindex="0" role="region" aria-label="Расчёт удержаний по договору ГПХ на 300 000 и 1 000 000 тенге">
     <table>

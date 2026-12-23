@@ -1,5 +1,6 @@
 ---
 import CalcShell from '../../components/CalcShell.astro'
+import Diagram from '../../components/Diagram.astro'
 import { ENPF_THRESHOLDS } from '../../data/enpf-thresholds.js'
 const money = (n: number) => `${n.toLocaleString('ru-KZ')} ₸`
 const faqs = [
@@ -22,6 +23,7 @@ const faqs = [
   </Fragment>
 
   <h2>Как это работает</h2>
+  <Diagram id="calc-pensionnye-nakopleniya" />
   <p>Доступная сумма — это накопления минус порог. Деньги можно направить на жильё или отдельные виды лечения, наличными их не выдают. Налог при снятии не удерживают.</p>
   <p>Порог не применяется, если вы заключили договор пенсионного аннуитета или получаете пенсию за выслугу лет. Для пенсионеров действует отдельное правило: до 50% накоплений, если пенсия заменяет не меньше 40% прежнего дохода.</p>
   <h2>Пороги по возрастам</h2>

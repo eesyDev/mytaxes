@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { money } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -86,6 +87,7 @@ const bandLabel = (b) => b.to === Infinity ? `свыше ${b.from.toLocaleString
   <p>Базовые ставки в МРП остались прежними. Исчезла отдельная повышенная шкала прежнего кодекса для машин свыше 3 000 см³, выпущенных или ввезённых после 2013 года, — до 200 МРП для объёма свыше 5 литров. Теперь все легковые авто считаются по одной таблице независимо от даты выпуска и ввоза.</p>
 
   <h2>Сколько платить: примеры</h2>
+  <Diagram id="transportnyy-nalog-2027" />
   <div class="table-scroll" tabindex="0" role="region" aria-label="Примеры расчёта транспортного налога">
     <table>
       <caption>Налог за полный год владения, без коэффициента за возраст</caption>

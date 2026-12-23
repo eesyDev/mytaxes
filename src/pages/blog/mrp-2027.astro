@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { PLANNING_2027, money } from '../../data/planning-2027.js'
 import { MRP } from '../../data/tax-rates-2026.js'
 export const meta = { title:'МРП 2027 утверждён — 4 693 ₸: какие пороги и лимиты изменятся', description:'Порог НДС, лимит упрощёнки и самозанятых, граница ИПН 15%: точная таблица 2026 → 2027 при утверждённом МРП 4 693 ₸.', category:'Бизнесу · Лимиты', datePublished:'2026-11-17', dateModified:'2026-12-13' }
@@ -14,6 +15,7 @@ const rows = [['Порог обязательной регистрации по 
 <p>В 2026 году МРП равен 4 325 ₸. Утверждённый показатель на 2027 год больше на 368 ₸, или примерно на 8,51%. Если кратность лимита в законе не меняется, его сумма в тенге увеличивается в той же пропорции. Например, 10 000 × 4 693 = 46 930 000 ₸.</p>
 <p>Но МРП и МЗП решают разные задачи. Из роста МРП нельзя вывести новый размер минимальных социальных платежей, привязанных к МЗП. Для них нужен отдельный расчёт — см. <a href="/blog/mzp-2027">статью о МЗП и стоимости сотрудника</a>.</p>
 <h2>Одна таблица: 2026 → 2027</h2>
+<Diagram id="mrp-2027" />
 <div class="table-scroll"><table><caption>МРП 2027 года утверждён; кратности сохранены по действующим правилам</caption><thead><tr><th scope="col">Показатель</th><th scope="col">Кратность МРП</th><th scope="col">2026</th><th scope="col">2027</th><th scope="col">Период</th></tr></thead><tbody>{rows.map(([label,multiple,period])=><tr><th scope="row">{label}</th><td>{multiple.toLocaleString('ru-KZ')}</td><td>{money(multiple*MRP)}</td><td>{money(multiple*PLANNING_2027.mrp)}</td><td>{period}</td></tr>)}</tbody></table></div>
 <p>Основания для кратностей: <a href="https://www.gov.kz/memleket/entities/kgd/press/news/details/1096207?lang=ru">разъяснение КГД о НДС</a>, <a href="https://www.gov.kz/org/kgd-vko/press/article/details/219504?lang=ru">условия упрощённой декларации</a>, <a href="https://www.gov.kz/org/kgd-astana/faq/7?lang=ru">ответы ДГД о самозанятых</a> и <a href="https://www.gov.kz/org/kgd-vko/press/news/details/1238674?lang=ru">разъяснение по ИПН</a>. Значения в тенге в таблице рассчитаны редакцией.</p>
 <h2>Порог НДС: кому нужны 46,93 млн ₸</h2>

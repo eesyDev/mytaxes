@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import PlanningNotice from '../../components/PlanningNotice.astro'
 import { PLANNING_2027, salaryExample, money } from '../../data/planning-2027.js'
 import { MRP, MZP, RATES } from '../../data/tax-rates-2026.js'
@@ -20,6 +21,7 @@ const examples = [110000,150000,200000,300000,500000].map(gross=>({before:salary
 <div class="table-scroll"><table><caption>Месячные суммы; 2027 год рассчитан по МРП 4 693 ₸</caption><thead><tr><th scope="col">Оклад</th><th scope="col">ИПН 2026</th><th scope="col">ИПН 2027</th><th scope="col">На руки 2026</th><th scope="col">На руки 2027</th><th scope="col">Разница</th></tr></thead><tbody>{examples.map(({before,after})=><tr><th scope="row">{money(before.gross)}</th><td>{money(before.ipn)}</td><td>{money(after.ipn)}</td><td>{money(before.net)}</td><td>{money(after.net)}</td><td>+{money(after.net-before.net)}</td></tr>)}</tbody></table></div>
 <p>При окладе 300 000 ₸ ОПВ составляют 30 000 ₸, ВОСМС — 6 000 ₸. В 2026 году облагаемая база после вычета — 134 250 ₸, ИПН — 13 425 ₸, на руки — 250 575 ₸. В 2027 году база уменьшится до 123 210 ₸, ИПН — до 12 321 ₸, а на руки получится 251 679 ₸.</p>
 <h2>Почему при небольшой зарплате прибавка меньше</h2>
+<Diagram id="ipn-2027" />
 <p>При окладе 110 000 ₸ в этих условиях ИПН уже равен нулю в 2026 году. Увеличение вычета не сделает налог отрицательным: зарплата на руки останется 96 800 ₸. При окладе 150 000 ₸ текущий ИПН составляет только 225 ₸, поэтому и экономия — 225 ₸.</p>
 <p>Полная месячная экономия 1 104 ₸ в такой модели появляется, когда доход после ОПВ и ВОСМС составляет не менее 140 790 ₸: это оклад примерно от 159 989 ₸. Перенос неиспользованных вычетов и расчёт нарастающим итогом могут влиять на фактическое удержание в конкретном месяце.</p>
 <h2>Когда применяется базовый вычет</h2>

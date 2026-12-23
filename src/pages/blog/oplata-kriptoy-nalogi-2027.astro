@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { money } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -41,6 +42,7 @@ const gainKzt = (sellUsd - buyUsd) * avgRate
   </aside>
 
   <h2>Часть 2. Как облагается доход от крипты</h2>
+  <Diagram id="oplata-kriptoy-nalogi-2027" />
   <p>По новому Налоговому кодексу цифровые активы — это имущество. Облагается не сам факт владения и не вывод денег на карту, а <strong>прирост стоимости</strong> при реализации: цена продажи минус документально подтверждённая цена покупки.</p>
   <ul>
     <li>ставка ИПН — 10%, с годового дохода свыше 8 500 МРП — 15% на превышение: порог {money(8500 * MRP_2026)} за 2026 год и {money(8500 * MRP_2027)} за 2027 год. В порог входят и зарплата, и другие доходы;</li>

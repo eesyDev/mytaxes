@@ -1,5 +1,6 @@
 ---
 import CalcShell from '../../components/CalcShell.astro'
+import Diagram from '../../components/Diagram.astro'
 const faqs = [
   { q: 'Как выделить НДС 16% из суммы?', a: 'Умножьте сумму с НДС на 16 и разделите на 116. Из 116 000 ₸ НДС составит 16 000 ₸.' },
   { q: 'Как начислить НДС сверху?', a: 'Умножьте сумму без НДС на 16%. На 100 000 ₸ НДС составит 16 000 ₸, итого 116 000 ₸.' },
@@ -22,6 +23,7 @@ const faqs = [
   </Fragment>
 
   <h2>Формулы</h2>
+  <Diagram id="calc-nds" />
   <ul>
     <li><strong>Выделить:</strong> сумма с НДС × 16 / 116.</li>
     <li><strong>Начислить:</strong> сумма без НДС × 16%.</li>

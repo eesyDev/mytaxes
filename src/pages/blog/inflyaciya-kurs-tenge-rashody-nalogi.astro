@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro'
+import Diagram from '../../components/Diagram.astro'
 import AuthorBlock from '../../components/AuthorBlock.astro'
 import FaqSection from '../../components/FaqSection.astro'
 
@@ -105,6 +106,7 @@ const faqs = [
 
       <section class="bg-note-bg border-l-4 border-note-border p-6 rounded-panel">
         <h2 class="text-2xl font-bold text-text mb-4">Главное о налогах: курс сам по себе не создаёт налог</h2>
+        <Diagram id="inflyaciya-kurs-tenge-rashody-nalogi" />
         <p>
           Если курс доллара вырос, это не означает, что у владельца валюты автоматически появился ИПН. Налог возникает, когда есть объект налогообложения по Налоговому кодексу: например, облагаемый доход физлица, оборот плательщика НДС или облагаемый импорт. Простое изменение оценки уже имеющихся долларов в тенге — не отдельный «налог на курс».
         </p>
