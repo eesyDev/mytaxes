@@ -10,10 +10,10 @@ const chromePath = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/C
 const font = (name) => `data:font/woff2;base64,${readFileSync(`public/fonts/source-serif-4/${name}.woff2`, 'base64')}`
 const decode = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
 
-const pages = [...readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/www\.mytaxes\.kz(\/(?:blog|calculators|nalogovyy-kalendar|proizvodstvennyy-kalendar)\/[^<]*)<\/loc>/g)].map(([, path]) => {
+const pages = [...readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/www\.mytaxes\.kz(\/(?:blog|calculators|nalogovyy-kalendar|proizvodstvennyy-kalendar|mrp-mzp)\/[^<]*)<\/loc>/g)].map(([, path]) => {
   const h1 = readFileSync(`dist${path}index.html`, 'utf8').match(/<h1[^>]*>([\s\S]*?)<\/h1>/)
   if (!h1) throw new Error(`Нет h1: ${path}`)
-  return { path, title: decode(h1[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim(), label: path.startsWith('/blog') ? 'Статья' : path.startsWith('/nalogovyy') ? 'Сроки для ИП, ТОО и физлиц' : path.startsWith('/proizvodstvennyy') ? 'Рабочие дни, часы и праздники' : 'Калькулятор' }
+  return { path, title: decode(h1[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim(), label: path.startsWith('/blog') ? 'Статья' : path.startsWith('/nalogovyy') ? 'Сроки для ИП, ТОО и физлиц' : path.startsWith('/proizvodstvennyy') ? 'Рабочие дни, часы и праздники' : path.startsWith('/mrp-mzp') ? 'МРП, МЗП, взносы и лимиты' : 'Калькулятор' }
 })
 
 const html = `<!doctype html><meta charset="utf-8"><style>
