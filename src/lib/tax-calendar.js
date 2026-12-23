@@ -1,10 +1,7 @@
 // Налоговый календарь: сроки из норм, перенос с нерабочих дней (п. 2 ст. 64 НК), файл .ics.
 // Даты — строки ГГГГ-ММ-ДД, чтобы часовой пояс не сдвигал день.
 
-// Нерабочие праздничные дни 2027 по закону о праздниках (ст. 5) вместе с переносами с выходных.
-// Курбан айт — 16 мая, воскресенье, дополнительного выходного не даёт. Приказ о переносах дней пока не учтён.
-export const HOLIDAYS_2027 = ['01-01', '01-02', '01-04', '01-07', '03-08', '03-15', '03-21', '03-22', '03-23', '03-24',
-  '05-01', '05-03', '05-07', '05-09', '05-10', '07-06', '10-25', '12-16'].map((d) => `2027-${d}`);
+import { addDays, daysBetween, isWorkday } from './workdays.js';
 
 export const PROFILES = [
   { key: 'ip-simpl', label: 'ИП на упрощёнке' },
@@ -24,16 +21,12 @@ export const OPTIONS = [
 ];
 
 const MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
-const iso = (date) => date.toISOString().slice(0, 10);
-const utc = (s) => new Date(`${s}T00:00:00Z`);
-const addDays = (s, n) => { const d = utc(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
 
-export const isWorkday = (s) => ![0, 6].includes(utc(s).getUTCDay()) && !HOLIDAYS_2027.includes(s);
 export function shiftToWorkday(s) {
   while (!isWorkday(s)) s = addDays(s, 1);
   return s;
 }
-export const daysBetween = (from, to) => Math.round((utc(to) - utc(from)) / 86400000);
+export { daysBetween };
 
 function build() {
   const list = [];

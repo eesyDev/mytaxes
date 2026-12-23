@@ -1,0 +1,126 @@
+---
+import Layout from '../layouts/Layout.astro'
+import FaqSection from '../components/FaqSection.astro'
+import { addDays, isDayOff, isHoliday, isWorkday, monthEnd, monthNorm, weekday } from '../lib/workdays.js'
+
+const names = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь']
+const months = names.map((name, i) => {
+  const key = `2027-${String(i + 1).padStart(2, '0')}`
+  const days = []
+  for (let d = `${key}-01`; d <= monthEnd(`${key}-01`); d = addDays(d, 1)) days.push(d)
+  return { name, days, offset: (weekday(days[0]) + 6) % 7, norm: monthNorm(key) }
+})
+type Norm = ReturnType<typeof monthNorm>
+const total = (list: typeof months) => Object.fromEntries((['days', 'five', 'h40', 'h36', 'six', 'six40'] as Array<keyof Norm>).map((k) => [k, list.reduce((s, m) => s + m.norm[k], 0)])) as Norm
+const quarters = [0, 1, 2, 3].map((q) => ({ name: `${['I', 'II', 'III', 'IV'][q]} квартал`, months: months.slice(q * 3, q * 3 + 3) }))
+const year = total(months)
+const n = (v: number) => v.toLocaleString('ru-RU', { maximumFractionDigits: 1 })
+const holidays = [
+  ['1–2 января', 'Новый год', '4 января, понедельник'],
+  ['7 января', 'Православное Рождество', ''],
+  ['8 марта', 'Международный женский день', ''],
+  ['15 марта', 'День Конституции', ''],
+  ['21–23 марта', 'Наурыз', '24 марта, среда'],
+  ['1 мая', 'Праздник единства народа', '3 мая, понедельник'],
+  ['7 мая', 'День защитника Отечества', ''],
+  ['9 мая', 'День Победы', '10 мая, понедельник'],
+  ['16 мая', 'Первый день Курбан айта, дата предварительная', 'не переносится'],
+  ['6 июля', 'День столицы', ''],
+  ['25 октября', 'День Республики', ''],
+  ['16 декабря', 'День Независимости', ''],
+]
+const faqs = [
+  { q: 'Сколько рабочих дней в 2027 году?', a: `При пятидневке — ${year.five}, это ${n(year.h40)} часов при 40-часовой неделе. При шестидневке — ${year.six} дней и ${n(year.six40)} часа.` },
+  { q: 'Как отдыхаем на Наурыз в 2027 году?', a: 'При пятидневке — пять дней подряд, с 20 по 24 марта. При шестидневке — с 21 по 24 марта.' },
+  { q: 'Будет ли выходным 30 августа 2027 года?', a: 'Нет. День Конституции теперь отмечают 15 марта, а 30 августа — обычный рабочий понедельник.' },
+  { q: 'Перенесут ли выходные в июле и декабре?', a: 'Пока это только проект. Минтруда предлагает отдыхать 5 июля вместо 3 июля и 17 декабря вместо 11 декабря. Обсуждение шло до 21 декабря 2026 года.' },
+]
+---
+<Layout
+  title="Производственный календарь 2027 Казахстан: рабочие дни, часы, праздники"
+  description={`Производственный календарь Казахстана на 2027 год: ${year.five} рабочих дней, нормы часов по месяцам для пятидневки и шестидневки, праздники и переносы выходных.`}
+  breadcrumbs={[{ name: 'Главная', item: 'https://www.mytaxes.kz' }, { name: 'Производственный календарь' }]}
+>
+  <div class="text-center mb-8">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-3">Производственный календарь 2027</h1>
+    <p class="text-muted max-w-2xl mx-auto">{year.five} рабочих дней и {n(year.h40)} часов при пятидневке.</p>
+  </div>
+
+  <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm mb-6">
+    <span><b class="pc-key pc-holiday">1</b> праздник</span>
+    <span><b class="pc-key pc-moved">1</b> дополнительный выходной</span>
+    <span><b class="pc-key pc-weekend">1</b> суббота и воскресенье</span>
+  </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+    {months.map((m) => (
+      <section class="bg-surface border border-border rounded-panel p-5">
+        <h2 class="font-bold">{m.name}</h2>
+        <p class="text-sm text-muted mb-3">{m.norm.five} рабочих дней, {m.norm.h40} часов</p>
+        <div class="pc-grid text-muted" aria-hidden="true">{['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((d) => <span class="text-xs">{d}</span>)}</div>
+        <div class="pc-grid">
+          {m.days.map((d, i) => (
+            <span
+              style={i === 0 ? `grid-column-start:${m.offset + 1}` : undefined}
+              class:list={[{ 'pc-holiday': isHoliday(d), 'pc-moved': !isHoliday(d) && isDayOff(d), 'pc-weekend': !isWorkday(d) && !isDayOff(d) }]}
+            >{i + 1}</span>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+  <aside class="bg-note-bg border border-note-border rounded-panel p-5 mb-12">
+    <strong>Две субботы могут стать рабочими.</strong> Минтруда предложило перенести выходной с 3 на 5 июля и с 11 на 17 декабря. На 23 декабря 2026 года это проект, и в календаре он не учтён. Число рабочих дней в июле и декабре от него не изменится. Шестидневки перенос не касается.
+  </aside>
+
+  <section class="mb-12">
+    <h2 class="text-2xl font-bold mb-4">Норма рабочего времени по месяцам</h2>
+    <div class="overflow-x-auto bg-surface border border-border rounded-panel">
+      <table class="pc-table">
+        <thead>
+          <tr><th rowspan="2">Период</th><th colspan="3">Пятидневка</th><th colspan="2">Шестидневка</th></tr>
+          <tr><th>Дни</th><th>40 ч</th><th>36 ч</th><th>Дни</th><th>40 ч</th></tr>
+        </thead>
+        <tbody>
+          {quarters.map((q) => (
+            <Fragment>
+              {q.months.map((m) => <tr><th>{m.name}</th><td>{m.norm.five}</td><td>{m.norm.h40}</td><td>{n(m.norm.h36)}</td><td>{m.norm.six}</td><td>{m.norm.six40}</td></tr>)}
+              {[total(q.months)].map((t) => <tr class="pc-total"><th>{q.name}</th><td>{t.five}</td><td>{t.h40}</td><td>{n(t.h36)}</td><td>{t.six}</td><td>{t.six40}</td></tr>)}
+            </Fragment>
+          ))}
+          <tr class="pc-total"><th>2027 год</th><td>{year.five}</td><td>{n(year.h40)}</td><td>{n(year.h36)}</td><td>{year.six}</td><td>{n(year.six40)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="text-2xl font-bold mb-4">Праздники и переносы</h2>
+    <div class="overflow-x-auto bg-surface border border-border rounded-panel">
+      <table class="pc-table pc-left">
+        <thead><tr><th>Дата</th><th>Праздник</th><th>Выходной при пятидневке</th></tr></thead>
+        <tbody>{holidays.map(([d, name, moved]) => <tr><th>{d}</th><td>{name}</td><td>{moved || '—'}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p class="text-sm text-muted mt-3">При шестидневке дополнительные выходные — только 24 марта и 10 мая. Праздник переносят, если он совпал с выходным по вашему графику.</p>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="text-2xl font-bold mb-4">Для чего нужен календарь</h2>
+    <p class="mb-3">По нему считают <a class="text-accent underline" href="/calculators/otpusknye">отпускные и компенсацию при увольнении</a>, зарплату за неполный месяц и сверхурочные часы. Сроки налогов тоже зависят от рабочих дней, они собраны в <a class="text-accent underline" href="/nalogovyy-kalendar">налоговом календаре</a>.</p>
+    <p class="text-sm text-muted">Рассчитано по закону о праздниках (ст. 3 и 5) и ст. 68, 71, 84 и 85 <a class="underline" href="https://adilet.zan.kz/rus/docs/K1500000414">Трудового кодекса</a>. Проверено 23.12.2026.</p>
+  </section>
+  <FaqSection faqs={faqs} />
+</Layout>
+<style>
+  .pc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: .9rem; }
+  .pc-grid span { padding: .3rem 0; border-radius: 6px; }
+  .pc-key { display: inline-block; min-width: 1.7rem; text-align: center; border-radius: 6px; padding: .1rem .3rem; font-weight: 400; }
+  .pc-weekend { color: var(--text-muted); background: var(--surface-muted); }
+  .pc-holiday { background: var(--accent); color: var(--surface); font-weight: 700; }
+  .pc-moved { box-shadow: inset 0 0 0 2px var(--accent); font-weight: 700; }
+  .pc-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .pc-table th, .pc-table td { padding: .6rem .7rem; text-align: center; border-bottom: 1px solid var(--border); }
+  .pc-table tbody th, .pc-left th, .pc-left td { text-align: left; }
+  .pc-table tbody th { font-weight: 500; white-space: nowrap; }
+  .pc-table .pc-total > * { font-weight: 700; background: var(--surface-muted); }
+</style>

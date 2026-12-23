@@ -1,19 +1,11 @@
 // Ожидаемые даты сверены с нормами НК и статьями-календарями на январь–март 2027.
 import assert from 'node:assert/strict';
-import { DEADLINES, HOLIDAYS_2027, isWorkday, shiftToWorkday, daysBetween, filterDeadlines, toIcs, PROFILES, OPTIONS } from './tax-calendar.js';
-import { WORKDAYS } from '../data/tax-years.js';
+import { DEADLINES, shiftToWorkday, daysBetween, filterDeadlines, toIcs, PROFILES, OPTIONS } from './tax-calendar.js';
 
 const ALL = OPTIONS.map((o) => o.key);
 const dates = (who, part, options = ALL) => filterDeadlines(who, options).filter((d) => d.title.includes(part)).map((d) => d.date);
 
 const tests = {
-  'Рабочие дни по месяцам совпадают с таблицей калькуляторов': () => {
-    const counts = Array(12).fill(0);
-    for (let d = new Date('2027-01-01T00:00:00Z'); d.getUTCFullYear() === 2027; d.setUTCDate(d.getUTCDate() + 1)) {
-      if (isWorkday(d.toISOString().slice(0, 10))) counts[d.getUTCMonth()]++;
-    }
-    assert.deepEqual(counts, WORKDAYS[2027]);
-  },
   'Перенос: Наурыз, суббота, праздник, рабочий день': () => {
     for (const [from, to] of [['2027-03-20', '2027-03-25'], ['2027-04-10', '2027-04-12'], ['2027-10-25', '2027-10-26'], ['2027-05-15', '2027-05-17'], ['2027-02-15', '2027-02-15']]) assert.equal(shiftToWorkday(from), to);
   },
@@ -55,7 +47,6 @@ const tests = {
     assert.equal(new Set(DEADLINES.map((d) => d.id)).size, DEADLINES.length);
     assert.ok(ics.replace(/\r\n /g, '').includes('ВОСМС\\, ООСМС'));
   },
-  'Праздники не повторяются': () => assert.equal(new Set(HOLIDAYS_2027).size, HOLIDAYS_2027.length),
 };
 
 let failed = 0;
