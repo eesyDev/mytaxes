@@ -41,6 +41,28 @@ export function calculateIp({ year, regime = 'simpl', months = 1, income = 0, ex
   return { opv, opvr, so, vosms, tax, socialTax, staffTaxes, total };
 }
 
+// ─── Форма 910.00, строки по приказу Минфина № 695 (прил. 27), ст. 724 и 726 НК ───
+// base — месячная база взносов за себя, одинаковая во все месяцы. Суммы взносов — за полугодие.
+export function calculateForm910({ year, ip = true, income = 0, rate = 4, base = 0, months = 6, olderThan1975 = false, workerCosts = 0 }) {
+  const { MRP, MZP, RATES, LIMITS } = TAX_YEARS[year];
+  income = positive(income);
+  const reduction = Math.min(income, positive(workerCosts));
+  const taxable = income - reduction;
+  const tax = Math.round(taxable * positive(rate) / 100);
+  const n = ip ? clamp(Math.floor(positive(months)), 0, 6) : 0;
+  const own = Math.max(positive(base), MZP);
+  const soMonth = Math.min(own, LIMITS.soMaxBase);
+  const opvMonth = Math.min(own, LIMITS.opvMaxBase);
+  const so = soMonth * RATES.so * n;
+  const opv = opvMonth * RATES.opv * n;
+  const opvr = olderThan1975 ? 0 : opvMonth * RATES.opvr * n;
+  const vosms = 1.4 * MZP * 0.05 * n;
+  const limit = 600000 * MRP;
+  return { income, reduction, taxable, tax, soBase: soMonth * n, so, opvBase: opvMonth * n, opv, opvr, vosms,
+    perMonth: n ? (so + opv + opvr + vosms) / n : 0, reductionThreshold: 24000 * MRP, limit,
+    overLimit: income > limit, badRate: !(rate >= 2 && rate <= 6) };
+}
+
 // ─── Самозанятый ───
 // ОПВ, ОПВР, ОСМС по 1% дохода; СО 1% с базы до 7 МЗП (ст. 101-1 СК).
 export function calculateSelfEmployed({ year, income }) {

@@ -1,0 +1,93 @@
+---
+import CalcShell from '../../components/CalcShell.astro'
+const faqs = [
+  { q: 'Когда сдавать форму 910.00 за второе полугодие 2026 года?', a: 'До 15 февраля 2027 года. Налог по ней платят до 25 февраля.' },
+  { q: 'Нужно ли сдавать форму при нулевом доходе?', a: 'Да, если ИП или ТОО на упрощёнке не закрыто и деятельность не приостановлена.' },
+  { q: 'Какая ставка налога в форме 910.00?', a: 'Базовая — 4%. Маслихат может установить от 2 до 6%. Ставку вашего района и вида деятельности проверьте до отправки.' },
+  { q: 'Можно ли вычесть расходы?', a: 'Обычные расходы — нет. Расходы на работников уменьшают доход только с месяца, в котором доход с начала года превысил 24 000 МРП: 103 800 000 ₸ в 2026 году.' },
+]
+---
+<CalcShell
+  title="Форма 910.00: расчёт по строкам за 2-е полугодие 2026 и 2027 год"
+  description="Посчитайте суммы для формы 910.00 онлайн и бесплатно: доход, налог 4%, ОПВ, ОПВР, СО и ВОСМС по строкам. Для ИП и ТОО на упрощёнке, за второе полугодие 2026 года и 2027 год."
+  heading="Помощник по форме 910.00"
+  subheading="Введите доход и получите суммы по строкам формы. Осталось перенести их в Кабинет налогоплательщика."
+  active="f910" faqs={faqs}
+>
+  <Fragment slot="inputs">
+    <div class="calc-field"><label for="period">За какой период</label><select id="period"><option value="2026-2">2-е полугодие 2026</option><option value="2027-1">1-е полугодие 2027</option></select></div>
+    <div class="calc-field"><span class="calc-label">Кто сдаёт</span><div id="kind" class="calc-segment" role="group" aria-label="Кто сдаёт"><button type="button" data-value="ip">ИП</button><button type="button" data-value="too">ТОО</button></div></div>
+    <div class="calc-field"><label for="income">Доход за полугодие, ₸</label><input id="income" type="number" inputmode="numeric" min="0" value="6000000" /><p class="calc-hint">Наличные, карта, переводы и маркетплейсы. Без займов, своих денег и возвратов покупателям.</p></div>
+    <div class="calc-field"><label for="rate">Ставка, %</label><input id="rate" type="number" inputmode="decimal" min="2" max="6" step="0.1" value="4" /><p class="calc-hint">Базовая — 4%. В вашем районе может быть от 2 до 6%.</p></div>
+    <div id="self-fields" class="space-y-6">
+      <div class="calc-field"><label for="base">С какой суммы платили за себя, ₸ в месяц</label><input id="base" type="number" inputmode="numeric" min="0" value="85000" /><p id="base-hint" class="calc-hint"></p></div>
+      <div class="calc-field"><label for="months">Сколько месяцев работало ИП</label><input id="months" type="number" inputmode="numeric" min="0" max="6" value="6" /><p class="calc-hint">Меньше шести, если вы открылись в середине полугодия.</p></div>
+      <label class="calc-check"><input id="older" type="checkbox" /><span>Я родился или родилась до 1975 года</span></label>
+    </div>
+    <label class="calc-check"><input id="big" type="checkbox" /><span id="big-label"></span></label>
+    <div id="costs-field" class="calc-field" hidden><label for="costs">Расходы на доходы работников, ₸</label><input id="costs" type="number" inputmode="numeric" min="0" value="0" /><p class="calc-hint">Только за это полугодие и только с месяца, в котором доход превысил порог.</p></div>
+  </Fragment>
+
+  <h2>Как перенести суммы в форму</h2>
+  <ol>
+    <li>Сверьте доход с кассой, банком и маркетплейсами.</li>
+    <li>Проверьте ставку: она зависит от района и вида деятельности.</li>
+    <li>Откройте форму 910.00 в Кабинете налогоплательщика и выберите период.</li>
+    <li>Сначала заполните приложение 910.01: место работы, ставку и доход. Итоги из него попадают в строки 001, 002 и 004.</li>
+    <li>В строках 005–010 суммы указывают за каждый месяц. Итог за полугодие стоит в графе VII.</li>
+    <li>Отправьте форму и дождитесь статуса «Принята».</li>
+  </ol>
+  <h2>Что платить в феврале</h2>
+  <p>До 25 февраля платят налог из строки 004. Взносы за себя из строк 006–010 — это не новый платёж. Их нужно было платить каждый месяц, в форме они только показаны. Если какой-то месяц пропущен, заплатите его отдельно.</p>
+  <h2>Когда нужен ручной расчёт</h2>
+  <ul>
+    <li><strong>Несколько мест или ставок.</strong> В приложении 910.01 каждое место и каждую ставку указывают отдельной строкой. Посчитайте их по очереди.</li>
+    <li><strong>Разная база по месяцам.</strong> Здесь она одинаковая во все месяцы.</li>
+    <li><strong>Пенсия, инвалидность и другие льготы.</strong> Часть взносов за себя можно не платить.</li>
+  </ul>
+  <p>Мы ничего не отправляем в налоговую и не сохраняем ваши суммы. Сроки и штрафы — в статье <a href="/blog/forma-910-2-polugodie-2026">о форме 910.00 за второе полугодие 2026 года</a>, остальные даты — в <a href="/nalogovyy-kalendar">налоговом календаре</a>.</p>
+  <p>Нормы: ст. 724, 726 и 727 <a href="https://adilet.zan.kz/rus/docs/K2500000214">Налогового кодекса</a>, правила заполнения формы из приказа Минфина от 12.11.2025 № 695.</p>
+</CalcShell>
+<script>
+  import { el, num, val, fmt, checked, segment, showResult, onInput } from '../../lib/calc-ui'
+  import type { Row } from '../../lib/calc-ui'
+  import { calculateForm910 } from '../../lib/calculators.js'
+  import { TAX_YEARS } from '../../data/tax-years.js'
+  // После уплаты за 2-е полугодие 2026 нужен уже следующий период.
+  const period = el<HTMLSelectElement>('period')
+  if (new Date() >= new Date('2027-02-26')) period.value = '2027-1'
+  const year = () => Number(val('period').slice(0, 4)) as 2026 | 2027
+  const setBase = () => { el<HTMLInputElement>('base').value = String(TAX_YEARS[year()].MZP) }
+  setBase()
+  period.addEventListener('change', () => { setBase(); run() })
+  const kind = segment('kind', 'ip', run)
+  function run() {
+    const y = year()
+    const ip = kind() === 'ip'
+    const big = checked('big')
+    const r = calculateForm910({ year: y, ip, income: num('income'), rate: num('rate'), base: num('base'), months: num('months'),
+      olderThan1975: checked('older'), workerCosts: big ? num('costs') : 0 })
+    el('self-fields').hidden = !ip
+    el('costs-field').hidden = !big
+    el('base-hint').textContent = `Не меньше одной минимальной зарплаты: ${fmt(TAX_YEARS[y].MZP)}.`
+    el('big-label').textContent = `Есть работники, и доход с начала года больше ${fmt(r.reductionThreshold)}`
+    const rows: Row[] = [
+      ['001. Доход', fmt(r.income)],
+      ['002. Уменьшение на расходы по работникам', fmt(r.reduction)],
+      ['003. Доход для расчёта налога', fmt(r.taxable)],
+      [`004. ${ip ? 'ИПН' : 'КПН'} к уплате`, fmt(r.tax), true],
+    ]
+    if (ip) rows.push(
+      ['005. Доход для СО', fmt(r.soBase)], ['006. Социальные отчисления', fmt(r.so)],
+      ['007. Доход для ОПВ и ОПВР', fmt(r.opvBase)], ['008. ОПВ', fmt(r.opv)], ['009. ОПВР', fmt(r.opvr)], ['010. ВОСМС', fmt(r.vosms)],
+      ['Взносы за себя в месяц (строки 006, 008–010)', fmt(r.perMonth), true])
+    const notes = []
+    if (r.badRate) notes.push('Ставка на упрощёнке бывает от 2 до 6%. Проверьте число.')
+    if (r.overLimit) notes.push(`Доход больше годового лимита упрощёнки: ${fmt(r.limit)}. Нужно перейти на общий режим.`)
+    if (ip) notes.push('Строки 005–010 показаны за всё полугодие. Эти взносы платят каждый месяц, к налогу их не прибавляют.')
+    showResult({ label: `Налог к уплате до 25 ${y === 2026 ? 'февраля' : 'августа'} 2027`, value: fmt(r.tax) }, rows, notes.join(' '))
+  }
+  onInput(run)
+  run()
+</script>
+<style is:global>.calc-text ol { list-style: decimal; padding-left: 1.4rem; margin-bottom: 1rem; }</style>

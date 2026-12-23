@@ -83,7 +83,7 @@ const schemas: object[] = [
     '@type': 'Organization',
     '@id': `${baseUrl}/#organization`,
     name: 'MyTaxes.kz',
-    description: 'Онлайн-сервис для расчёта налогов ИП и физлиц Казахстана. Актуальные ставки 2026 года.',
+    description: 'Онлайн-сервис для расчёта налогов ИП и физлиц Казахстана. Ставки 2026 и 2027 годов.',
     url: baseUrl,
     logo: {
       '@type': 'ImageObject',
@@ -97,7 +97,7 @@ const schemas: object[] = [
     '@id': `${baseUrl}/#website`,
     url: baseUrl,
     name: 'MyTaxes.kz',
-    description: 'Калькулятор налогов Казахстан 2026',
+    description: 'Калькулятор налогов Казахстан 2026–2027',
     inLanguage: 'ru',
     publisher: { '@id': `${baseUrl}/#organization` },
   },
@@ -287,11 +287,12 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
     <!-- Header -->
     <header class="border-b border-border">
       <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
-        <a href="/" class="text-xl font-bold tracking-tight">
+        <a href="/" class="text-lg sm:text-xl font-bold tracking-tight">
           mytaxes<span class="text-accent">.kz</span>
         </a>
-        <nav class="flex gap-6 text-sm text-muted">
+        <nav class="flex gap-2.5 sm:gap-6 text-[13px] sm:text-sm text-muted">
           <a href="/calculators" class="hover:text-accent-hover transition-colors">Калькуляторы</a>
+          <a href="/nalogovyy-kalendar" class="hover:text-accent-hover transition-colors">Календарь</a>
           <a href="/blog" class="hover:text-accent-hover transition-colors">Статьи</a>
         </nav>
       </div>
