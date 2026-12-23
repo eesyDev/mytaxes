@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { money, PLANNING_2027 } from '../../data/planning-2027.js'
 import { ENPF_THRESHOLDS } from '../../data/enpf-thresholds.js'
 import { MZP as MZP_2026 } from '../../data/tax-rates-2026.js'
@@ -54,6 +55,7 @@ const oldTax = (sum) => sum * 0.1
   </div>
 
   <h2>Сколько вы сможете снять</h2>
+  <Diagram id="snyat-pensionnye-nakopleniya-2027" />
   <p>Формула простая: накопления за счёт ОПВ минус порог для вашего возраста. Считаются только ОПВ под управлением Национального Банка. Если часть денег вы передали частной управляющей компании, в доступную сумму она не войдёт. Взносы работодателя (ОПВР) учитываются отдельно, и снять их на жильё нельзя.</p>
   <div class="table-scroll" tabindex="0" role="region" aria-label="Примеры доступной к снятию суммы в 2026 и 2027 годах">
     <table>

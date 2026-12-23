@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { money } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -58,6 +59,7 @@ const heavyLight = next(210, 25)
   <p>Для вас процедура почти не изменится: ехать на таможню не нужно, заказ привезут почтой или курьером. Подать декларацию самому тоже можно.</p>
 
   <h2>Сколько придётся заплатить</h2>
+  <Diagram id="posylki-temu-aliexpress-2027" />
   <div class="table-scroll" tabindex="0" role="region" aria-label="Платежи за посылку в зависимости от стоимости">
     <table>
       <caption>Платежи на таможне за одну посылку</caption>

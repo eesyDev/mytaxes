@@ -1,5 +1,6 @@
 ---
 import CalcShell from '../../components/CalcShell.astro'
+import Diagram from '../../components/Diagram.astro'
 import YearSwitch from '../../components/YearSwitch.astro'
 const faqs = [
   { q: 'Сколько платит самозанятый в 2027 году?', a: '4% дохода: по 1% ОПВ, ОПВР, социальных отчислений и взносов на ОСМС. ИПН — 0%.' },
@@ -29,6 +30,7 @@ const faqs = [
     <li>доход в месяце не выше 300 МРП.</li>
   </ul>
   <h2>О чём помнить</h2>
+  <Diagram id="calc-samozanyatyy" />
   <p>Низкие платежи означают и низкие выплаты. На пенсионный счёт уходит 1% дохода, а декретные считают с пятой части дохода. Проверить их можно в <a href="/calculators/dekretnye">калькуляторе декретных</a>.</p>
   <p>Правила — в статьях <a href="/blog/samozanyatye-2027">«Самозанятые в 2027 году»</a> и <a href="/blog/nalogi-taksistov-kurerov-2027">«Таксисты и курьеры в 2027 году»</a>. Нормы: ст. 718–721 <a href="https://adilet.zan.kz/rus/docs/K2500000214">Налогового кодекса</a>, ст. 101-1 <a href="https://adilet.zan.kz/rus/docs/K2300000224">Социального кодекса</a>.</p>
 </CalcShell>

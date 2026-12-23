@@ -1,0 +1,105 @@
+---
+// Схема к статье или калькулятору. Данные лежат в src/data/diagrams.ts.
+import { diagrams } from '../data/diagrams'
+interface Props { id: string }
+const { id } = Astro.props
+const d = diagrams[id]
+if (!d) throw new Error(`Нет схемы «${id}» в src/data/diagrams.ts`)
+// «1 407 900 ₸» → 1407900, «7,5 €» → 7.5
+const toNumber = (s: string) => Number(s.replace(/[^\d,]/g, '').replace(',', '.')) || 0
+const max = d.kind === 'bars' ? Math.max(...d.rows.map((r) => toNumber(r[1]))) : 1
+---
+<figure class={`diagram diagram-${d.kind}`}>
+  <figcaption>{d.title}</figcaption>
+  {d.kind === 'steps' && (
+    <ol>{d.rows.map(([t, note], i) => (
+      <li><span class="dg-num" aria-hidden="true">{i + 1}</span><div><strong>{t}</strong>{note && <span class="dg-note">{note}</span>}</div></li>
+    ))}</ol>
+  )}
+  {d.kind === 'dates' && (
+    <ol>{d.rows.map(([date, text]) => (
+      <li><strong>{date}</strong><span>{text}</span></li>
+    ))}</ol>
+  )}
+  {d.kind === 'map' && (
+    <ul>{d.rows.map(([from, to]) => (
+      <li><span>{from}</span><span class="dg-arrow" aria-hidden="true">→</span><strong>{to}</strong></li>
+    ))}</ul>
+  )}
+  {d.kind === 'choose' && (
+    <ol>
+      {d.rows.map(([q, exit, answer]) => (
+        <li>
+          <div class="dg-question">{q}</div>
+          <div class="dg-exit"><span class="dg-tag">{exit}</span><span>{answer}</span></div>
+          <div class="dg-next">{exit === 'Да' ? 'Нет' : 'Да'} <span aria-hidden="true">↓</span></div>
+        </li>
+      ))}
+      <li class="dg-end">{d.end}</li>
+    </ol>
+  )}
+  {d.kind === 'bars' && (
+    <ul>{d.rows.map(([label, value, main]) => (
+      <li>
+        <span>{label}</span><strong>{value}</strong>
+        <span class="dg-track" aria-hidden="true"><span class:list={['dg-bar', { 'dg-main': main }]} style={`width:${(toNumber(value) / max) * 100}%`}></span></span>
+      </li>
+    ))}</ul>
+  )}
+  {d.kind === 'sum' && (
+    <ul>{d.rows.map(([op, label, value]) => (
+      <li class:list={{ 'dg-total': op === '=' || op === '→' }}><span class="dg-op">{op}</span><span>{label}</span><strong>{value}</strong></li>
+    ))}</ul>
+  )}
+  {d.note && <p class="dg-foot">{d.note}</p>}
+</figure>
+<style>
+  figure.diagram { margin: 1.5rem 0; padding: 1.25rem; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--panel-radius); font-family: var(--font-sans); font-size: 15px; line-height: 1.45; overflow-wrap: break-word; }
+  figcaption { font-size: 16px; font-weight: 700; margin-bottom: 1rem; }
+  figure.diagram :is(ol, ul) { list-style: none; margin: 0; padding: 0; }
+  figure.diagram li { font-family: inherit; margin: 0; }
+  strong { font-weight: 600; }
+  .dg-note { display: block; color: var(--text-muted); font-size: 14px; }
+  figure.diagram p.dg-foot { font-family: inherit; font-size: 13px; line-height: 1.45; color: var(--text-muted); margin: 1rem 0 0; }
+
+  .diagram-steps li { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: .75rem; padding-bottom: 1rem; }
+  .diagram-steps li > div { padding-top: 3px; }
+  .diagram-steps li:last-child { padding-bottom: 0; }
+  .diagram-steps li:not(:last-child)::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--border); }
+  .dg-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--surface); font-size: 14px; font-weight: 600; display: grid; place-items: center; }
+
+  .diagram-dates li { position: relative; display: grid; grid-template-columns: 9.5rem 1fr; gap: .25rem 1rem; padding: 0 0 1rem 1.5rem; }
+  .diagram-dates li:last-child { padding-bottom: 0; }
+  .diagram-dates li::after { content: ''; position: absolute; left: 0; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+  .diagram-dates li:not(:last-child)::before { content: ''; position: absolute; left: 5px; top: 17px; bottom: -5px; width: 2px; background: var(--border); }
+
+  .diagram-map li { display: grid; grid-template-columns: 1fr 1.25rem 1fr; gap: .75rem; align-items: center; padding: .7rem 0; border-top: 1px solid var(--border); }
+  .dg-arrow { color: var(--accent); }
+
+  .diagram-choose li:not(.dg-end) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .75rem; }
+  .dg-question { padding: .75rem 1rem; background: var(--surface-muted); border-radius: var(--control-radius); font-weight: 600; }
+  .dg-exit { display: flex; gap: .6rem; align-items: center; padding: .75rem 1rem; border: 1px solid var(--note-border); border-radius: var(--control-radius); }
+  .dg-tag { flex: none; padding: .1rem .5rem; border-radius: var(--control-radius); background: var(--accent); color: var(--surface); font-size: 13px; font-weight: 600; }
+  .dg-next { grid-column: 1; padding: .3rem 1rem; color: var(--text-muted); font-size: 14px; }
+  .dg-end { padding: .75rem 1rem; background: var(--accent-soft); border-radius: var(--control-radius); font-weight: 600; }
+
+  .diagram-bars li { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1rem; padding-bottom: .9rem; }
+  .diagram-bars li:last-child { padding-bottom: 0; }
+  .dg-track { grid-column: 1 / -1; height: 12px; border-left: 1px solid var(--text-muted); }
+  .dg-bar { display: block; height: 100%; background: var(--note-border); border-radius: 0 4px 4px 0; }
+  .dg-main { background: var(--accent); }
+
+  .diagram-sum li { display: grid; grid-template-columns: 1.25rem 1fr auto; gap: .6rem; padding: .5rem 0; }
+  .diagram-sum strong { text-align: right; }
+  .dg-op { color: var(--accent); font-weight: 700; text-align: center; }
+  .dg-total { border-top: 1px solid var(--text-muted); font-weight: 600; }
+
+  @media (max-width: 560px) {
+    figure.diagram { padding: 1rem; }
+    .diagram-dates li { grid-template-columns: 1fr; }
+    .diagram-map li { grid-template-columns: 1.25rem 1fr; gap: .2rem .5rem; }
+    .diagram-map li > span:first-child { grid-column: 1 / -1; }
+    .diagram-choose li:not(.dg-end) { grid-template-columns: 1fr; }
+    .dg-exit { margin: .35rem 0 0 1rem; }
+  }
+</style>

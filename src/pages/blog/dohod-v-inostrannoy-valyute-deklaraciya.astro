@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro'
+import Diagram from '../../components/Diagram.astro'
 import AuthorBlock from '../../components/AuthorBlock.astro'
 import FaqSection from '../../components/FaqSection.astro'
 
@@ -57,6 +58,7 @@ const faqs = [
     <div class="space-y-12 text-text text-lg leading-relaxed">
       <section class="bg-accent-soft border-l-4 border-accent p-6 rounded-panel">
         <h2 class="text-2xl font-bold text-text mb-4">Сначала не перепутайте три ситуации</h2>
+        <Diagram id="dohod-v-inostrannoy-valyute-deklaraciya" />
         <ul class="space-y-3">
           <li><strong>Обычное физлицо</strong> проверяет доход, который облагает самостоятельно, и обязанность по форме 270.00.</li>
           <li><strong>ИП</strong> учитывает предпринимательский доход по правилам своего налогового режима. Нельзя просто перенести расчёт обычного физлица в отчётность ИП.</li>

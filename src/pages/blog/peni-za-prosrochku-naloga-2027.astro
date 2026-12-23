@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { money } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -87,6 +88,7 @@ const debtLimitMin = 20 * MRP_2027
   <p>Пример. Физлицо должно заплатить {money(exampleTax)} ИПН по декларации 270.00 за 2026 год. Срок уплаты — 25 сентября 2027 года, а деньги ушли 25 октября. Пеня считается с 26 сентября по 25 октября включительно — {exampleDays} дней: {money(exampleTax)} × {pct(annualPenaltyRate, 4)} ÷ 365 × {exampleDays} = <strong>{money(examplePenalty)}</strong>. Если ставка Нацбанка в этот период менялась, дни считают по разным ставкам, и точная сумма будет в лицевом счёте.</p>
 
   <h2>Что делает налоговый орган, если долг не погашен</h2>
+  <Diagram id="peni-za-prosrochku-naloga-2027" />
   <p>Порядок разный для бизнеса (ТОО, ИП, частная практика) и для обычных физлиц.</p>
 
   <h3>ИП и юрлица</h3>

@@ -1,5 +1,6 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
 import { money, PLANNING_2027 } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -98,6 +99,7 @@ const MRP_2027 = PLANNING_2027.mrp
   <p><strong>Если проигнорировать.</strong> Доначисленная сумма становится налоговой задолженностью — дальше по схеме из раздела о долге.</p>
 
   <h2>Быстрая таблица: тип уведомления → что делать</h2>
+  <Diagram id="uvedomlenie-iz-nalogovoy-chto-delat" />
   <div class="table-scroll" tabindex="0" role="region" aria-label="Виды уведомлений налоговой, сроки и последствия">
     <table>
       <caption>Уведомления налогового органа по новому Налоговому кодексу</caption>

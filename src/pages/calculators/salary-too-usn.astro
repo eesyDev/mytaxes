@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro'
+import Diagram from '../../components/Diagram.astro'
 import SalaryCalculator from '../../components/SalaryCalculator.astro'
 import FaqSection from '../../components/FaqSection.astro'
 import FeaturedPosts from '../../components/FeaturedPosts.astro'
@@ -67,6 +68,7 @@ const faqs = [
 
   <section class="my-16 text-text leading-relaxed">
     <h2 class="text-2xl font-black text-text tracking-tight mb-4">Расчёт зарплаты ТОО на упрощёнке (УСН) в {YEARS_LABEL} годах</h2>
+    <Diagram id="calc-salary-too-usn" />
     <p class="mb-4">
       Упрощённая декларация (упрощёнка, УСН) — специальный налоговый режим для малого бизнеса. По зарплате работника
       он почти полностью совпадает с общеустановленным режимом, но с одним важным отличием, которое напрямую снижает

@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro'
+import Diagram from '../../components/Diagram.astro'
 import AuthorBlock from '../../components/AuthorBlock.astro'
 
 export const meta = {
@@ -96,6 +97,7 @@ export const meta = {
 
       <section>
         <h2 class="text-2xl font-bold text-text mb-6">Пример расчета: NFT в сетях ETH/SOL</h2>
+        <Diagram id="nft" />
         <p>
           Ниже — упрощённый пример, где обе сделки оценены в тенге на даты покупки и продажи. Если NFT продаётся за иностранную валюту, по пункту 7 статьи 382 прибыль считается в этой валюте и пересчитывается в тенге по среднегодовому курсу года продажи.
         </p>

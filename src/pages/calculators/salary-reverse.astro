@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro'
+import Diagram from '../../components/Diagram.astro'
 import SalaryCalculator from '../../components/SalaryCalculator.astro'
 import FaqSection from '../../components/FaqSection.astro'
 import FeaturedPosts from '../../components/FeaturedPosts.astro'
@@ -67,6 +68,7 @@ const faqs = [
 
   <section class="my-16 text-text leading-relaxed">
     <h2 class="text-2xl font-black text-text tracking-tight mb-4">Расчёт зарплаты от обратного (net-to-gross) в {YEARS_LABEL} годах</h2>
+    <Diagram id="calc-salary-reverse" />
     <p class="mb-4">
       Обычно зарплату считают «сверху вниз»: от оклада к сумме на руки. Обратный расчёт решает противоположную задачу —
       вы знаете, <strong>сколько работник должен получить на руки</strong>, и хотите узнать, какой оклад для этого

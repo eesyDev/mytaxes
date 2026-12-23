@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro'
+import Diagram from '../../components/Diagram.astro'
 import AuthorBlock from '../../components/AuthorBlock.astro'
 
 export const meta = {
@@ -32,6 +33,7 @@ export const meta = {
       
       <section>
         <h2 class="text-3xl font-black text-text mb-6">Когда банк сообщает в налоговую</h2>
+        <Diagram id="mobile-transfers" />
         <p class="mb-6">
           Обязанность банков передавать такие сведения закреплена в подпункте 24 пункта 2 статьи 55 Налогового кодекса: банк сообщает в КГД итоговую сумму денег, поступивших от других физлиц на счёт человека, если по счёту видны признаки дохода от предпринимательской деятельности. Сами критерии утверждены приказом Министра финансов № 698 от 12.11.2025 и применяются с 1 января 2026 года.
         </p>
