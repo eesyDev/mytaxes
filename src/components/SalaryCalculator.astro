@@ -336,13 +336,21 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
   type IncomeType = 'salary' | 'sick' | 'dividend'
   let items: Array<{ type: IncomeType; amount: number }> = [{ type: 'salary', amount: 300000 }]
 
+  // Ссылка может сразу подставить сумму и год: ?oklad=300000&year=2027 или ?na-ruki=300000.
+  const query = new URLSearchParams(location.search)
+  const preset = Math.min(1e9, Math.floor(Number(query.get(calcDir === 'reverse' ? 'na-ruki' : 'oklad'))))
+  if (preset > 0) {
+    if (calcDir === 'reverse') ($('inp-net') as HTMLInputElement).value = String(preset)
+    else items[0].amount = preset
+  }
+
   const incomeTypes: Record<IncomeType, string> = {
     salary: 'Зарплата',
     sick: 'Больничные',
     dividend: 'Дивиденды',
   }
 
-  const year = yearSwitch(() => { syncWorkdays(); recalc() })
+  const year = yearSwitch(() => { syncWorkdays(); recalc() }, query.get('year'))
 
   // Рабочие дни по месяцам выбранного года (5-дневная неделя).
   // Используется для автоподстановки в неполном месяце; поле остаётся редактируемым.

@@ -1,0 +1,17 @@
+{
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/calculators/salary{/}?", "destination": "/calculators/salary-too-our/", "statusCode": 301 },
+    { "source": "/calculators/forma-240{/}?", "destination": "/blog/250-vs-270/", "statusCode": 301 },
+    { "source": "/blog/240-forma{/}?", "destination": "/blog/270-forma/", "statusCode": 301 },
+    { "source": "/blog/240-forma-crypto{/}?", "destination": "/blog/270-forma/", "statusCode": 301 },
+    { "source": "/blog/nalogi-blogerov{/}?", "destination": "/blog/nalogi-blogerov-2027/", "statusCode": 301 },
+    { "source": "/blog/samozanyatye{/}?", "destination": "/blog/samozanyatye-2027/", "statusCode": 301 },
+    { "source": "/blog/freelance{/}?", "destination": "/blog/frilanser-inostrannye-zakazchiki-2027/", "statusCode": 301 },
+    { "source": "/blog/patent-dlya-ip-2026{/}?", "destination": "/blog/snr-2026/", "statusCode": 301 },
+    { "source": "/blog/roznichnyi-nalog{/}?", "destination": "/blog/snr-2026/", "statusCode": 301 },
+    { "source": "/blog/e-salyq{/}?", "destination": "/blog/snr-2026/", "statusCode": 301 },
+    { "source": "/blog/ip-uproshchenniy-rezhim-2026{/}?", "destination": "/blog/snr-2026/", "statusCode": 301 },
+    { "source": "/blog/too-uproshchenka{/}?", "destination": "/blog/snr-2026/", "statusCode": 301 }
+  ]
+}

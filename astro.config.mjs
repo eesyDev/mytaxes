@@ -1,25 +1,33 @@
 // @ts-check
+import { readFile, writeFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 
+// Канонические адреса оканчиваются слешем. Дописываем его во внутренние ссылки,
+// чтобы переходы не шли через редирект и поисковик не видел два адреса одной страницы.
+const trailingSlashLinks = {
+  name: 'trailing-slash-links',
+  hooks: {
+    /** @param {{ dir: URL }} options */
+    'astro:build:done': async ({ dir }) => {
+      const root = fileURLToPath(dir);
+      const files = (await readdir(root, { recursive: true })).filter((f) => f.endsWith('.html'));
+      await Promise.all(files.map(async (file) => {
+        const path = join(root, file);
+        const html = await readFile(path, 'utf8');
+        await writeFile(path, html.replace(/(<a\b[^>]*?\shref=")(\/[^"?#.]*[^"?#./])(?=["?#])/g, '$1$2/'));
+      }));
+    },
+  },
+};
+
+// Редиректы со старых адресов — в vercel.json.
 // https://astro.build/config
 export default defineConfig({
-  // Старый единый калькулятор разделён на отдельные страницы по типам (SEO).
-  redirects: {
-    '/calculators/salary': '/calculators/salary-too-our',
-    '/calculators/forma-240': '/blog/250-vs-270',
-    '/blog/240-forma': '/blog/270-forma',
-    '/blog/240-forma-crypto': '/blog/270-forma',
-    '/blog/patent-dlya-ip-2026': '/blog/snr-2026',
-    '/blog/roznichnyi-nalog': '/blog/snr-2026',
-    '/blog/e-salyq': '/blog/snr-2026',
-    '/blog/ip-uproshchenniy-rezhim-2026': '/blog/snr-2026',
-    '/blog/too-uproshchenka': '/blog/snr-2026',
-    '/blog/samozanyatye': '/blog/snr-2026',
-    '/blog/freelance': '/blog/snr-2026',
-    '/blog/nalogi-blogerov': '/blog/snr-2026',
-  },
+  integrations: [trailingSlashLinks],
   vite: {
     plugins: [tailwindcss()]
   }
