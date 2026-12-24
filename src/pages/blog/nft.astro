@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro'
 import Diagram from '../../components/Diagram.astro'
 import AuthorBlock from '../../components/AuthorBlock.astro'
+import LawSource from '../../components/LawSource.astro'
 
 export const meta = {
   title: 'Налоги на NFT в Казахстане в 2027 году: гид по цифровым активам',
@@ -11,7 +12,7 @@ export const meta = {
 ---
 
 <Layout
-  title="Налоги на NFT в Казахстане в 2027 году: это имущественный доход или нет?"
+  title="Налоги на NFT в Казахстане в 2027 году"
   description="Как классифицируются NFT для налоговых целей в Казахстане. Нужно ли платить налог при продаже NFT и как отразить их в декларации в 2027 году."
   article={{
     authorName: 'Редакция MyTaxes.kz',
@@ -154,6 +155,7 @@ export const meta = {
 
     </div>
   
+    <LawSource also={['koap']} />
     <AuthorBlock
       name="Редакция MyTaxes.kz"
       role="Автор материала · MyTaxes.kz"

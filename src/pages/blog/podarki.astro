@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro'
 import Diagram from '../../components/Diagram.astro'
 import AuthorBlock from '../../components/AuthorBlock.astro'
+import LawSource from '../../components/LawSource.astro'
 
 export const meta = {
   title: 'Подарки и ювелирные украшения в декларации: правила 2027 года',
@@ -11,7 +12,7 @@ export const meta = {
 ---
 
 <Layout
-  title="Подарки и ювелирные украшения в декларации: нужно ли вносить в 2027 году"
+  title="Подарки и украшения в декларации в 2027 году: что указывать"
   description="Нужно ли декларировать бабушкино золото, свадебные подарки и ювелирные украшения в Казахстане? Разбираем правила для 250.00 и 270.00."
   article={{
     authorName: 'Редакция MyTaxes.kz',
@@ -112,15 +113,15 @@ export const meta = {
         <h2 class="text-2xl font-bold mb-6 text-text">Советы MyTaxes</h2>
         <ul class="space-y-5 opacity-90 text-sm">
           <li class="flex gap-4">
-            <span class="text-text font-bold shrink-0">01.</span>
+            <span class="font-bold shrink-0">01.</span>
             <p><strong>Для крупных сумм от родителей:</strong> Оформите письменный договор дарения денег. Это хорошее подтверждение для налоговой и банка, почему у вас на счету вдруг появились миллионы.</p>
           </li>
           <li class="flex gap-4">
-            <span class="text-text font-bold shrink-0">02.</span>
+            <span class="font-bold shrink-0">02.</span>
             <p><strong>Не «рисуйте» ювелирку:</strong> Стоимость в 250.00 должна подтверждаться отчётом об оценке. Завышенные или выдуманные ценности — это недостоверные сведения, за которые предусмотрена ответственность по статье 272 КоАП.</p>
           </li>
           <li class="flex gap-4">
-            <span class="text-text font-bold shrink-0">03.</span>
+            <span class="font-bold shrink-0">03.</span>
             <p><strong>Переводы Kaspi/Halyk:</strong> Старайтесь, чтобы в комментариях к крупным переводам от родственников было написано «В дар» или «Материальная помощь».</p>
           </li>
         </ul>
@@ -135,6 +136,7 @@ export const meta = {
 
     </div>
   
+    <LawSource also={['koap']} />
     <AuthorBlock
       name="Редакция MyTaxes.kz"
       role="Автор материала · MyTaxes.kz"

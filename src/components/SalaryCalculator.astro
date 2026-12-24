@@ -67,16 +67,16 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
           <div id="partial-days" class="hidden pl-8 space-y-2">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-sm font-medium text-muted w-24 shrink-0">Месяц</span>
-              <select id="sel-month" class="bg-surface-muted border-none rounded-panel px-3 py-1.5 text-sm font-bold outline-none cursor-pointer">
+              <select id="sel-month" aria-label="Месяц" class="bg-surface-muted border-none rounded-panel px-3 py-1.5 text-sm font-bold outline-none cursor-pointer">
                 {months.map((m, i) => <option value={i}>{m}</option>)}
               </select>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-sm font-medium text-muted w-24 shrink-0">Отработано</span>
-              <input id="inp-worked" type="number" inputmode="numeric" min="0" value="10"
+              <input id="inp-worked" aria-label="Отработано рабочих дней" type="number" inputmode="numeric" min="0" value="10"
                 class="w-16 bg-surface-muted border-none rounded-panel px-3 py-1.5 text-sm font-black outline-none focus:ring-2 focus:ring-accent" />
               <span class="text-sm text-muted">из</span>
-              <input id="inp-workdays" type="number" inputmode="numeric" min="1" value="22"
+              <input id="inp-workdays" aria-label="Всего рабочих дней в месяце" type="number" inputmode="numeric" min="1" value="22"
                 class="w-16 bg-surface-muted border-none rounded-panel px-3 py-1.5 text-sm font-black outline-none focus:ring-2 focus:ring-accent" />
               <span class="text-sm text-muted">раб. дней</span>
             </div>
@@ -112,7 +112,7 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
 
         <!-- Обратный режим: сумма на руки -->
         <div id="income-reverse" class:list={['pt-2', { hidden: direction !== 'reverse' }]}>
-          <label class="block eyebrow mb-2">Сумма на руки</label>
+          <label for="inp-net" class="block eyebrow mb-2">Сумма на руки</label>
           <input id="inp-net" type="number" inputmode="numeric" value="300000" placeholder="0"
             class="w-full bg-surface-muted border-none rounded-panel px-4 py-3 text-lg font-black outline-none focus:ring-2 focus:ring-accent" />
           <p class="mt-2 text-xs text-muted leading-relaxed">Подберём оклад и все налоги от желаемой суммы на руки. Дивиденды и больничные в обратном режиме не учитываются.</p>
@@ -196,7 +196,7 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
               <input type="checkbox" id="chk-disabled" class="w-5 h-5 rounded-panel border-border text-accent focus:ring-accent cursor-pointer">
               <span class="font-bold text-text text-sm">Инвалид</span>
             </label>
-            <select id="sel-disabled" disabled class="bg-surface-muted border-none rounded-panel px-3 py-1.5 text-sm font-bold outline-none cursor-pointer disabled:opacity-40">
+            <select id="sel-disabled" aria-label="Группа инвалидности" disabled class="bg-surface-muted border-none rounded-panel px-3 py-1.5 text-sm font-bold outline-none cursor-pointer disabled:opacity-40">
               <option value="I">I группа</option>
               <option value="II">II группа</option>
               <option value="III">III группа</option>
@@ -366,12 +366,12 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
       const row = document.createElement('div')
       row.className = 'income-row flex items-center gap-2'
       row.innerHTML = `
-        <select data-i="${i}" data-field="type" class="bg-surface-muted border-none rounded-panel px-3 py-3 text-sm font-bold outline-none cursor-pointer">
+        <select data-i="${i}" aria-label="Вид начисления" data-field="type" class="bg-surface-muted border-none rounded-panel px-3 py-3 text-sm font-bold outline-none cursor-pointer">
           ${(Object.keys(incomeTypes) as IncomeType[]).map(t => `<option value="${t}" ${item.type === t ? 'selected' : ''}>${incomeTypes[t]}</option>`).join('')}
         </select>
-        <input data-i="${i}" data-field="amount" type="number" inputmode="numeric" value="${item.amount || ''}" placeholder="0"
+        <input data-i="${i}" aria-label="Сумма начисления, ₸" data-field="amount" type="number" inputmode="numeric" value="${item.amount || ''}" placeholder="0"
           class="flex-1 min-w-0 bg-surface-muted border-none rounded-panel px-4 py-3 text-lg font-black outline-none focus:ring-2 focus:ring-accent" />
-        <button data-del="${i}" type="button" title="Удалить"
+        <button data-del="${i}" type="button" title="Удалить" aria-label="Удалить начисление"
           class="shrink-0 w-10 h-10 rounded-panel bg-surface-muted text-muted hover:bg-accent-soft hover:text-accent-hover transition-all flex items-center justify-center cursor-pointer">🗑</button>
       `
       wrap.appendChild(row)

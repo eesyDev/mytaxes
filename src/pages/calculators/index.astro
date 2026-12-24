@@ -4,7 +4,7 @@ import { calculators } from '../../data/calculators'
 const groups = [...new Set(calculators.map((c) => c.group))]
 ---
 <Layout
-  title="Налоговые калькуляторы Казахстана 2026–2027: зарплата, ИП, декретные, авто"
+  title="Налоговые калькуляторы Казахстана 2026–2027"
   description="Бесплатные калькуляторы по налогам и выплатам Казахстана: зарплата на руки, налоги ИП, декретные, снятие пенсионных, транспортный налог, растаможка авто, НДС, единый платёж."
   pageType="CollectionPage"
   itemList={calculators.map((c) => ({ name: c.title, url: `${c.href}/` }))}
