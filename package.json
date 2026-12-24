@@ -14,8 +14,8 @@
     "test": "node src/lib/salary-calc.test.js && node src/lib/calculators.test.js && node src/lib/tax-calendar.test.js && node src/lib/workdays.test.js && node src/lib/documents.test.js && node src/lib/car-import.test.js"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.2.2",
+    "@tailwindcss/vite": "^4.3.5",
     "astro": "^6.0.8",
-    "tailwindcss": "^4.2.2"
+    "tailwindcss": "^4.3.5"
   }
 }
