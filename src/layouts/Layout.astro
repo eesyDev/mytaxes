@@ -1,6 +1,7 @@
 ---
 import { existsSync } from 'node:fs'
 import '../styles/global.css'
+import Metrika from '../components/Metrika.astro'
 import { getArticleDates, formatArticleDate } from '../data/article-dates'
 import { author as siteAuthor, authorPath, hasAuthorPage } from '../config/author'
 
@@ -341,5 +342,6 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
       
     </footer>
 
+    <Metrika pixelOnly={noAds} calculator={!!calculator} />
   </body>
 </html>
