@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro'
 import Diagram from '../../components/Diagram.astro'
 import AuthorBlock from '../../components/AuthorBlock.astro'
+import LawSource from '../../components/LawSource.astro'
 
 export const meta = {
   title: 'Налог с продажи квартиры и машины в Казахстане в 2027 году',
@@ -182,7 +183,7 @@ const ipnRate = 0.10
       </p>
       <div class="flex flex-wrap justify-center gap-4">
         <a href="/blog/270-forma" class="bg-positive hover:bg-accent-hover text-on-accent px-10 py-5 rounded-panel font-black transition-all transform hover:scale-105 border border-border">
-          Калькулятор Формы 270
+          Как заполнить форму 270.00
         </a>
         <a href="/blog/250-vs-270" class="bg-surface/5 hover:bg-surface/10 border border-border/10 text-on-accent px-10 py-5 rounded-panel font-black transition-all">
           Чем 250.00 отличается от 270.00 →
@@ -193,6 +194,7 @@ const ipnRate = 0.10
       </p>
     </footer>
 
+    <LawSource />
     <AuthorBlock
       name="Редакция MyTaxes.kz"
       role="Автор материала · MyTaxes.kz"

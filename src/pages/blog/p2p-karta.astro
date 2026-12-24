@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro'
 import Diagram from '../../components/Diagram.astro'
 import AuthorBlock from '../../components/AuthorBlock.astro'
+import LawSource from '../../components/LawSource.astro'
 
 export const meta = {
   title: 'P2P-торговля криптой и блокировки карт Kaspi/Halyk: как выжить в 2027 году',
@@ -11,7 +12,7 @@ export const meta = {
 ---
 
 <Layout
-  title="P2P-торговля криптой и блокировки карт Kaspi/Halyk: что делать в 2027 году"
+  title="P2P-торговля криптой и блокировки карт Kaspi/Halyk в 2027 году"
   description="Как доказать налоговой, что переводы на Kaspi — это P2P-торговля криптой, а не предпринимательство. Блокировки карт, финмониторинг и как защитить себя."
   article={{
     authorName: 'Редакция MyTaxes.kz',
@@ -29,7 +30,7 @@ export const meta = {
     <div class="mb-12">
       <span class="px-3 py-1 bg-accent-soft rounded-panel eyebrow">Крипта · P2P 2027</span>
       <h1 class="text-4xl font-black text-text mt-4 mb-4">
-        P2P и блокировки карт: как не попасть под каток финмониторинга
+        P2P и блокировки карт: что проверяют банк и налоговая
       </h1>
       <p class="text-xl text-muted max-w-3xl">
         С 2026 года банки сообщают в налоговую о тех, кто три месяца подряд получает переводы от 100 и более разных людей на сумму выше порога. Если вы торгуете на P2P-площадках через личную карту, вы в зоне риска. Разбираемся, как защитить свои деньги.
@@ -137,6 +138,7 @@ export const meta = {
 
     </div>
   
+    <LawSource />
     <AuthorBlock
       name="Редакция MyTaxes.kz"
       role="Автор материала · MyTaxes.kz"

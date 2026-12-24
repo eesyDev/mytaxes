@@ -237,7 +237,7 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href={currentUrl} />
-    <title>{title} | MyTaxes.kz</title>
+    <title>{title.length > 50 ? title : `${title} | MyTaxes.kz`}</title>
     {(article || draftArticle || pageType === 'CollectionPage') && (
       <>
         <link rel="stylesheet" href="/fonts/source-serif-4/fonts.css" />
@@ -290,14 +290,15 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
 
     <!-- Header -->
     <header class="border-b border-border">
-      <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-y-3">
         <a href="/" class="text-lg sm:text-xl font-bold tracking-tight">
           mytaxes<span class="text-accent">.kz</span>
         </a>
-        <nav class="flex gap-2.5 sm:gap-6 text-[13px] sm:text-sm text-muted">
+        <nav class="flex w-full flex-wrap justify-between gap-x-1.5 gap-y-1 text-xs text-muted sm:w-auto sm:gap-x-6 sm:text-sm">
           <a href="/calculators" class="hover:text-accent-hover transition-colors">Калькуляторы</a>
+          <a href="/mrp-mzp" class="hover:text-accent-hover transition-colors">Ставки</a>
           <a href="/nalogovyy-kalendar" class="hover:text-accent-hover transition-colors">Календарь</a>
-          <a href="/dokumenty" class="hidden sm:inline hover:text-accent-hover transition-colors">Документы</a>
+          <a href="/dokumenty" class="hover:text-accent-hover transition-colors">Документы</a>
           <a href="/blog" class="hover:text-accent-hover transition-colors">Статьи</a>
         </nav>
       </div>

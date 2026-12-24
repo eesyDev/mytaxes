@@ -1,0 +1,13 @@
+---
+// Ссылки на законы, статьи которых упомянуты в тексте.
+interface Props { also?: Array<'koap' | 'digital'> }
+const { also = [] } = Astro.props
+const extra = {
+  koap: ['https://adilet.zan.kz/rus/docs/K1400000235', 'Кодекс об административных правонарушениях'],
+  digital: ['https://adilet.zan.kz/rus/docs/Z2300000193', 'Закон «О цифровых активах»'],
+} as const
+const links = [['https://adilet.zan.kz/rus/docs/K2500000214', 'Налоговый кодекс № 214-VIII'], ...also.map((k) => extra[k])]
+---
+<p class="mt-12 text-sm text-muted">
+  Тексты законов: {links.map(([href, name], i) => <>{i > 0 && ', '}<a href={href} target="_blank" rel="noopener" class="text-accent underline">{name}</a></>)}.
+</p>

@@ -50,11 +50,11 @@ const dates: Readonly<Record<string, ArticleDates>> = {
   // TODO(owner): confirm original publication dates; only the revision is known.
   '270-forma': { updated: '2026-12-23' },
   '250-vs-270': { updated: '2026-12-23' },
-  'crypto': { updated: '2026-12-23' },
+  'crypto': { updated: '2026-12-24' },
   'dividendy': { updated: '2026-12-23' },
   'etf-pif': { updated: '2026-12-23' },
   'kerri-forward': { updated: '2026-12-23' },
-  'mayning-steyking': { updated: '2026-12-23' },
+  'mayning-steyking': { updated: '2026-12-24' },
   'mobile-transfers': { updated: '2026-12-23' },
   'nalichka': { updated: '2026-12-23' },
   'nft': { updated: '2026-12-23' },

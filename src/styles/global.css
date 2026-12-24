@@ -168,3 +168,15 @@ button, input:not([type="radio"]), select, textarea {
   font-family: var(--font-editorial);
   font-weight: 700;
 }
+
+/* Простые текстовые страницы: разметка без своих классов. */
+.prose-slate { line-height: 1.75; overflow-wrap: anywhere; }
+.prose-slate :is(h1, h2, h3):not([class]) { font-weight: 700; line-height: 1.3; }
+.prose-slate h1:not([class]) { font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 1.25rem; }
+.prose-slate h2:not([class]) { font-size: 1.35rem; margin: 2rem 0 .75rem; }
+.prose-slate h3:not([class]) { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+.prose-slate :is(p, ul, ol):not([class]) { margin-bottom: 1rem; }
+.prose-slate ul:not([class]) { list-style: disc; padding-left: 1.5rem; }
+.prose-slate ol:not([class]) { list-style: decimal; padding-left: 1.5rem; }
+.prose-slate li:not([class]) { margin-bottom: .4rem; }
+.prose-slate a:not([class]) { color: var(--accent); text-decoration: underline; }

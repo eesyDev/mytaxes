@@ -2,19 +2,21 @@
 import Layout from '../../layouts/Layout.astro'
 import Diagram from '../../components/Diagram.astro'
 import AuthorBlock from '../../components/AuthorBlock.astro'
+import LawSource from '../../components/LawSource.astro'
 
 export const meta = {
-  title: 'Налоги на криптовалюту в Казахстане в 2027 году: как не получить блокировку счёта',
-  description: 'Полный гайд по налогам на крипту в Казахстане. Как легализовать P2P, платить 10% с дохода и заполнять декларацию.',
+  title: 'Налоги на криптовалюту в Казахстане в 2027 году',
+  description: 'Как считать налог с продажи криптовалюты в Казахстане: ставки 10% и 15%, подтверждение покупки, P2P-переводы и декларация 270.00.',
   category: 'Физлица · Инвестиции',
 }
 ---
 
 <Layout title={meta.title}
+  description={meta.description}
   article={{
     authorName: 'Редакция MyTaxes.kz',
     datePublished: '2026-01-01',
-    dateModified: '2026-12-23',
+    dateModified: '2026-12-24',
   }}>
 
   <article class="max-w-5xl mx-auto py-12 px-4 font-sans text-text leading-relaxed">
@@ -25,20 +27,20 @@ export const meta = {
         <span class="eyebrow">Digital Assets</span>
       </div>
       <h1 class="text-5xl md:text-6xl font-black text-text mb-8 tracking-tight leading-[1.05]">
-        Крипта в законе: <br/>
-        <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent to-accent">Как торговать и не бояться налоговой</span>
+        Налоги на криптовалюту: <br/>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent to-accent">как считать и отчитываться</span>
       </h1>
       <p class="text-2xl text-muted max-w-3xl">
-        Эпоха «тихого P2P» закончилась. Каждый вывод на Kaspi или Halyk попадает под фильтры финмониторинга. Разбираемся, как платить 10% и спать спокойно.
+        Налог берут с прибыли от продажи, а не со всей суммы. Разбираем ставки, подтверждение покупки, переводы на карту и декларацию.
       </p>
     </header>
 
     <div class="space-y-16">
       
       <section class="bg-surface-muted p-10 rounded-panel border border-border">
-        <h2 class="text-3xl font-black mb-6">1. Главный миф: "Крипта не регулируется"</h2>
+        <h2 class="text-3xl font-black mb-6">1. Что говорит Налоговый кодекс</h2>
         <div class="prose prose-lg text-muted">
-          <p>В новом Налоговом кодексе криптовалюта официально проходит как <strong>"цифровой актив"</strong>. Это значит, что для государства ваш биткоин — это такое же имущество, как квартира или машина.</p>
+          <p>В Налоговом кодексе криптовалюта относится к <strong>цифровым активам</strong>. Это вид имущества, и доход от его продажи облагается налогом.</p>
           <div class="grid md:grid-cols-2 gap-6 mt-8">
             <div class="bg-surface p-6 rounded-panel border border-border">
               <p class="font-bold text-text mb-2">Объект налога:</p>
@@ -47,81 +49,82 @@ export const meta = {
             <div class="bg-surface p-6 rounded-panel border border-border">
               <p class="font-bold text-text mb-2">Ставка (ИПН):</p>
               <p class="text-3xl font-black text-text">10%</p>
+              <p class="text-sm mt-2">15% с части годового дохода свыше 8 500 МРП.</p>
             </div>
           </div>
         </div>
       </section>
 
       <section>
-        <h2 class="text-3xl font-black text-text mb-8 underline decoration-note-border decoration-4 underline-offset-8">2. P2P-переводы и "красные флажки" банков</h2>
+        <h2 class="text-3xl font-black text-text mb-8 underline decoration-note-border decoration-4 underline-offset-8">2. P2P-переводы: что видят банк и налоговая</h2>
         <p class="text-lg mb-6">
-          Банковская система Казахстана интегрирована с КГД. Если вам регулярно приходят переводы от разных физлиц (классический P2P на Binance или Bybit), алгоритмы помечают вас как "незарегистрированного предпринимателя".
+          Банк сообщает в налоговую, если три месяца подряд вам переводят деньги 100 и более разных людей и сумма больше 12 МЗП. Само по себе это не означает нарушения, но налоговая может попросить пояснения. Подробнее — в статье <a href="/blog/p2p-karta" class="text-accent underline">о P2P и блокировках карт</a>.
         </p>
         
         <div class="bg-accent-soft border-l-8 border-accent p-8 rounded-panel">
-          <h4 class="mb-2 eyebrow">Риск №1: Блокировка по закону о ПОД/ФТ (финмониторинг)</h4>
-          <p class="text-text">Если вы вывели 1 000 000 ₸ через P2P и не можете доказать происхождение средств, банк заморозит карту до выяснения обстоятельств. Налоговая может направить уведомление и запросить декларацию 270.00.</p>
+          <h4 class="mb-2 eyebrow">Проверка по закону о противодействии отмыванию денег</h4>
+          <p class="text-text">Если операция покажется банку подозрительной, он вправе приостановить её и запросить документы о происхождении денег. Поэтому храните историю покупок и P2P-ордеров.</p>
         </div>
       </section>
 
       <section>
-        <h2 class="text-3xl font-black text-text mb-6">3. Как считать налог: Математика профита</h2>
+        <h2 class="text-3xl font-black text-text mb-6">3. Как считать налог</h2>
         <Diagram id="crypto" />
-        <p class="mb-8 text-lg text-muted">Налог платится только тогда, когда вы <strong>продали</strong> крипту (вышли в фиат или стейблкоины). Пока она лежит на холодном кошельке — налога нет.</p>
+        <p class="mb-8 text-lg text-muted">Налог возникает, когда вы <strong>продали</strong> крипту с прибылью. Обмен на другую монету или стейблкоин безопаснее тоже считать продажей. Пока вы просто храните криптовалюту, налога нет.</p>
         
         <div class="bg-surface border border-border rounded-panel overflow-hidden">
           <div class="bg-text text-on-accent p-6">
-            <h4 class="eyebrow text-center">Пример расчета (ETH)</h4>
+            <h4 class="eyebrow text-center">Пример расчёта: сделки в тенге</h4>
           </div>
           <div class="p-8 space-y-4">
-            <div class="flex justify-between border-b pb-2"><span>Купили ETH (по курсу 450 ₸/$):</span> <span class="font-bold">500 000 ₸</span></div>
-            <div class="flex justify-between border-b pb-2"><span>Продали ETH (по курсу 480 ₸/$):</span> <span class="font-bold text-positive">800 000 ₸</span></div>
-            <div class="flex justify-between border-b pb-2 italic text-muted"><span>Чистый доход (Прирост):</span> <span>300 000 ₸</span></div>
+            <div class="flex justify-between border-b pb-2"><span>Купили ETH:</span> <span class="font-bold">500 000 ₸</span></div>
+            <div class="flex justify-between border-b pb-2"><span>Продали ETH:</span> <span class="font-bold text-positive">800 000 ₸</span></div>
+            <div class="flex justify-between border-b pb-2 italic text-muted"><span>Прирост:</span> <span>300 000 ₸</span></div>
             <div class="flex justify-between pt-4 text-2xl font-black text-text">
               <span>Налог 10%:</span>
               <span class="text-text">30 000 ₸</span>
             </div>
           </div>
         </div>
-        <p class="mt-6 text-sm text-muted italic text-center">**Важно: если сделки в долларах или USDT, прирост считают в валюте и пересчитывают в тенге по среднегодовому официальному курсу года продажи (ст. 382 НК РК).</p>
+        <p class="mt-6 text-sm text-muted italic text-center">Если вы покупали и продавали за валюту, прирост считают в этой валюте, а затем переводят в тенге по среднегодовому официальному курсу за год продажи (ст. 382 НК РК).</p>
       </section>
 
       <section class="bg-text text-on-accent p-12 rounded-panel">
-        <h2 class="mb-8 text-center eyebrow">Чек-лист легального криптана</h2>
+        <h2 class="mb-8 text-center eyebrow">Что сделать заранее</h2>
         <ul class="space-y-6 max-w-2xl mx-auto">
           <li class="flex gap-4 items-start">
-            <span class="bg-accent text-text w-8 h-8 rounded-panel flex shrink-0 items-center justify-center font-black">1</span>
-            <p><strong>Храните скриншоты:</strong> Сохраняйте историю ордеров на бирже. Налоговая принимает выписки с Binance, Bybit и OKX как подтверждение расходов.</p>
+            <span class="bg-accent text-on-accent w-8 h-8 rounded-panel flex shrink-0 items-center justify-center font-black">1</span>
+            <p><strong>Храните историю сделок:</strong> Выгружайте отчёты биржи о покупках и продажах. Без подтверждения цены покупки налог считают со всей суммы продажи.</p>
           </li>
           <li class="flex gap-4 items-start">
-            <span class="bg-accent text-text w-8 h-8 rounded-panel flex shrink-0 items-center justify-center font-black">2</span>
-            <p><strong>Разделяйте личное и крипту:</strong> Не смешивайте переводы от друзей и P2P-сделки на одной карте. Заведите отдельный виртуальный счет.</p>
+            <span class="bg-accent text-on-accent w-8 h-8 rounded-panel flex shrink-0 items-center justify-center font-black">2</span>
+            <p><strong>Разделяйте личное и крипту:</strong> Не смешивайте переводы от друзей и P2P-сделки на одной карте. С отдельной картой проще объяснить поступления.</p>
           </li>
           <li class="flex gap-4 items-start">
-            <span class="bg-accent text-text w-8 h-8 rounded-panel flex shrink-0 items-center justify-center font-black">3</span>
-            <p><strong>Сдавайте 270.00 вовремя:</strong> Срок — до 15 сентября следующего года, оплата — до 25 сентября. Если на 31 декабря у вас есть любые цифровые активы, декларация нужна независимо от суммы — даже если вы в минусе.</p>
+            <span class="bg-accent text-on-accent w-8 h-8 rounded-panel flex shrink-0 items-center justify-center font-black">3</span>
+            <p><strong>Сдавайте 270.00 вовремя:</strong> срок — до 15 сентября следующего года, оплата — до 25 сентября. Если на 31 декабря у вас есть любые цифровые активы, декларация нужна независимо от суммы — даже если вы в минусе.</p>
           </li>
         </ul>
       </section>
 
       <section>
-        <h2 class="text-3xl font-black text-text mb-6">FAQ: Вопросы из чатов</h2>
+        <h2 class="text-3xl font-black text-text mb-6">Частые вопросы</h2>
         <div class="divide-y divide-border">
           <div class="py-6">
-            <h4 class="font-bold text-xl mb-2 italic">"А если я меняю крипту на крипту (BTC на USDT)?"</h4>
+            <h4 class="font-bold text-xl mb-2 italic">А если я меняю одну криптовалюту на другую?</h4>
             <p class="text-muted leading-relaxed">Кодекс относит обмен имущества к реализации, поэтому безопаснее считать такую операцию продажей отданного актива и учитывать прирост. Отдельного разъяснения КГД по новому кодексу пока нет.</p>
           </div>
           <div class="py-6">
-            <h4 class="font-bold text-xl mb-2 italic">"Что будет, если не платить?"</h4>
+            <h4 class="font-bold text-xl mb-2 italic">Что будет, если не платить?</h4>
             <p class="text-muted leading-relaxed">За несданную 270.00 сначала предупреждение, повторно в течение года — штраф 15 МРП. За занижение налога — штраф по статье 278 КоАП и пеня на недоимку. «Штрафа 200% за крипту» в законе нет. Отдельный риск — блокировка счетов банком при сомнительных P2P-операциях.</p>
           </div>
         </div>
       </section>
 
-      <footer class="bg-accent rounded-panel p-12 text-center text-text">
-        <h3 class="text-4xl font-black mb-6 italic underline">Сложно считать самому?</h3>
-        <p class="text-text/70 mb-10 text-lg font-medium">
-          Наш крипто-калькулятор поможет быстро прикинуть прирост и налог 10%. Подробно о правилах 2027 года — в статье «Можно ли платить криптой и как с неё платить налог».
+      <footer class="bg-accent rounded-panel p-12 text-center text-on-accent">
+        <h3 class="text-3xl font-black mb-6">Сложно считать самому?</h3>
+        <p class="mb-10 text-lg font-medium">
+          Калькулятор посчитает прирост и налог. О расчётах криптовалютой — в статье <a href="/blog/oplata-kriptoy-nalogi-2027" class="underline">«Можно ли платить криптой и как с неё платить налог»</a>.
         </p>
         <div class="flex flex-wrap justify-center gap-4">
           <a href="/calculators/crypto" class="bg-text text-on-accent px-10 py-5 rounded-panel font-black hover:scale-105 transition-transform border border-border">
@@ -132,6 +135,7 @@ export const meta = {
 
     </div>
   
+    <LawSource also={['koap','digital']} />
     <AuthorBlock
       name="Редакция MyTaxes.kz"
       role="Автор материала · MyTaxes.kz"

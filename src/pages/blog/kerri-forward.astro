@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro'
 import Diagram from '../../components/Diagram.astro'
 import AuthorBlock from '../../components/AuthorBlock.astro'
+import LawSource from '../../components/LawSource.astro'
 
 export const meta = {
   title: 'Сальдирование убытков по инвестициям в Казахстане в 2027 году: как платить меньше',
@@ -11,7 +12,7 @@ export const meta = {
 ---
 
 <Layout
-  title="Сальдирование убытков по инвестициям в Казахстане в 2027 году: как платить меньше"
+  title="Убытки по акциям и налог в Казахстане в 2027 году"
   description="Разбор правил зачета инвестиционных потерь в налоговом кодексе РК для физических лиц. Можно ли переносить убытки на будущие года?"
   article={{
     authorName: 'Редакция MyTaxes.kz',
@@ -29,7 +30,7 @@ export const meta = {
     <div class="mb-12">
       <span class="px-3 py-1 bg-accent-soft rounded-panel eyebrow">Инвестиции · Убытки 2027</span>
       <h1 class="text-4xl font-black text-text mt-4 mb-4">
-        Убыточный год на бирже: жестокая реальность налогов в РК
+        Убыток на бирже: можно ли уменьшить налог в Казахстане
       </h1>
       <p class="text-xl text-muted max-w-3xl">
         Многие инвесторы думают, что убытки прошлых лет можно зачесть в будущем, как в США. В Казахстане правила суровее. Разбираемся, как работает сальдирование и почему убытки нужно фиксировать вовремя.
@@ -150,6 +151,7 @@ export const meta = {
 
     </div>
   
+    <LawSource />
     <AuthorBlock
       name="Редакция MyTaxes.kz"
       role="Автор материала · MyTaxes.kz"

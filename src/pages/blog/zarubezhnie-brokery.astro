@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro'
 import Diagram from '../../components/Diagram.astro'
 import AuthorBlock from '../../components/AuthorBlock.astro'
+import LawSource from '../../components/LawSource.astro'
 
 export const meta = {
   title: 'Налоги при работе через зарубежных брокеров: Interactive Brokers, Freedom24 в 2027 году',
@@ -11,7 +12,7 @@ export const meta = {
 ---
 
 <Layout
-  title="Налоги при работе через зарубежных брокеров: Interactive Brokers, Freedom24"
+  title="Налоги с зарубежного брокера: Interactive Brokers, Freedom24"
   description="Как платить налоги в Казахстане, если торгуете акциями через Interactive Brokers или Freedom24. Выписки, подтверждение расходов и декларирование по новому Налоговому кодексу."
   article={{
     authorName: 'Редакция MyTaxes.kz',
@@ -29,10 +30,10 @@ export const meta = {
     <div class="mb-12">
       <span class="px-3 py-1 bg-accent-soft rounded-panel eyebrow">Инвестиции · Зарубежные брокеры 2027</span>
       <h1 class="text-4xl font-black text-text mt-4 mb-4">
-        Interactive Brokers, Freedom24 и налоговая РК: гайд по выживанию
+        Interactive Brokers и Freedom24: какие налоги платить в Казахстане
       </h1>
       <p class="text-xl text-muted max-w-3xl">
-        Зарубежный брокер давно не «невидим» для КГД: через автоматический обмен финансовой информацией (CRS) налоговая получает сведения о счетах казахстанцев во многих странах. Разбираемся, как спать спокойно.
+        Зарубежный брокер давно не «невидим» для КГД: через автоматический обмен финансовой информацией (CRS) налоговая получает сведения о счетах казахстанцев во многих странах. Разбираем, какие отчёты сохранить и что указать в декларации.
       </p>
     </div>
 
@@ -164,7 +165,7 @@ export const meta = {
             <p><strong>Документы и перевод:</strong> Брокерские отчеты к декларации не прикладываются — храните их и представляйте по запросу КГД. Для зачета иностранного налога Кодекс требует справку иностранного налогового органа с нотариальным переводом на казахский или русский (ст. 346 НК РК).</p>
           </li>
           <li class="flex gap-4">
-            <span class="text-text font-black shrink-0">!</span>
+            <span class="font-black shrink-0">!</span>
             <p><strong>Перенос убытков:</strong> Помните, что убыток прошлых лет нельзя зачесть в текущем году. Только сальдирование внутри одного года (ст. 387 НК РК).</p>
           </li>
         </ul>
@@ -177,6 +178,7 @@ export const meta = {
 
     </div>
   
+    <LawSource />
     <AuthorBlock
       name="Редакция MyTaxes.kz"
       role="Автор материала · MyTaxes.kz"
