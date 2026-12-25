@@ -65,6 +65,9 @@ export function calculateSalary(params) {
   }
 
   const totalGross = salaryGross + sickGross + dividendGross;
+  // С больничного от работодателя платят то же, что с зарплаты: в исключениях п. 7 Правил № 525
+  // (ОПВ) и ст. 429 НК (доход работника, он же база ОСМС по ст. 29 закона) его нет.
+  const laborGross = salaryGross + sickGross;
 
   // ─── 2. Резидентство и флаги статусов ───
   // Резидентство. Практически 4 категории:
@@ -114,21 +117,21 @@ export function calculateSalary(params) {
   // «Стандартные» ОПВ/ВОСМС — суммы, которые удержал бы обычный работник без льгот.
   // Используются как база для СО и СН: эти платежи считаются от дохода за вычетом
   // стандартных ОПВ/ВОСМС независимо от того, освобождён ли работник от их уплаты.
-  const standardOpv = RATES.opv * Math.min(salaryGross, LIMITS.opvMaxBase);
-  const standardVosms = RATES.vosms * Math.min(salaryGross, LIMITS.vosmsMaxBase);
+  const standardOpv = RATES.opv * Math.min(laborGross, LIMITS.opvMaxBase);
+  const standardVosms = RATES.vosms * Math.min(laborGross, LIMITS.vosmsMaxBase);
 
   // ОПВ (нерезидент третьих стран — не уплачивает)
   const opvRate = isPensioner || isDisabled12 || isNonResident ? 0 : RATES.opv;
-  const opv = opvRate * Math.min(salaryGross, LIMITS.opvMaxBase);
+  const opv = opvRate * Math.min(laborGross, LIMITS.opvMaxBase);
 
   // ВОСМС (нерезидент третьих стран — не уплачивает)
   const vosmsRate = isPensioner || isDisabled12 || isStudent || isNonResident ? 0 : RATES.vosms;
-  const vosms = vosmsRate * Math.min(salaryGross, LIMITS.vosmsMaxBase);
+  const vosms = vosmsRate * Math.min(laborGross, LIMITS.vosmsMaxBase);
 
   // СО: при ГПХ удерживается из дохода исполнителя, при штате — платит работодатель.
   // База — от стандартных ОПВ (а не фактических), чтобы льготы по ОПВ не завышали базу СО.
-  // При нулевой зарплате (доход только из дивидендов/больничных) минимальная база не применяется.
-  const soBase = salaryGross > 0 ? clamp(salaryGross - standardOpv, partialMonth ? 0 : LIMITS.soMinBase, LIMITS.soMaxBase) : 0;
+  // При нулевой зарплате (доход только из дивидендов) минимальная база не применяется.
+  const soBase = laborGross > 0 ? clamp(laborGross - standardOpv, partialMonth ? 0 : LIMITS.soMinBase, LIMITS.soMaxBase) : 0;
   const soEmployeeRate = gph && !isPensioner && !isNonResident ? RATES.so : 0;
   const soEmployee = soEmployeeRate * soBase;
   const soEmployerRate = !gph && !isPensioner && !isNonResident ? RATES.so : 0;
@@ -142,7 +145,7 @@ export function calculateSalary(params) {
   if (isNonResident) {
     // Нерезидент: плоская ставка от gross, без вычетов, без ОПВ/ВОСМС.
     // Трудовой доход: ЕАЭС временно — 10%, третьи страны — 20%.
-    ipnSalary = nonResidentIpnRate * (salaryGross + sickGross);
+    ipnSalary = nonResidentIpnRate * (laborGross);
     // Дивиденды нерезидента облагаются у источника по 15% (ст. 646/682 НК), независимо
     // от трудовой ставки. Льготная прогрессия для владельцев ≥25% капитала не моделируется.
     ipnDividend = RATES.dividendNonResident * dividendGross;
@@ -152,8 +155,8 @@ export function calculateSalary(params) {
     // дивиденды облагаются.
     const salaryIpnExempt = isAstanaHub || isMfca || isManyChildrenMother;
 
-    // Зарплатная база (salary + sick)
-    const taxableBase = Math.max(0, salaryGross + sickGross - opv - vosms - deductions);
+    // Трудовой доход: зарплата и больничный
+    const taxableBase = Math.max(0, laborGross - opv - vosms - deductions);
     const ipnRate = highIpn ? RATES.ipnHigh : RATES.ipn;
     ipnSalary = salaryIpnExempt ? 0 : taxableBase * ipnRate;
 
@@ -167,16 +170,16 @@ export function calculateSalary(params) {
   // ─── 6. Платежи работодателя ───
   // ОПВР (нерезидент третьих стран — не уплачивается)
   const opvrRate = isPensioner || isDisabled12 || isExemptOpvr || isNonResident || gph ? 0 : RATES.opvr;
-  const opvr = salaryGross > 0 ? opvrRate * clamp(salaryGross, partialMonth ? 0 : LIMITS.opvrMinBase, LIMITS.opvrMaxBase) : 0;
+  const opvr = laborGross > 0 ? opvrRate * clamp(laborGross, partialMonth ? 0 : LIMITS.opvrMinBase, LIMITS.opvrMaxBase) : 0;
 
   // ООСМС (нерезидент — не уплачивается)
   const oosmsRate = isPensioner || isStudent || gph || isNonResident ? 0 : RATES.oosms;
-  const oosms = salaryGross > 0 ? oosmsRate * clamp(salaryGross, partialMonth ? 0 : LIMITS.oosmsMinBase, LIMITS.oosmsMaxBase) : 0;
+  const oosms = laborGross > 0 ? oosmsRate * clamp(laborGross, partialMonth ? 0 : LIMITS.oosmsMinBase, LIMITS.oosmsMaxBase) : 0;
 
   // СН (только ОУР, не при ГПХ, не при AstanaHub).
   // База — от стандартных ОПВ/ВОСМС (льготы по ним не должны завышать базу СН).
   const snRate = isAstanaHub || gph || employerMode === 'simplified' ? 0 : RATES.sn;
-  const snBase = salaryGross > 0 ? Math.max(salaryGross - standardOpv - standardVosms, partialMonth ? 0 : LIMITS.snMinBase) : 0;
+  const snBase = laborGross > 0 ? Math.max(laborGross - standardOpv - standardVosms, partialMonth ? 0 : LIMITS.snMinBase) : 0;
   const sn = snRate * snBase;
 
   // ─── 7. Итоги ───
@@ -209,7 +212,7 @@ export function calculateSalary(params) {
     naRuki,
     meta: {
       deductionsApplied: deductions,
-      baseIpn: isNonResident ? totalGross : Math.max(0, salaryGross + sickGross - opv - vosms - deductions),
+      baseIpn: isNonResident ? totalGross : Math.max(0, laborGross - opv - vosms - deductions),
       ipnRateUsed: isNonResident ? nonResidentIpnRate : highIpn ? RATES.ipnHigh : RATES.ipn,
       dividendRateUsed: isNonResident
         ? RATES.dividendNonResident
