@@ -1,0 +1,62 @@
+---
+// Яндекс Метрика. Вебвизор выключен намеренно: в калькуляторах вводят доходы.
+// pixelOnly — для шаблонов документов: там вводят ИИН и счета, поэтому вместо скрипта
+// ставится картинка-счётчик, которая не имеет доступа к странице.
+interface Props { pixelOnly?: boolean; calculator?: boolean }
+const { pixelOnly = false, calculator = false } = Astro.props
+const id = 115584962
+const pixel = `https://mc.yandex.ru/watch/${id}`
+---
+{pixelOnly ? (
+  <script is:inline define:vars={{ pixel }}>
+    if (location.hostname === 'www.mytaxes.kz') {
+      const img = new Image()
+      img.referrerPolicy = 'no-referrer-when-downgrade'
+      img.src = pixel
+    }
+  </script>
+) : (
+  <script is:inline define:vars={{ id, calculator }}>
+    // Считаем только живой сайт, без локальных и тестовых версий.
+    if (location.hostname === 'www.mytaxes.kz') {
+      // Из адреса уходят только рекламные метки: суммы из ссылок вида ?oklad= не передаём.
+      const clean = (href) => {
+        if (!href) return ''
+        const u = new URL(href)
+        if (u.hostname !== location.hostname) return href
+        for (const key of [...u.searchParams.keys()]) if (!/^(utm_\w+|yclid|gclid)$/.test(key)) u.searchParams.delete(key)
+        return u.href
+      }
+      window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments) }
+      window.ym.l = Date.now()
+      window.ym(id, 'init', { webvisor: false, clickmap: false, trackLinks: true, accurateTrackBounce: true, url: clean(location.href), referrer: clean(document.referrer) })
+      // Цель calc_use: посетитель изменил что-то в калькуляторе. Один раз за просмотр, без введённых значений.
+      if (calculator) {
+        const used = (e) => {
+          if (!e.isTrusted || !e.target.closest(e.type === 'click' ? 'main [data-value]' : 'main input, main select')) return
+          for (const t of ['input', 'click']) document.removeEventListener(t, used, true)
+          window.ym(id, 'reachGoal', 'calc_use', { calc: location.pathname.split('/').filter(Boolean).pop() })
+        }
+        document.addEventListener('input', used, true)
+        document.addEventListener('click', used, true)
+      }
+      // Скрипт грузится после страницы, чтобы не тормозить её.
+      const load = () => {
+        // Калькулятор уже прочитал сумму из ссылки. Убираем её из адреса: Метрика читает его сама при событиях.
+        const here = new URL(location.href)
+        if (here.searchParams.has('oklad') || here.searchParams.has('na-ruki')) {
+          here.searchParams.delete('oklad')
+          here.searchParams.delete('na-ruki')
+          history.replaceState(history.state, '', here)
+        }
+        const s = document.createElement('script')
+        s.async = true
+        s.src = `https://mc.yandex.ru/metrika/tag.js?id=${id}`
+        document.head.append(s)
+      }
+      if (document.readyState === 'complete') load()
+      else window.addEventListener('load', load, { once: true })
+    }
+  </script>
+)}
+{!pixelOnly && <noscript><img src={pixel} style="position:absolute;left:-9999px" alt="" /></noscript>}
