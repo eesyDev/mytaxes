@@ -303,7 +303,7 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
 
     <!-- Header -->
     <header class="border-b border-border">
-      <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-y-3">
+      <div class="relative max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-y-3">
         <a href={kk ? '/kk' : '/'} class="text-lg sm:text-xl font-bold tracking-tight">
           mytaxes<span class="text-accent">.kz</span>
         </a>
@@ -313,7 +313,7 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
               <a href="/kk/calculators/zhalaqy" class="hover:text-accent-hover transition-colors">Жалақы</a>
               <a href="/kk/calculators/zhk-salyghy" class="hover:text-accent-hover transition-colors">ЖК</a>
               <a href="/kk/aek-etzh" class="hover:text-accent-hover transition-colors">АЕК, ЕТЖ</a>
-              <a href={pair?.ru ?? '/'} hreflang="ru" lang="ru" class="font-semibold text-accent hover:text-accent-hover transition-colors">Рус</a>
+              <a href={pair?.ru ?? '/'} hreflang="ru" lang="ru" class="absolute right-4 top-4 text-sm leading-7 sm:static sm:leading-normal font-semibold text-accent hover:text-accent-hover transition-colors">Рус</a>
             </>
           ) : (
             <>
@@ -322,7 +322,7 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
               <a href="/nalogovyy-kalendar" class="hover:text-accent-hover transition-colors">Календарь</a>
               <a href="/dokumenty" class="hover:text-accent-hover transition-colors">Документы</a>
               <a href="/blog" class="hover:text-accent-hover transition-colors">Статьи</a>
-              {kkReady && <a href={pair?.kk ?? '/kk'} hreflang="kk" lang="kk" class="font-semibold text-accent hover:text-accent-hover transition-colors">Қаз</a>}
+              {kkReady && <a href={pair?.kk ?? '/kk'} hreflang="kk" lang="kk" class="absolute right-4 top-4 text-sm leading-7 sm:static sm:leading-normal font-semibold text-accent hover:text-accent-hover transition-colors">Қаз</a>}
             </>
           )}
         </nav>
