@@ -10,10 +10,10 @@ const chromePath = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/C
 const font = (name) => `data:font/woff2;base64,${readFileSync(`public/fonts/source-serif-4/${name}.woff2`, 'base64')}`
 const decode = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
 
-const pages = [...readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/www\.mytaxes\.kz(\/(?:blog|calculators|dokumenty|nalogovyy-kalendar|proizvodstvennyy-kalendar|mrp-mzp)\/[^<]*)<\/loc>/g)].map(([, path]) => {
+const pages = [...readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/www\.mytaxes\.kz(\/(?:blog|calculators|dokumenty|nalogovyy-kalendar|proizvodstvennyy-kalendar|mrp-mzp|kk)\/[^<]*)<\/loc>/g)].map(([, path]) => {
   const h1 = readFileSync(`dist${path}index.html`, 'utf8').match(/<h1[^>]*>([\s\S]*?)<\/h1>/)
   if (!h1) throw new Error(`Нет h1: ${path}`)
-  return { path, title: decode(h1[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim(), label: path.startsWith('/blog') ? 'Статья' : path.startsWith('/nalogovyy') ? 'Сроки для ИП, ТОО и физлиц' : path.startsWith('/proizvodstvennyy') ? 'Рабочие дни, часы и праздники' : path.startsWith('/dokumenty') ? 'Заполнить и сохранить PDF' : path.startsWith('/mrp-mzp') ? 'МРП, МЗП, взносы и лимиты' : 'Калькулятор' }
+  return { path, title: decode(h1[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim(), label: path.startsWith('/kk') ? 'Қазақша' : path.startsWith('/blog') ? 'Статья' : path.startsWith('/nalogovyy') ? 'Сроки для ИП, ТОО и физлиц' : path.startsWith('/proizvodstvennyy') ? 'Рабочие дни, часы и праздники' : path.startsWith('/dokumenty') ? 'Заполнить и сохранить PDF' : path.startsWith('/mrp-mzp') ? 'МРП, МЗП, взносы и лимиты' : 'Калькулятор' }
 })
 
 const html = `<!doctype html><meta charset="utf-8"><style>
@@ -44,7 +44,7 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false })
   await send('Runtime.evaluate', { expression: `document.open();document.write(${JSON.stringify(html)});document.close();Promise.all([document.fonts.load('700 60px S','Я'),document.fonts.load('700 60px S','A1')])`, awaitPromise: true })
   for (const { path, title, label } of pages) {
-    await send('Runtime.evaluate', { expression: `(async()=>{const t=document.getElementById('t');t.textContent=${JSON.stringify(title)};document.getElementById('l').textContent=${JSON.stringify(label)};let s=76;do{t.style.fontSize=s+'px';s-=2}while(t.offsetHeight>350&&s>36);await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`, awaitPromise: true })
+    await send('Runtime.evaluate', { expression: `(async()=>{const t=document.getElementById('t');t.textContent=${JSON.stringify(title)};t.style.fontFamily=${JSON.stringify(path.startsWith('/kk') ? 'Georgia,serif' : '')};document.getElementById('l').textContent=${JSON.stringify(label)};let s=76;do{t.style.fontSize=s+'px';s-=2}while(t.offsetHeight>350&&s>36);await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`, awaitPromise: true })
     const { data } = await send('Page.captureScreenshot', { format: 'png' })
     const file = `public/og${path.replace(/\/$/, '')}.png`
     mkdirSync(dirname(file), { recursive: true })
