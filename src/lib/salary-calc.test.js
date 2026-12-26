@@ -462,6 +462,25 @@ function runTests() {
     }
   }
 
+  // ─── Больничный облагается как зарплата ───
+  try {
+    const sick = calculateSalary({ incomeItems: [{ type: 'sick', amount: 117_325 }], options: { year: 2027 } });
+    assertEqual(sick.employee.opv, 11_732.5, 'больничный — ОПВ');
+    assertEqual(sick.employee.vosms, 2_346.5, 'больничный — ВОСМС');
+    assertEqual(sick.naRuki, 92_921.4, 'больничный — на руки');
+    const options = { year: 2027, deductions: { ded30: true } };
+    const mixed = calculateSalary({ incomeItems: [{ type: 'salary', amount: 200_000 }, { type: 'sick', amount: 100_000 }], options });
+    const plain = calculateSalary({ incomeItems: [{ type: 'salary', amount: 300_000 }], options });
+    assertEqual(mixed.naRuki, plain.naRuki, 'зарплата + больничный — на руки');
+    assertEqual(mixed.totalCost, plain.totalCost, 'зарплата + больничный — расходы работодателя');
+    console.log('✅ Больничный облагается как зарплата');
+    passed++;
+  } catch (err) {
+    console.error('❌ Больничный облагается как зарплата');
+    console.error(err.message);
+    failed++;
+  }
+
   console.log(`\nИтого: ${passed} пройдено, ${failed} не пройдено`);
   if (failed > 0) process.exit(1);
 }
