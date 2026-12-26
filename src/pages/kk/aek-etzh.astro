@@ -1,0 +1,97 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import FaqSection from '../../components/FaqSection.astro'
+import RateTable, { type RateRow } from '../../components/RateTable.astro'
+import { TAX_YEARS } from '../../data/tax-years.js'
+import { SINGLE_PAYMENT } from '../../lib/calculators.js'
+import { PLANNING_2027, money } from '../../data/planning-2027.js'
+
+// Сандар орыс нұсқасымен (/mrp-mzp) бір көзден алынады.
+type Year = 2026 | 2027
+const both = (fn: (t: (typeof TAX_YEARS)[2026], year: Year) => string): [string, string] => [fn(TAX_YEARS[2026], 2026), fn(TAX_YEARS[2027], 2027)]
+const same = (value: string): [string, string] => [value, value]
+const percent = (v: number) => `${(v * 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%`
+const mrp = (k: number) => both((t) => money(k * t.MRP))
+
+const sections: Array<{ id: string; title: string; intro?: string; rows: RateRow[] }> = [
+  { id: 'zhalaqy', title: 'Жалақыдан төленетін салық пен жарналар', intro: 'Алғашқы үшеуі жалақыдан ұсталады. Қалғанын жұмыс беруші өз қаражатынан төлейді.', rows: [
+    { label: 'МЗЖ', note: 'Міндетті зейнетақы жарнасы, 50 ЕТЖ-ге дейінгі сомадан', y: both((t) => percent(t.RATES.opv)) },
+    { label: 'МӘМС жарнасы', note: 'Қызметкердің медициналық сақтандыру жарнасы, 20 ЕТЖ-ге дейінгі сомадан', y: both((t) => percent(t.RATES.vosms)) },
+    { label: 'ЖТС', note: 'Жеке табыс салығы, шегерімдерден кейін; 15% — жылына 8 500 АЕК-тен асқан табыстан ғана', y: same('10% және 15%') },
+    { label: 'ЖМЗЖ', note: 'Жұмыс берушінің міндетті зейнетақы жарнасы, 50 ЕТЖ-ге дейінгі сомадан', y: both((t) => percent(t.RATES.opvr)) },
+    { label: 'Әлеуметтік аударымдар', note: '1-ден 7 ЕТЖ-ге дейінгі сомадан', y: both((t) => percent(t.RATES.so)) },
+    { label: 'МӘМС аударымдары', note: 'Жұмыс беруші төлейді, 40 ЕТЖ-ге дейінгі сомадан', y: both((t) => percent(t.RATES.oosms)) },
+    { label: 'Әлеуметтік салық', note: 'Жалпыға бірдей белгіленген режимдегі ЖШС, кемінде 14 АЕК-тен', y: both((t) => percent(t.RATES.sn)) },
+    { label: 'Бірыңғай төлем', note: 'Қолдануға құқығыңыз болса, жеке төлемдердің орнына', y: both((_, year) => percent(SINGLE_PAYMENT[year].rate / 100)) },
+  ] },
+  { id: 'shegerim', title: 'ЖТС бойынша шегерімдер', rows: [
+    { label: 'Базалық салықтық шегерім, бір айға', note: '30 АЕК', y: mrp(30) },
+    { label: 'Базалық салықтық шегерім, бір жылға', note: '360 АЕК-тен аспайды', y: mrp(360) },
+    { label: 'I және II топтағы мүгедектік, бір жылға', note: '5 000 АЕК', y: mrp(5000) },
+    { label: 'III топтағы мүгедектік және басқа жағдайлар, бір жылға', note: '882 АЕК', y: mrp(882) },
+  ] },
+  { id: 'zhk', title: 'ЖК өзі үшін: айына ең аз сома', intro: '1 ЕТЖ-ден есептелген. Мәлімделген табыс көп болса, МӘМС жарнасынан басқа төлемдер де өседі.', rows: [
+    { label: 'МЗЖ', note: '10%', y: both((t) => money(t.MZP * t.RATES.opv)) },
+    { label: 'ЖМЗЖ', note: '2026 жылы 3,5%, 2027 жылы 4,5%', y: both((t) => money(t.MZP * t.RATES.opvr)) },
+    { label: 'Әлеуметтік аударымдар', note: '5%', y: both((t) => money(t.MZP * t.RATES.so)) },
+    { label: 'МӘМС жарнасы', note: '1,4 ЕТЖ-нің 5%-ы', y: both((t) => money(1.4 * t.MZP * 0.05)) },
+    { label: 'Барлығы', href: '/kk/calculators/zhk-salyghy', y: both((t) => money(t.MZP * (t.RATES.opv + t.RATES.opvr + t.RATES.so + 0.07))) },
+  ] },
+  { id: 'biznes', title: 'Бизнес салықтары', rows: [
+    { label: 'Оңайлатылған декларация', note: 'Табыстан. Аудан немесе қалада 2%-дан 6%-ға дейін болуы мүмкін', y: same('4%') },
+    { label: 'Жалпыға бірдей белгіленген режимдегі ЖК', note: 'Шығыстар шегерілген табыстан; 15% — жылына 230 000 АЕК-тен асқан сомадан', y: same('10% және 15%') },
+    { label: 'Өзін-өзі жұмыспен қамтыған адам', note: 'ЖТС 0%, төрт әлеуметтік төлемнің әрқайсысы 1%', y: same('4%') },
+    { label: 'КТС, негізгі мөлшерлеме', note: 'Корпоративтік табыс салығы', y: same('20%') },
+    { label: 'ҚҚС, негізгі мөлшерлеме', note: 'Қосылған құн салығы', y: same('16%') },
+  ] },
+  { id: 'shekter', title: 'Шектер мен лимиттер', rows: [
+    { label: 'ҚҚС бойынша міндетті есепке тұру, жылдық айналым', note: '10 000 АЕК, жалпы режим үшін', y: mrp(10000) },
+    { label: 'Оңайлатылған декларация, жылдық табыс', note: '600 000 АЕК', y: mrp(600000) },
+    { label: 'Өзін-өзі жұмыспен қамтыған адам, айлық табыс', note: '300 АЕК', y: mrp(300) },
+    { label: 'ЖТС 15%, жылдық табыс', note: '8 500 АЕК-тен жоғары', y: mrp(8500) },
+  ] },
+]
+const multiples = [1, 2, 3, 5, 10, 15, 20, 30, 50, 100, 200, 300, 500, 1000]
+const faqs = [
+  { q: '2027 жылы АЕК қанша?', a: '2027 жылғы 1 қаңтардан бастап — 4 693 ₸. 2026 жылы 4 325 ₸ болды.' },
+  { q: '2027 жылы ең төменгі жалақы қанша?', a: '2027 жылғы 1 қаңтардан бастап ЕТЖ — 110 000 ₸. 2026 жылы 85 000 ₸ болды.' },
+  { q: '2027 жылы қандай мөлшерлемелер өзгерді?', a: 'ЖМЗЖ 3,5%-дан 4,5%-ға, бірыңғай төлем 24,8%-дан 25,8%-ға өсті. ҚҚС, КТС және ЖТС-тің негізгі мөлшерлемелері өзгерген жоқ.' },
+]
+---
+<Layout lang="kk"
+  title="АЕК және ЕТЖ 2027: салық мөлшерлемелері, жарналар мен шектер"
+  description="2027 жылғы АЕК — 4 693 ₸, ең төменгі жалақы — 110 000 ₸. МЗЖ, ЖМЗЖ, МӘМС, ЖТС, ҚҚС мөлшерлемелері, шегерімдер мен лимиттер бір бетте, 2026 жылмен салыстырып."
+  breadcrumbs={[{ name: 'Басты бет', item: '/kk/' }, { name: 'АЕК және ЕТЖ 2027' }]}
+>
+  <div class="text-center mb-8">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-3">2027 жылғы АЕК, ЕТЖ және салық мөлшерлемелері</h1>
+    <p class="text-muted max-w-2xl mx-auto">2027 жылғы 1 қаңтардан бастап қолданылады. Салыстыру үшін қасында 2026 жыл берілген.</p>
+  </div>
+  <div class="grid sm:grid-cols-2 gap-4 mb-10">
+    <section class="bg-accent-soft border border-border rounded-panel p-6">
+      <h2 class="font-bold">Айлық есептік көрсеткіш, АЕК</h2>
+      <p class="text-4xl font-bold my-1">{money(TAX_YEARS[2027].MRP)}</p>
+      <p class="text-sm text-muted">2026 жылы — {money(TAX_YEARS[2026].MRP)}. АЕК арқылы лимиттер, шегерімдер мен айыппұлдар есептеледі.</p>
+    </section>
+    <section class="bg-accent-soft border border-border rounded-panel p-6">
+      <h2 class="font-bold">Ең төменгі жалақы, ЕТЖ</h2>
+      <p class="text-4xl font-bold my-1">{money(TAX_YEARS[2027].MZP)}</p>
+      <p class="text-sm text-muted">2026 жылы — {money(TAX_YEARS[2026].MZP)}. Әлеуметтік төлемдер ЕТЖ-ге байланысты.</p>
+    </section>
+  </div>
+  {sections.map((s) => (
+    <section id={s.id} class="scroll-mt-24 mb-12">
+      <h2 class="text-2xl font-bold mb-2">{s.title}</h2>
+      {s.intro && <p class="text-muted mb-4">{s.intro}</p>}
+      <RateTable head="Көрсеткіш" rows={s.rows} />
+    </section>
+  ))}
+  <section id="aek" class="scroll-mt-24 mb-12">
+    <h2 class="text-2xl font-bold mb-2">1-ден 1 000 АЕК-ке дейін теңгемен</h2>
+    <p class="text-muted mb-4">Айыппұлды, бажды немесе жәрдемақыны теңгеге айналдыру үшін.</p>
+    <RateTable head="АЕК" rows={multiples.map((k) => ({ label: `${k.toLocaleString('ru-RU')} АЕК`, y: mrp(k) }))} plain />
+  </section>
+  <p class="mb-3">Өз сомаңызды есептеңіз: <a class="text-accent underline" href="/kk/calculators/zhalaqy">жалақы калькуляторы</a>, <a class="text-accent underline" href="/kk/calculators/zhk-salyghy">ЖК салық калькуляторы</a>.</p>
+  <p class="text-sm text-muted mb-12">Мұнда жалпы ережелер берілген: зейнеткерлер, мүгедектігі бар адамдар, фермерлер мен бейрезиденттер үшін мөлшерлемелер басқаша болуы мүмкін. Дереккөздер: <a class="underline" href={PLANNING_2027.budgetSource.replace('/rus/', '/kaz/')}>2027–2029 жылдарға арналған республикалық бюджет туралы заң</a> (8-бап), <a class="underline" href="https://adilet.zan.kz/kaz/docs/K2500000214">Салық кодексі</a> және Әлеуметтік кодекс.</p>
+  <FaqSection faqs={faqs} heading="Жиі қойылатын сұрақтар" />
+</Layout>

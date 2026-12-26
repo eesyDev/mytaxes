@@ -1,0 +1,44 @@
+---
+// Таблица «показатель — 2026 — 2027». На телефоне строки складываются в карточки.
+export interface RateRow { label: string; note?: string; href?: string; y: [string, string] }
+// plain — не выделять изменившиеся суммы
+interface Props { rows: RateRow[]; head?: string; plain?: boolean }
+const { rows, head = 'Показатель', plain = false } = Astro.props
+---
+<div class="bg-surface border border-border rounded-panel">
+  <table class="rt">
+    <thead><tr><th scope="col">{head}</th><th scope="col">2026</th><th scope="col">2027</th></tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <th scope="row">
+            {r.href ? <a class="text-accent underline" href={r.href}>{r.label}</a> : r.label}
+            {r.note && <span class="rt-note">{r.note}</span>}
+          </th>
+          <td data-y="2026">{r.y[0]}</td>
+          <td data-y="2027" class:list={[{ 'rt-changed': !plain && r.y[0] !== r.y[1] }]}>{r.y[1]}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<style>
+  .rt { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .rt th, .rt td { padding: .7rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .rt tbody tr:last-child > * { border-bottom: 0; }
+  .rt th { text-align: left; font-weight: 500; }
+  .rt td, .rt thead th:not(:first-child) { text-align: right; white-space: nowrap; width: 11rem; font-variant-numeric: tabular-nums; }
+  .rt thead th { color: var(--text-muted); font-size: .85rem; }
+  .rt td[data-y="2026"] { color: var(--text-muted); }
+  .rt .rt-changed { font-weight: 700; }
+  .rt-note { display: block; color: var(--text-muted); font-size: .85rem; font-weight: 400; }
+  @media (max-width: 560px) {
+    .rt thead { display: none; }
+    .rt tr { display: grid; grid-template-columns: 1fr 1fr; padding: .7rem 1rem; border-bottom: 1px solid var(--border); }
+    .rt tbody tr:last-child { border-bottom: 0; }
+    .rt th, .rt td { padding: 0; border: 0; width: auto; }
+    .rt th { grid-column: 1 / -1; margin-bottom: .3rem; }
+    .rt td { text-align: left; }
+    .rt td::before { content: attr(data-y); display: block; font-size: .75rem; font-weight: 400; color: var(--text-muted); }
+  }
+</style>
