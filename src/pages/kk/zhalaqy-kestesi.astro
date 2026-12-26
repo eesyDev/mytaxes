@@ -1,0 +1,61 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { salaryTables } from '../../lib/salary-tables.js'
+import { money } from '../../data/planning-2027.js'
+const { byGross, byNet } = salaryTables()
+const row = (gross: number) => byGross.find((r) => r.gross === gross)!
+const target = byNet.find((r) => r.net === 300000)!
+---
+<Layout lang="kk"
+  title="2027 жылғы жалақы кестесі: окладтан қолға қанша тиеді"
+  description="110 000 ₸-ден 1 000 000 ₸-ге дейінгі окладтан қолға қанша тиеді және қолға 200, 300 немесе 500 мың теңге алу үшін қандай оклад керек. Қазақстан, 2027 жыл."
+  breadcrumbs={[{ name: 'Басты бет', item: '/kk/' }, { name: '2027 жылғы жалақы кестесі' }]}
+>
+  <div class="tax-table max-w-4xl mx-auto">
+    <h1>2027 жылғы жалақы кестесі: окладтан қолға қанша тиеді</h1>
+    <p>2027 жылы 300 000 ₸ окладтан қолға <strong>{money(row(300000).net)}</strong>, 500 000 ₸ окладтан <strong>{money(row(500000).net)}</strong> тиеді. Қолға дәл 300 000 ₸ алу үшін <strong>{money(target.gross)}</strong> оклад керек. Кестедегі соманы бассаңыз, калькулятор барлық ұсталымды көрсетеді.</p>
+
+    <h2>Окладтан қолға қанша тиеді</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Оклад бойынша қолға тиетін жалақы">
+      <table>
+        <caption>2027 жыл, толық ай, 30 АЕК базалық салықтық шегерім қолданылады</caption>
+        <thead><tr><th scope="col">Оклад</th><th scope="col">Қолға тиеді</th><th scope="col">МЗЖ және МӘМС</th><th scope="col">ЖТС</th><th scope="col">2026 жылдан артық</th></tr></thead>
+        <tbody>{byGross.map((r) => <tr><th scope="row"><a href={`/kk/calculators/zhalaqy?oklad=${r.gross}&year=2027`} rel="nofollow">{money(r.gross)}</a></th><td><strong>{money(r.net)}</strong></td><td>{money(r.funds)}</td><td>{money(r.ipn)}</td><td>{money(r.plus)}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p>Окладтан зейнетақы жарнасы (МЗЖ) — 10%, медициналық сақтандыру жарнасы (МӘМС) — 2% және жеке табыс салығы (ЖТС) ұсталады. АЕК өскен сайын салық салынбайтын шегерім де өседі, сондықтан қолға сәл көбірек тиеді.</p>
+    <p><strong>Шегерім қолданылмаса,</strong> 160 000 ₸-ден басталатын окладтарда қолға {money(14079)} аз тиеді. Мысалы, өтініш бермесеңіз немесе шегерімді басқа жұмыста алып жүрсеңіз.</p>
+
+    <h2>Қолға керек сома үшін қандай оклад қажет</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Қолға тиетін сома бойынша оклад">
+      <table>
+        <caption>2027 жыл, толық ай. Жұмыс берушінің шығыны — оклад пен оның үстіне төленетін барлық төлем</caption>
+        <thead><tr><th scope="col">Қолға тиеді</th><th scope="col">Шегеріммен оклад</th><th scope="col">Шегерімсіз оклад</th><th scope="col">ЖШС шығыны, оңайлатылған</th><th scope="col">ЖШС шығыны, жалпы режим</th></tr></thead>
+        <tbody>{byNet.map((r) => <tr><th scope="row"><a href={`/kk/calculators/zhalaqy?na-ruki=${r.net}&year=2027`} rel="nofollow">{money(r.net)}</a></th><td><strong>{money(r.gross)}</strong></td><td>{money(r.noDeduction)}</td><td>{money(r.simplified)}</td><td>{money(r.our)}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p>Жұмысқа орналасарда айтылған сома оклад па, әлде қолға тиетін ақша ма — нақтылап алыңыз. 300 000 ₸ үшін айырма айына {money(target.gross - 300000)}.</p>
+
+    <h2>Кесте қашан сәйкес келмейді</h2>
+    <ul>
+      <li>жылдық табыс 8 500 АЕК-тен асса: асқан бөлігінен ЖТС 15%;</li>
+      <li>зейнеткер, студент, көпбалалы ана болсаңыз немесе мүгедектігіңіз болса;</li>
+      <li>ай толық істелмесе, демалыс не ауырған күндер болса;</li>
+      <li>еңбек шартымен емес, азаматтық-құқықтық шартпен жұмыс істесеңіз.</li>
+    </ul>
+    <p>Дереккөз: <a href="https://adilet.zan.kz/kaz/docs/K2500000214">Салық кодексі</a>. Барлық мөлшерлеме — <a href="/kk/aek-etzh">АЕК және ЕТЖ бетінде</a>.</p>
+  </div>
+</Layout>
+<style is:global>
+  .tax-table { line-height: 1.75; }
+  .tax-table h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 800; line-height: 1.2; margin-bottom: 1.25rem; }
+  .tax-table h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.35; margin: 2rem 0 1rem; }
+  .tax-table p, .tax-table ul { margin-bottom: 1rem; }
+  .tax-table ul { list-style: disc; padding-left: 1.5rem; }
+  .tax-table a { color: var(--accent); text-decoration: underline; }
+  .tax-table .table-scroll { overflow-x: auto; margin: 1.5rem 0; background: var(--surface); }
+  .tax-table table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .tax-table caption { text-align: left; font-weight: 600; padding-bottom: .5rem; background: var(--bg); }
+  .tax-table th, .tax-table td { padding: .75rem; border-bottom: 1px solid var(--border); text-align: left; }
+  .tax-table th { background: var(--surface-muted); }
+</style>

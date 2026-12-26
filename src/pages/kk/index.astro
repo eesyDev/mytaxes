@@ -1,0 +1,36 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { kkCalculators } from '../../data/kk-pages'
+import { TAX_YEARS } from '../../data/tax-years.js'
+import { money } from '../../data/planning-2027.js'
+const cards = [
+  ...kkCalculators,
+  { title: '2027 жылғы жалақы кестесі', text: '110 000 ₸-ден 1 000 000 ₸-ге дейінгі оклад пен қолға тиетін сома.', href: '/kk/zhalaqy-kestesi' },
+  { title: 'АЕК, ЕТЖ және мөлшерлемелер', text: '2027 жылғы салықтар, жарналар, шегерімдер мен лимиттер.', href: '/kk/aek-etzh' },
+]
+---
+<Layout lang="kk"
+  title="Салық және жалақы калькуляторлары 2026–2027 — Қазақстан"
+  description="Қолға тиетін жалақыны, ЖК салығын есептеңіз, 2027 жылғы АЕК, ЕТЖ және салық мөлшерлемелерін көріңіз. Тегін, тіркелусіз."
+>
+  <section class="text-center pt-4 sm:pt-8 pb-8">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-4">Қазақстанның салық және жалақы калькуляторлары</h1>
+    <p class="text-muted text-lg max-w-xl mx-auto">2026 және 2027 жылғы мөлшерлемелер. Тегін, тіркелусіз.</p>
+  </section>
+  <section class="grid sm:grid-cols-2 gap-4 mb-10" aria-label="Калькуляторлар мен кестелер">
+    {cards.map((c) => (
+      <a href={c.href} class="group flex items-center justify-between gap-4 bg-surface border border-border rounded-panel p-5 sm:p-6">
+        <span>
+          <span class="block text-xl font-bold group-hover:text-accent-hover transition-colors">{c.title}</span>
+          <span class="block text-sm text-muted mt-1">{c.text}</span>
+        </span>
+        <span class="text-accent" aria-hidden="true">→</span>
+      </a>
+    ))}
+  </section>
+  <section class="bg-accent-soft border border-border rounded-panel p-6 mb-10">
+    <h2 class="text-xl font-bold mb-2">2027 жылғы 1 қаңтардан бастап</h2>
+    <p>АЕК — <strong>{money(TAX_YEARS[2027].MRP)}</strong>, ең төменгі жалақы — <strong>{money(TAX_YEARS[2027].MZP)}</strong>. ЖК өзі үшін айына кемінде <strong>{money(29150)}</strong> төлейді.</p>
+  </section>
+  <p class="text-muted">Сайттың басқа бөлімдері — мақалалар, салық күнтізбесі және құжат үлгілері — әзірге <a class="text-accent underline" href="/" hreflang="ru">орыс тілінде</a>.</p>
+</Layout>

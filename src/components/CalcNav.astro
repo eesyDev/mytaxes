@@ -1,14 +1,16 @@
 ---
 // Общая навигация по калькуляторам. На телефоне прокручивается, на широком экране переносится по строкам.
 import { calculators } from '../data/calculators'
-interface Props { active: string }
-const { active } = Astro.props
+import { kkCalculators, type Lang } from '../data/kk-pages'
+interface Props { active: string; lang?: Lang }
+const { active, lang = 'ru' } = Astro.props
+const list = lang === 'kk' ? kkCalculators : calculators
 const current = Astro.url.pathname.replace(/\/+$/, '') || '/'
 ---
 
 <nav id="calc-nav" class="mb-8 overflow-x-auto" aria-label="Калькуляторы">
   <div class="flex gap-1 bg-surface-muted p-1 rounded-panel w-max sm:w-auto sm:flex-wrap sm:justify-center">
-    {calculators.map((tab) => (
+    {list.map((tab) => (
       tab.key === active || tab.href === current ? (
         <span aria-current="page" class="px-3 py-2 rounded-panel text-[13px] font-bold bg-accent text-on-accent whitespace-nowrap cursor-default">{tab.tab}</span>
       ) : (

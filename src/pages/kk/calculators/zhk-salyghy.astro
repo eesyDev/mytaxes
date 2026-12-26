@@ -1,0 +1,72 @@
+---
+import CalcShell from '../../../components/CalcShell.astro'
+import YearSwitch from '../../../components/YearSwitch.astro'
+const faqs = [
+  { q: 'Оңайлатылған декларация бойынша ЖК қанша салық төлейді?', a: 'Табыстың 4%-ын. Мәслихат мөлшерлемені 2%-дан 6%-ға дейін белгілей алады. Шығыстар шегерілмейді, есеп жарты жылда бір рет 910.00 нысанымен тапсырылады.' },
+  { q: '2027 жылы ЖК өзі үшін ең аз дегенде қанша төлейді?', a: 'Айына 29 150 ₸. Бұған МЗЖ, ЖМЗЖ, әлеуметтік аударымдар және МӘМС жарнасы кіреді.' },
+  { q: 'Табыс болмаса, төлеу керек пе?', a: 'Табыстан салық болмайды. Бірақ МӘМС жарнасын табыс болмаса да ай сайын төлейді: 1,4 ЕТЖ-нің 5%-ы. Есепті де тапсыру керек.' },
+  { q: 'Патент 2027 жылы жұмыс істей ме?', a: 'Жоқ. Патент 2026 жылғы 1 қаңтардан бастап жойылған.' },
+  { q: 'Оңайлатылған декларация бойынша ҚҚС төлене ме?', a: 'Жоқ, бұл режимдегі ЖК ҚҚС төлеуші болып саналмайды. Жылдық табыс шегі — 600 000 АЕК.' },
+]
+---
+<CalcShell lang="kk"
+  title="ЖК салық калькуляторы 2026–2027 Қазақстан: оңайлатылған және жалпы режим"
+  description="Жеке кәсіпкердің салығын есептеңіз: оңайлатылған декларация 4% немесе жалпы режим, өзі және қызметкерлер үшін төлемдер, бір айға немесе жарты жылға."
+  heading="ЖК салық калькуляторы"
+  subheading="Оңайлатылған декларация немесе жалпы режим, өзіңіз және қызметкерлер үшін төлемдер."
+  active="ip" faqs={faqs}
+>
+  <Fragment slot="inputs">
+    <div class="calc-field"><span class="calc-label">Жыл</span><YearSwitch label="Есептеу жылы" /></div>
+    <div class="calc-field"><span class="calc-label">Кезең</span><div id="period" class="calc-segment" role="group" aria-label="Кезең"><button type="button" data-value="1">Бір ай</button><button type="button" data-value="6">Жарты жыл</button></div></div>
+    <div class="calc-field"><span class="calc-label">Режим</span><div id="regime" class="calc-segment" role="group" aria-label="Режим"><button type="button" data-value="simpl">Оңайлатылған</button><button type="button" data-value="our">Жалпы</button></div></div>
+    <div class="calc-field"><label for="income" id="income-label">Бір айлық табыс, ₸</label><input id="income" type="number" inputmode="numeric" min="0" value="1000000" /></div>
+    <div class="calc-field" id="rate-field"><label for="rate">Мөлшерлеме, %</label><input id="rate" type="number" inputmode="decimal" min="2" max="6" step="0.5" value="4" /><p class="calc-hint">Негізгісі — 4%. Мәслихат 2%-дан 6%-ға дейін белгілей алады.</p></div>
+    <div class="calc-field" id="expenses-field" hidden><label for="expenses" id="expenses-label">Бір айлық шығыс, ₸</label><input id="expenses" type="number" inputmode="numeric" min="0" value="0" /><p class="calc-hint">Тек құжатпен расталғаны.</p></div>
+    <label class="calc-check"><input id="real" type="checkbox" /><span>Өзім үшін жарналарды ең аз сомадан (1 ЕТЖ) емес, нақты табыстан төлеймін</span></label>
+    <label class="calc-check"><input id="has-workers" type="checkbox" /><span>Жалдамалы қызметкерлер бар</span></label>
+    <div id="workers-fields" class="grid grid-cols-2 gap-4" hidden>
+      <div class="calc-field"><label for="workers">Нешеу</label><input id="workers" type="number" inputmode="numeric" min="1" value="1" /></div>
+      <div class="calc-field"><label for="net">Әрқайсысының қолына, ₸</label><input id="net" type="number" inputmode="numeric" min="0" value="200000" /></div>
+    </div>
+  </Fragment>
+
+  <h2>Сома неден құралады</h2>
+  <ul>
+    <li><strong>Оңайлатылған декларация салығы</strong> — табыстың 4%-ы.</li>
+    <li><strong>Жалпыға бірдей белгіленген (жалпы) режим салығы</strong> — шығыстар шегерілген табыстың 10%-ы, жылына 230 000 АЕК-тен асқан бөлігінен 15%. Бұған әлеуметтік салық қосылады: айына өзіңіз үшін 2 АЕК және әр қызметкер үшін 1 АЕК.</li>
+    <li><strong>Өзіңіз үшін төлемдер</strong> — МЗЖ, ЖМЗЖ, әлеуметтік аударымдар және МӘМС жарнасы.</li>
+    <li><strong>Қызметкерлер үшін төлемдер</strong> — жалақыдан ұсталатын және оның үстіне төленетін сома. Қолға берілетін жалақының өзі қорытындыға кірмейді.</li>
+  </ul>
+  <h2>Нені ескеру керек</h2>
+  <p>1975 жылға дейін туған ЖК өзі үшін ЖМЗЖ төлемейді, сондықтан оның сомасы аз болады. Қызметкерлер толық ай жұмыс істеді және 30 АЕК шегерім қолданылады деп есептелген. Жалпы режимде калькулятор табысты жарналарыңызға өздігінен азайтпайды.</p>
+  <p>Барлық мөлшерлеме мен шек — <a href="/kk/aek-etzh">2027 жылғы кестеде</a>. Құқықтық негіз: <a href="https://adilet.zan.kz/kaz/docs/K2500000214">Салық кодексінің</a> 363, 557 және 715-баптары.</p>
+</CalcShell>
+<script>
+  import { el, num, fmt, checked, segment, yearSwitch, showResult, onInput } from '../../../lib/calc-ui'
+  import type { Row } from '../../../lib/calc-ui'
+  import { calculateIp } from '../../../lib/calculators.js'
+  const year = yearSwitch(run)
+  const period = segment('period', '1', run)
+  const regime = segment('regime', 'simpl', run)
+  function run() {
+    const months = Number(period())
+    const our = regime() === 'our'
+    const workers = checked('has-workers')
+    const per = months === 1 ? 'Бір айлық' : 'Жарты жылдық'
+    el('income-label').textContent = `${per} табыс, ₸`
+    el('expenses-label').textContent = `${per} шығыс, ₸`
+    el('rate-field').hidden = our
+    el('expenses-field').hidden = !our
+    el('workers-fields').hidden = !workers
+    const r = calculateIp({ year: year(), regime: regime(), months, income: num('income'), expenses: num('expenses'),
+      rate: num('rate'), realBase: checked('real'), workers: workers ? num('workers') : 0, workerNet: num('net') })
+    const rows: Row[] = [[our ? 'Таза табыстан ЖТС' : 'Оңайлатылған декларация салығы', fmt(r.tax), true]]
+    if (our) rows.push(['Әлеуметтік салық', fmt(r.socialTax)])
+    rows.push(['Өзі үшін МЗЖ', fmt(r.opv)], ['Өзі үшін ЖМЗЖ', fmt(r.opvr)], ['Әлеуметтік аударымдар', fmt(r.so)], ['МӘМС жарнасы', fmt(r.vosms)])
+    if (workers) rows.push(['Қызметкерлер үшін салық пен жарналар', fmt(r.staffTaxes), true])
+    showResult({ label: `${per} төлем, ${year()} жыл`, value: fmt(r.total) }, rows)
+  }
+  onInput(run)
+  run()
+</script>

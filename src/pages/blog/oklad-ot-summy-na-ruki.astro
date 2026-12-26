@@ -1,7 +1,7 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
 import Diagram from '../../components/Diagram.astro'
-import { calculateSalary, calculateGrossFromNet } from '../../lib/salary-calc.js'
+import { salaryTables } from '../../lib/salary-tables.js'
 import { money } from '../../data/planning-2027.js'
 export const meta = {
   title: 'Зарплата на руки в 2027 году: таблица по окладам и обратный расчёт',
@@ -10,17 +10,7 @@ export const meta = {
   datePublished: '2026-10-10',
   dateModified: '2026-12-24',
 }
-const options = (ded30: boolean, employerMode = 'our', year = 2027) => ({ year, employerMode, deductions: { ded30 } })
-const direct = (amount: number, year = 2027) => calculateSalary({ incomeItems: [{ type: 'salary', amount }], options: options(true, 'our', year) })
-const sums = [110000, 150000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 600000, 700000, 800000, 900000, 1000000]
-const byGross = sums.map((gross) => {
-  const r = direct(gross)
-  return { gross, funds: r.employee.opv + r.employee.vosms, ipn: r.employee.ipn, net: r.naRuki, plus: r.naRuki - direct(gross, 2026).naRuki }
-})
-const byNet = sums.slice(1).map((net) => {
-  const r = calculateGrossFromNet(net, options(true))
-  return { net, gross: r.grossSalary, noDeduction: calculateGrossFromNet(net, options(false)).grossSalary, our: r.totalCost, simplified: calculateGrossFromNet(net, options(true, 'simplified')).totalCost }
-})
+const { byGross, byNet } = salaryTables()
 const row = (gross: number) => byGross.find((r) => r.gross === gross)!
 const target = byNet.find((r) => r.net === 300000)!
 ---

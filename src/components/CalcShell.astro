@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro'
 import CalcNav from './CalcNav.astro'
 import FaqSection from './FaqSection.astro'
+import type { Lang } from '../data/kk-pages'
 
 interface Props {
   title: string
@@ -10,37 +11,41 @@ interface Props {
   subheading: string
   active: string
   faqs: Array<{ q: string; a: string }>
+  lang?: Lang
 }
-const { title, description, heading, subheading, active, faqs } = Astro.props
+const { title, description, heading, subheading, active, faqs, lang = 'ru' } = Astro.props
+const kk = lang === 'kk'
 ---
 
-<Layout title={title} description={description} calculator={{ name: heading, description }}>
+<Layout lang={lang} title={title} description={description} calculator={{ name: heading, description }}>
   <div class="text-center mb-8">
     <h1 class="text-3xl sm:text-4xl font-bold text-text mb-3 tracking-tight">{heading}</h1>
     <p class="text-muted max-w-2xl mx-auto">{subheading}</p>
   </div>
-  <CalcNav active={active} />
+  <CalcNav active={active} lang={lang} />
 
   <div class="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
     <form id="calc-form" class="lg:col-span-5 min-w-0 bg-surface border border-border rounded-panel p-5 sm:p-7 space-y-6" onsubmit="return false">
       <slot name="inputs" />
     </form>
-    <section class="lg:col-span-7 min-w-0 bg-surface border border-border rounded-panel p-5 sm:p-8 lg:sticky lg:top-8" aria-label="Результат расчёта">
+    <section class="lg:col-span-7 min-w-0 bg-surface border border-border rounded-panel p-5 sm:p-8 lg:sticky lg:top-8" aria-label={kk ? 'Есептеу нәтижесі' : 'Результат расчёта'}>
       <div class="bg-text text-on-accent rounded-panel p-6 mb-6" aria-live="polite">
-        <p id="out-label" class="eyebrow mb-1">Результат</p>
+        <p id="out-label" class="eyebrow mb-1">{kk ? 'Нәтиже' : 'Результат'}</p>
         <p id="out-main" class="text-3xl sm:text-4xl font-bold tracking-tight">0 ₸</p>
       </div>
       <dl id="out-rows"></dl>
       <p id="out-note" hidden class="mt-5 bg-note-bg border border-note-border rounded-panel p-4 text-sm text-text"></p>
-      <noscript><p class="text-sm">Для расчёта включите JavaScript. Формулы описаны ниже.</p></noscript>
+      <noscript><p class="text-sm">{kk ? 'Есептеу үшін JavaScript қосыңыз. Формулалар төменде.' : 'Для расчёта включите JavaScript. Формулы описаны ниже.'}</p></noscript>
     </section>
   </div>
 
   <section class="calc-text my-14">
     <slot />
-    <p class="text-sm text-muted">Расчёт справочный: он не учитывает все льготы и особенности. <a href="/methodology">Методика и ограничения</a>.</p>
+    {kk
+      ? <p class="text-sm text-muted">Есеп анықтамалық: ол барлық жеңілдік пен ерекшелікті ескермейді. <a href="/methodology">Әдістеме (орысша)</a>.</p>
+      : <p class="text-sm text-muted">Расчёт справочный: он не учитывает все льготы и особенности. <a href="/methodology">Методика и ограничения</a>.</p>}
   </section>
-  <FaqSection faqs={faqs} />
+  <FaqSection faqs={faqs} heading={kk ? 'Жиі қойылатын сұрақтар' : undefined} />
 </Layout>
 
 <style is:global>

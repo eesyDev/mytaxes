@@ -1,0 +1,67 @@
+---
+import CalcShell from '../../../components/CalcShell.astro'
+import YearSwitch from '../../../components/YearSwitch.astro'
+const faqs = [
+  { q: 'Окладтан не ұсталады?', a: 'Міндетті зейнетақы жарнасы (МЗЖ) — 10%, медициналық сақтандыру жарнасы (МӘМС) — 2% және жеке табыс салығы (ЖТС) — 10%. Салықты шегерімдерден кейінгі сомадан есептейді.' },
+  { q: 'Базалық салықтық шегерім деген не?', a: 'Бұл — салық салынбайтын сома: айына 30 АЕК. 2027 жылы — 140 790 ₸, 2026 жылы — 129 750 ₸. Оны бір ғана жұмыс орнында қолданады, ол үшін өтініш беру керек.' },
+  { q: 'Жұмыс беруші оклад үстіне не төлейді?', a: 'Жұмыс берушінің зейнетақы жарнасын (ЖМЗЖ), әлеуметтік аударымдарды және медициналық сақтандыру аударымдарын. Жалпыға бірдей белгіленген режимдегі ЖШС бұған қоса әлеуметтік салық төлейді.' },
+  { q: '2027 жылы қолға тиетін сома өсе ме?', a: 'Иә, аздап. АЕК өскен соң шегерім де өседі, сондықтан көптеген окладта қолға 1 104 ₸ артық тиеді.' },
+]
+---
+<CalcShell lang="kk"
+  title="Жалақы калькуляторы 2026–2027 Қазақстан: қолға қанша тиеді"
+  description="Окладты жазып, қолға тиетін соманы біліңіз. Немесе керек сома үшін қандай оклад қажет екенін есептеңіз. МЗЖ, МӘМС, ЖТС, 2026 және 2027 жылғы мөлшерлемелер."
+  heading="Жалақы калькуляторы"
+  subheading="Окладтан қолға қанша тиеді, қанша ұсталады және қызметкер жұмыс берушіге қаншаға түседі."
+  active="salary" faqs={faqs}
+>
+  <Fragment slot="inputs">
+    <div class="calc-field"><span class="calc-label">Жыл</span><YearSwitch label="Есептеу жылы" /></div>
+    <div class="calc-field"><span class="calc-label">Не белгілі</span><div id="direction" class="calc-segment" role="group" aria-label="Не белгілі"><button type="button" data-value="gross">Оклад</button><button type="button" data-value="net">Қолға тиетін сома</button></div></div>
+    <div class="calc-field"><label for="amount" id="amount-label">Айлық оклад, ₸</label><input id="amount" type="number" inputmode="numeric" min="0" value="300000" /></div>
+    <div class="calc-field"><span class="calc-label">Жұмыс берушінің режимі</span><div id="mode" class="calc-segment" role="group" aria-label="Жұмыс берушінің режимі"><button type="button" data-value="simplified">Оңайлатылған</button><button type="button" data-value="our">Жалпы</button></div><p class="calc-hint">Қолға тиетін сомаға әсер етпейді, тек жұмыс берушінің шығыны өзгереді.</p></div>
+    <label class="calc-check"><input id="ded" type="checkbox" checked /><span>Базалық салықтық шегерім қолданылады (айына 30 АЕК)</span></label>
+  </Fragment>
+
+  <h2>Калькулятор қалай есептейді</h2>
+  <ul>
+    <li><strong>МЗЖ:</strong> окладтың 10%-ы, жинақтаушы зейнетақы қорындағы шотыңызға түседі.</li>
+    <li><strong>МӘМС жарнасы:</strong> окладтың 2%-ы, медициналық сақтандыру үшін.</li>
+    <li><strong>ЖТС:</strong> окладтан осы екі жарна мен базалық шегерім алынады, қалған сомадан 10% ұсталады.</li>
+  </ul>
+  <p>Есеп еңбек шарты бойынша толық жұмыс істеген айға арналған. Зейнеткерлер, студенттер, көпбалалы аналар және мүгедектігі бар адамдар үшін ұсталымдар басқаша. Жылдық табыс 8 500 АЕК-тен асса, асқан бөлігінен 15% ұсталады, калькулятор мұны ескермейді.</p>
+  <p>Дайын сомалар — <a href="/kk/zhalaqy-kestesi">2027 жылғы жалақы кестесінде</a>. Құқықтық негіз: <a href="https://adilet.zan.kz/kaz/docs/K2500000214">Салық кодексі</a>.</p>
+</CalcShell>
+<script>
+  import { el, num, fmt, checked, segment, yearSwitch, showResult, onInput } from '../../../lib/calc-ui'
+  import { calculateSalary, calculateGrossFromNet } from '../../../lib/salary-calc.js'
+  // Сілтеме соманы бірден қоя алады: ?oklad=300000&year=2027 немесе ?na-ruki=300000
+  const query = new URLSearchParams(location.search)
+  const net = Math.floor(Number(query.get('na-ruki')))
+  const gross = Math.floor(Number(query.get('oklad')))
+  if (net > 0 || gross > 0) el<HTMLInputElement>('amount').value = String(net > 0 ? net : gross)
+  const year = yearSwitch(run, query.get('year'))
+  const direction = segment('direction', net > 0 ? 'net' : 'gross', run)
+  const mode = segment('mode', 'simplified', run)
+  function run() {
+    const reverse = direction() === 'net'
+    el('amount-label').textContent = reverse ? 'Қолға тиетін сома, ₸' : 'Айлық оклад, ₸'
+    const amount = Math.max(0, num('amount'))
+    const options = { year: year(), employerMode: mode(), deductions: { ded30: checked('ded') } }
+    const r = reverse ? calculateGrossFromNet(amount, options) : calculateSalary({ incomeItems: [{ type: 'salary', amount }], options })
+    showResult(reverse ? { label: `Керек оклад, ${year()} жыл`, value: fmt(r.gross) } : { label: `Қолға тиеді, ${year()} жыл`, value: fmt(r.naRuki) }, [
+      ['Оклад', fmt(r.gross)],
+      ['МЗЖ, 10%', fmt(r.employee.opv)],
+      ['МӘМС жарнасы, 2%', fmt(r.employee.vosms)],
+      ['ЖТС, 10%', fmt(r.employee.ipn)],
+      ['Қолға тиеді', fmt(r.naRuki), true],
+      ['ЖМЗЖ', fmt(r.employer.opvr)],
+      ['Әлеуметтік аударымдар', fmt(r.employer.so)],
+      ['МӘМС аударымдары', fmt(r.employer.oosms)],
+      ...(mode() === 'our' ? [['Әлеуметтік салық', fmt(r.employer.sn)] as [string, string]] : []),
+      ['Жұмыс берушінің жалпы шығыны', fmt(r.totalCost), true],
+    ])
+  }
+  onInput(run)
+  run()
+</script>
