@@ -23,7 +23,8 @@ export async function tg(method, body = {}) {
 // Одно соединение на экземпляр функции. Если оно зависло после простоя, закрываем и в следующий раз открываем заново.
 let client;
 function connect() {
-  const created = createClient({ url: redisUrl(), socket: { connectTimeout: 5000, reconnectStrategy: false } });
+  // RESP 2: ответ HGETALL приходит плоским списком, как ждёт store.all().
+  const created = createClient({ url: redisUrl(), RESP: 2, socket: { connectTimeout: 5000, reconnectStrategy: false } });
   // Текст ошибки не пишем: в нём может оказаться адрес базы.
   created.on('error', (err) => console.error('redis', err.code ?? err.name));
   return { created, ready: created.connect() };
@@ -56,6 +57,7 @@ export const store = {
   // HGETALL отдаёт плоский список: ключ, значение, ключ, значение.
   async all() {
     const flat = await redis('HGETALL', USERS);
+    if (!Array.isArray(flat)) throw new Error('Redis HGETALL: неожиданный формат ответа');
     const users = {};
     for (let i = 0; i < flat.length; i += 2) users[flat[i]] = JSON.parse(flat[i + 1]);
     return users;
