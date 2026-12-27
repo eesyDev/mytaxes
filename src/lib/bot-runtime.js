@@ -2,9 +2,20 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 const USERS = 'bot:users';
-const env = (...names) => names.map((n) => process.env[n]).find(Boolean);
+// Vercel может добавить к именам ключей базы свою приставку, например STORAGE_KV_REST_API_URL.
+// URL и токен берём с одной приставкой, чтобы не смешать две базы.
+function database() {
+  for (const [url, token] of [['KV_REST_API_URL', 'KV_REST_API_TOKEN'], ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']]) {
+    for (const key of Object.keys(process.env).filter((k) => k === url || k.endsWith(`_${url}`)).sort((a, b) => a.length - b.length)) {
+      const pair = { url: process.env[key], token: process.env[key.slice(0, -url.length) + token] };
+      if (pair.url && pair.token) return pair;
+    }
+  }
+  return null;
+}
 
-export const isConfigured = () => Boolean(process.env.TELEGRAM_BOT_TOKEN && env('KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL') && env('KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN'));
+// Чего не хватает для запуска: только названия, без значений.
+export const missingConfig = () => [!process.env.TELEGRAM_BOT_TOKEN && 'token', !database() && 'database'].filter(Boolean);
 
 export async function tg(method, body = {}) {
   const res = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${method}`, {
@@ -18,8 +29,9 @@ export async function tg(method, body = {}) {
 }
 
 async function redis(...command) {
-  const res = await fetch(env('KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL'), {
-    method: 'POST', headers: { authorization: `Bearer ${env('KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN')}` },
+  const db = database();
+  const res = await fetch(db.url, {
+    method: 'POST', headers: { authorization: `Bearer ${db.token}` },
     body: JSON.stringify(command.map(String)), signal: AbortSignal.timeout(10000),
   });
   const data = await res.json();

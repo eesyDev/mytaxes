@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { handleUpdate, runReminders, parseStart, reminderText, nextText, todayInKz } from './telegram-bot.js';
 import { DEADLINES, OPTIONS, PROFILES, filterDeadlines } from './tax-calendar.js';
-import { isFromTelegram, webhookSecret, store as redisStore } from './bot-runtime.js';
+import { isFromTelegram, webhookSecret, missingConfig, store as redisStore } from './bot-runtime.js';
 
 const ALL = OPTIONS.map((o) => o.key);
 function setup(users = {}, fail = {}) {
@@ -114,6 +114,19 @@ const tests = {
     assert.equal(isFromTelegram(req({ 'x-telegram-bot-api-secret-token': webhookSecret() })), true);
     assert.equal(isFromTelegram(req({ 'x-telegram-bot-api-secret-token': 'a'.repeat(64) })), false);
     assert.equal(isFromTelegram(req({})), false);
+  },
+  'Настройка: чего не хватает, ключи базы с приставкой': () => {
+    const saved = { ...process.env };
+    try {
+      for (const k of Object.keys(process.env)) if (/TELEGRAM_BOT_TOKEN|REST_API|REDIS_REST/.test(k)) delete process.env[k];
+      assert.deepEqual(missingConfig(), ['token', 'database']);
+      process.env.TELEGRAM_BOT_TOKEN = 'test';
+      process.env.A_KV_REST_API_URL = 'u';
+      process.env.KV_REST_API_TOKEN = 't';
+      assert.deepEqual(missingConfig(), ['database']);
+      process.env.A_KV_REST_API_TOKEN = 't';
+      assert.deepEqual(missingConfig(), []);
+    } finally { process.env = saved; }
   },
   'База: формат запросов и ответов Upstash': async () => {
     const h = new Map(); const kv = new Map();
