@@ -15,7 +15,7 @@ const revisedAt = getArticleDates(Astro.url.pathname).updated
 const updated = Astro.props.updated && revisedAt ? formatArticleDate(revisedAt) : undefined
 ---
 
-<div class="author-block flex items-center gap-4 border border-border rounded-panel p-5 bg-surface-muted my-10">
+<div class="author-block flex flex-wrap sm:flex-nowrap items-center gap-4 border border-border rounded-panel p-5 bg-surface-muted my-10">
   {photo ? (
     <img
       src={photo}
@@ -32,8 +32,8 @@ const updated = Astro.props.updated && revisedAt ? formatArticleDate(revisedAt) 
     <p class="text-sm text-muted">{role}</p>
   </div>
   {updated && (
-    <div class="text-xs text-muted text-right flex-shrink-0">
-      <span class="block">Обновлено</span>
+    <div class="text-xs text-muted w-full sm:w-auto sm:text-right flex-shrink-0">
+      <span class="sm:block">Обновлено</span>
       <span class="font-medium text-muted">{updated}</span>
     </div>
   )}

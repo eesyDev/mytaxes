@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro'
 import Diagram from '../../components/Diagram.astro'
 import AuthorBlock from '../../components/AuthorBlock.astro'
+import { author } from '../../config/author'
 import FaqSection from '../../components/FaqSection.astro'
 
 export const meta = {
@@ -35,7 +36,7 @@ const faqs = [
   description={meta.description}
   article={{
     authorName: 'Даниэль Амирханов',
-    authorTitle: 'Налоговый консультант · mytaxes.kz',
+    authorTitle: author.role,
     datePublished: '2026-09-23',
     dateModified: '2026-12-18',
     mentions: ['Инфляция', 'Курс тенге', 'ИПН', 'НДС'],
@@ -177,6 +178,6 @@ const faqs = [
       </section>
     </div>
 
-    <AuthorBlock name="Даниэль Амирханов" role="Налоговый консультант · mytaxes.kz" photo="/author.webp" updated="Декабрь 2026" />
+    <AuthorBlock name="Даниэль Амирханов" role={author.role} photo={author.photo} updated="Декабрь 2026" />
   </article>
 </Layout>
