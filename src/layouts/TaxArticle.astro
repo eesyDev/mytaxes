@@ -8,7 +8,7 @@ const isDraft = meta.draft === true
 ---
 <Layout title={meta.metaTitle ?? meta.title} description={meta.description} draftArticle={isDraft} article={isDraft ? undefined : {authorName:meta.authorName ?? 'Редакция MyTaxes.kz',headline:meta.title,datePublished:meta.datePublished,dateModified:meta.dateModified}}>
   <article class="tax-article max-w-4xl mx-auto">
-    <h1>{meta.title}</h1>
+    <h1>{meta.title.replace(/(\d) (?=\d{3}(?!\d)|₸)/g, '$1\u00a0')}</h1>
     {isDraft && (
       <aside class="bg-note-bg border border-note-border rounded-panel p-5 my-6 text-sm text-text">
         <strong>Черновик для проверки.</strong>

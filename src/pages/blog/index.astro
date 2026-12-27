@@ -21,7 +21,7 @@ const sortedPosts = posts
 ---
 
 <Layout
-  title="Статьи о налогах Казахстана: 2026 и изменения 2027 года"
+  title="Статьи о налогах и бизнесе в Казахстане: 2026 и 2027 годы"
   description="Налоги для ИП, ТОО и физлиц: правила 2026 года, показатели 2027, расчёты и сроки отчётности."
   pageType="CollectionPage"
   itemList={sortedPosts.map((post) => ({ name: post.title, url: `/blog/${post.slug}/` }))}
@@ -31,8 +31,8 @@ const sortedPosts = posts
   ]}
 >
 
-  <h1 class="text-3xl font-bold mb-2">Статьи о налогах</h1>
-  <p class="text-muted mb-8">Понятно о налогах в Казахстане. Без воды.</p>
+  <h1 class="text-3xl font-bold mb-2">Статьи о налогах и бизнесе</h1>
+  <p class="text-muted mb-8">Понятно о налогах, зарплате и своём деле в Казахстане. Без воды.</p>
 
   <!-- Поиск и темы работают в браузере; без JavaScript виден полный список. -->
   <div id="post-filter" hidden class="mb-8 space-y-4">
