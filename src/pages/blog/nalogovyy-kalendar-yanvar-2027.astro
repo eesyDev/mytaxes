@@ -1,6 +1,7 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
 import Diagram from '../../components/Diagram.astro'
+import BotLink from '../../components/BotLink.astro'
 
 export const meta = {
   title: 'Налоговый календарь на январь 2027: что и когда платить ИП и ТОО',
@@ -72,6 +73,7 @@ const deadlines = [
   <h2>Как не пропустить сроки</h2>
   <Diagram id="nalogovyy-kalendar-yanvar-2027" />
   <p>Заведите отдельные напоминания на отчётность и на оплату: сданная форма не заменяет перечисление денег. В платёжном поручении проверьте период, КБК и реквизиты. Импортёрам стоит заранее выделить 20-е число, а работодателям — проверить зарплатные сроки около 25-го.</p>
+  <BotLink />
   <div class="bg-accent-soft rounded-panel p-6 my-8">
     <p><a href="/calculators/ip">Посчитать ориентировочные платежи ИП</a> или <a href="/calculators/salary-too-our">зарплату ТОО</a>.</p>
     <p class="text-sm text-muted">Для декабрьских платежей выберите в калькуляторе 2026 год, для январских — 2027-й.</p>

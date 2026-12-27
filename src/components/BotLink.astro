@@ -1,0 +1,8 @@
+---
+import { botUsername } from '../config/bot'
+---
+{botUsername && (
+  <aside class="bg-surface-muted border border-border rounded-panel p-5 my-6">
+    <p style="margin:0"><strong>Напомним о сроках в Telegram.</strong>{' '}<a href={`https://t.me/${botUsername}`} target="_blank" rel="noopener">Откройте бота</a> и выберите, кто вы. Он бесплатно напишет за три дня и в день срока.</p>
+  </aside>
+)}
