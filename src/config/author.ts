@@ -4,10 +4,12 @@
 export const author = {
   name: 'Даниэль Амирханов',
   slug: 'daniel-amirkhanov',
-  photo: '', // TODO(owner): provide or confirm the author's photo (e.g. '/author.webp').
-  role: '', // TODO(owner): e.g. «Налоговый консультант» — only if true.
-  // TODO(owner): 2–4 paragraphs: experience, what he works on, how he checks materials.
-  bio: [] as string[],
+  photo: '/daniel-amirkhanov.webp', // provided by the owner, 27.12.2026
+  role: 'Трейдер и индивидуальный предприниматель', // confirmed by the owner, 27.12.2026
+  // TODO(owner): add experience: how long he has traded and run a business, how he checks materials.
+  bio: [
+    'Даниэль Амирханов — трейдер и индивидуальный предприниматель. Для MyTaxes.kz пишет о налогах ИП и самозанятых, криптовалюте, зарплатах и выплатах в Казахстане.',
+  ] as string[],
   // TODO(owner): topics, e.g. ['Налоги ИП', 'Декларация 270.00', 'Налогообложение криптовалют'].
   knowsAbout: [] as string[],
   // TODO(owner): certificates, membership in professional bodies, education — only real ones.
