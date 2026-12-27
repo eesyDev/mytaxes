@@ -1,0 +1,129 @@
+---
+import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
+import { PLANNING_2027, money } from '../../data/planning-2027.js'
+import { calculateSalesTarget } from '../../lib/calculators.js'
+import { calculateGrossFromNet } from '../../lib/salary-calc.js'
+
+export const meta = {
+  title: 'Сколько надо продать, чтобы заработать миллион в месяц: кофе, маникюр, уроки и маркетплейс',
+  metaTitle: 'Как заработать миллион в месяц: сколько надо продать',
+  description: '2 916 стаканов кофе, 128 маникюров или 566 заказов на маркетплейсе: сколько нужно продать, чтобы после налогов и расходов остался миллион тенге. С калькулятором.',
+  category: 'Бизнес · Деньги',
+  datePublished: '2026-12-27',
+  dateModified: '2026-12-27',
+}
+
+const goal = 1000000
+const n = (v) => v.toLocaleString('ru-KZ')
+// Кофейня: два бариста по 250 000 ₸ на руки и аренда.
+const barista = calculateGrossFromNet(250000, { year: 2027, employerMode: 'simplified', deductions: { ded30: true } })
+const rent = 350000
+const coffeeFixed = rent + 2 * barista.totalCost
+const cases = [
+  { name: 'Маникюр', price: 10000, cost: 1500, costNote: 'материалы', fixed: 0, days: 24 },
+  { name: 'Урок репетитора', price: 6000, cost: 0, costNote: 'нет', fixed: 0, days: 22 },
+  { name: 'Товар на маркетплейсе', price: 12000, cost: 9700, costNote: 'закупка 7 000, комиссия 1 500, доставка 1 200', fixed: 0, days: 30 },
+  { name: 'Кофе с собой', price: 1200, cost: 450, costNote: 'кофе, молоко, стакан', fixed: coffeeFixed, days: 30 },
+].map((c) => ({ ...c, ...calculateSalesTarget({ ...c, goal }) }))
+const [nails, lesson, market, coffee] = cases
+const selfNails = Math.ceil(goal / nails.perSale)
+const cheaper = calculateSalesTarget({ ...market, price: market.price * 0.9, goal })
+const dearer = calculateSalesTarget({ ...coffee, price: 1300, goal })
+---
+
+<TaxArticle meta={meta}>
+  <p>Чтобы у ИП остался миллион тенге в месяц, нужно сделать <strong>{n(nails.count)} маникюров</strong>, провести <strong>{n(lesson.count)} уроков</strong>, отправить <strong>{n(market.count)} заказов</strong> с маркетплейса или продать <strong>{n(coffee.count)} стаканов кофе</strong>. Это уже после налогов, взносов и расходов.</p>
+  <p>Цены и расходы здесь условные, чтобы показать сам расчёт. Налоги настоящие, по ставкам 2027 года. Свои цифры подставьте в калькулятор ниже.</p>
+
+  <Diagram id="skolko-prodat-chtoby-zarabotat-million" />
+
+  <h2>Посчитайте своё дело</h2>
+  <form id="target-form" class="bg-surface border border-border rounded-panel p-5 my-6" onsubmit="return false">
+    <div class="target-grid">
+      <label>Цена одной продажи, ₸<input id="t-price" type="number" inputmode="numeric" min="0" value="10000" /></label>
+      <label>Расход на одну продажу, ₸<input id="t-cost" type="number" inputmode="numeric" min="0" value="1500" /></label>
+      <label>Постоянные расходы в месяц, ₸<input id="t-fixed" type="number" inputmode="numeric" min="0" value="0" /></label>
+      <label>Сколько хотите оставить себе, ₸<input id="t-goal" type="number" inputmode="numeric" min="0" value="1000000" /></label>
+    </div>
+    <p id="t-out" class="target-out" aria-live="polite">Нужно продаж в месяц: {n(nails.count)}</p>
+    <p id="t-more" class="text-sm text-muted">Выручка {money(nails.revenue)}, налог 4% — {money(nails.tax)}, взносы за себя — {money(nails.self)}.</p>
+  </form>
+
+  <h2>Четыре примера</h2>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Сколько продаж нужно для миллиона тенге">
+    <table>
+      <caption>ИП на упрощёнке, 2027 год, ставка 4%, взносы за себя с минимальной базы</caption>
+      <thead><tr><th scope="col">Дело</th><th scope="col">Цена</th><th scope="col">Продаж в месяц</th><th scope="col">Остаётся с продажи</th><th scope="col">Расход на продажу</th><th scope="col">Выручка</th></tr></thead>
+      <tbody>{cases.map((c) => (
+        <tr><th scope="row">{c.name}</th><td>{money(c.price)}</td><td><strong>{n(c.count)}</strong></td><td>{money(c.perSale)}</td><td>{c.cost ? `${money(c.cost)}: ${c.costNote}` : c.costNote}</td><td>{money(c.revenue)}</td></tr>
+      ))}</tbody>
+    </table>
+  </div>
+
+  <h3>Маникюр: 5–6 клиентов в день</h3>
+  <p>При 24 рабочих днях {n(nails.count)} клиентов — это 5–6 человек в день. Одному мастеру это под силу, но почти без окон. Работа на дому, аренды нет. С арендой кресла клиентов нужно больше.</p>
+  <p>Мастер может работать и без ИП, как самозанятый. Он платит около 4% со всего дохода и не платит {money(nails.self)} взносов за себя. Тогда хватит {n(selfNails)} клиентов. Какие ещё занятия подходят, смотрите в <a href="/blog/zanyatiya-dlya-samozanyatyh-2027">списке для самозанятых</a>.</p>
+
+  <h3>Репетитор: 8 уроков в день</h3>
+  <p>Расходов почти нет, но {n(lesson.count)} уроков — это около восьми в каждый рабочий день. Столько вести тяжело. Поэтому преподаватели поднимают цену или берут группы: четыре ученика по 3 000 ₸ приносят 12 000 ₸ за тот же час, и уроков нужно вдвое меньше.</p>
+
+  <h3>Маркетплейс: 19 заказов в день</h3>
+  <p>С товара за {money(market.price)} остаётся всего {money(market.perSale)}. Налог при этом берут не с этой суммы, а со всей цены: 4% от {money(market.price)}, то есть {money(market.price * 0.04)}. Комиссия и закупка налог не уменьшают.</p>
+  <p>Скидка бьёт больно. Снизите цену на 10% при тех же расходах, и вместо {n(market.count)} заказов понадобится {n(cheaper.count)}. Комиссию для своей категории смотрите в кабинете продавца, она у площадок разная. Правила — в статье <a href="/blog/prodazhi-kaspi-marketpleysy-nalogi-2027">о налогах при продажах на Kaspi, Wildberries и Ozon</a>.</p>
+
+  <h3>Кофе: 97 стаканов в день</h3>
+  <p>Здесь главные расходы не в стакане. В примере аренда стоит {money(rent)}, и работают два бариста по 250 000 ₸ на руки. Каждый обходится в {money(barista.totalCost)} вместе с налогами и взносами. Всего {money(coffeeFixed)} в месяц ещё до первого стакана.</p>
+  <p>Зато цена решает многое. Стакан по 1 300 ₸ вместо 1 200 ₸ снижает план до {n(dearer.count)} штук. В расчёте нет ремонта, кофемашины и списанного молока, поэтому в жизни план будет выше.</p>
+
+  <h2>Как считать самому</h2>
+  <ol>
+    <li>Из цены вычтите 4% налога и расход на одну продажу. Это то, что остаётся с продажи.</li>
+    <li>Сложите желаемый доход, постоянные расходы и {money(nails.self)} взносов за себя.</li>
+    <li>Второе разделите на первое. Получится число продаж в месяц.</li>
+  </ol>
+  <p>Если после первого шага вышел ноль или минус, дело не спасёт никакое число продаж: сначала меняйте цену или расходы.</p>
+
+  <h2>Что в расчёт не вошло</h2>
+  <ul>
+    <li>Ставка упрощёнки в вашем районе может быть от 2% до 6%: <a href="/blog/stavka-uproshchenki-po-regionam-2027">ставки по регионам</a>.</li>
+    <li>Реклама, брак, возвраты и месяцы без клиентов.</li>
+    <li>Деньги на запуск. Часть людей может получить <a href="/blog/grant-na-biznes-2027">грант от государства</a>.</li>
+    <li>Взносы за себя посчитаны с минимальной базы, 1 МЗП. С большей базы они выше, как и будущая пенсия.</li>
+  </ul>
+  <p>Точный расчёт со своей ставкой и работниками делает <a href="/calculators/ip">калькулятор ИП</a>.</p>
+
+  <h2>Источники</h2>
+  <ul>
+    <li><a href="https://adilet.zan.kz/rus/docs/K2500000214">Налоговый кодекс РК</a>, ст. 724 и 726: доход и ставка упрощёнки.</li>
+    <li><a href="https://adilet.zan.kz/rus/docs/K2300000224">Социальный кодекс РК</a>: взносы ИП за себя.</li>
+    <li><a href={PLANNING_2027.budgetSource}>Закон о республиканском бюджете на 2027–2029 годы</a>, ст. 8: МЗП {money(PLANNING_2027.mzp)}.</li>
+  </ul>
+</TaxArticle>
+<style is:global>
+  .target-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; align-items: end; }
+  .target-grid label { font-weight: 600; font-size: .9rem; }
+  .target-grid input { display: block; width: 100%; margin-top: .4rem; background: var(--surface-muted); border: 1px solid transparent; padding: .7rem 1rem; font-size: 1.1rem; font-weight: 600; }
+  .tax-article .target-out { font-size: 1.4rem; font-weight: 700; line-height: 1.35; margin: 1.25rem 0 .25rem; }
+  .tax-article #t-more { margin: 0; }
+</style>
+<script>
+  import { el, num, fmt } from '../../lib/calc-ui'
+  import { calculateSalesTarget } from '../../lib/calculators.js'
+  function run() {
+    const r = calculateSalesTarget({ price: num('t-price'), cost: num('t-cost'), fixed: num('t-fixed'), goal: num('t-goal') })
+    if (!num('t-price')) {
+      el('t-out').textContent = 'Укажите цену одной продажи'
+      el('t-more').textContent = ''
+      return
+    }
+    el('t-out').textContent = r.possible
+      ? `Нужно продаж в месяц: ${r.count.toLocaleString('ru-KZ')}`
+      : 'С такой ценой каждая продажа в убыток'
+    el('t-more').textContent = r.possible
+      ? `Выручка ${fmt(r.revenue)}, налог 4% — ${fmt(r.tax)}, взносы за себя — ${fmt(r.self)}.`
+      : 'Цена за вычетом 4% налога не покрывает расход на продажу.'
+  }
+  el('target-form').addEventListener('input', run)
+  run()
+</script>

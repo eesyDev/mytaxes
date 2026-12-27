@@ -1,6 +1,6 @@
 // Ожидаемые значения посчитаны вручную по нормам или взяты из статей блога.
 import assert from 'node:assert/strict';
-import { calculateIp, calculateSelfEmployed, calculateSinglePayment, calculateVat, calculateVehicleTax,
+import { calculateSalesTarget, calculateIp, calculateSelfEmployed, calculateSinglePayment, calculateVat, calculateVehicleTax,
   calculatePension, calculateMaternity, calculateCrypto, SINGLE_PAYMENT, calculateJobLoss, calculateForm910 } from './calculators.js';
 import { calculateSalary } from './salary-calc.js';
 import { salaryExample, PLANNING_2027 } from '../data/planning-2027.js';
@@ -82,8 +82,8 @@ const tests = {
   'Уход до 1,5 лет: два пустых месяца, минимум и предел': () => {
     near(calculateMaternity({ startYear: 2026, startMonth: 10, income: 500000 }).careNet, 148500);
     const low = calculateMaternity({ startYear: 2027, startMonth: 0, status: 'self', income: 100000 });
-    near(low.careNet, 5.76 * 4693); assert.equal(low.careIsMinimum, true);
-    near(calculateMaternity({ startYear: 2027, startMonth: 0, income: 0, child: 2 }).careNet, 6.81 * 4693);
+    near(low.careNet, 5.76 * 4325); assert.equal(low.careIsMinimum, true);
+    near(calculateMaternity({ startYear: 2027, startMonth: 0, income: 0, child: 2 }).careNet, 6.81 * 4325);
   },
   'Потеря работы: примеры статьи, стаж, потолок, перерывы': () => {
     near(calculateJobLoss({ income: 400000, totalMonths: 60 }).net, 145800);
@@ -116,6 +116,17 @@ const tests = {
     near(calculateCrypto({ year: 2026, buy: 500000, sell: 800000 }).tax, 30000);
     near(calculateCrypto({ year: 2026, buy: 800000, sell: 500000 }).tax, 0);
     near(calculateCrypto({ year: 2026, buy: 0, sell: 1000000, otherIncome: 8500 * 4325 }).tax, 150000);
+  },
+  'Пособие на рождение в 2027 году считают по МРП 4 325 ₸': () => {
+    near(calculateMaternity({ startYear: 2027, startMonth: 0, income: 0 }).birthBenefit, 38 * 4325);
+    near(calculateMaternity({ startYear: 2027, startMonth: 0, income: 0, child: 4 }).birthBenefit, 63 * 4325);
+  },
+  'Сколько продать, чтобы остался миллион': () => {
+    const r = calculateSalesTarget({ price: 10000, cost: 1500, goal: 1000000 });
+    near(r.self, 29150); near(r.perSale, 8100); assert.equal(r.count, 128);
+    assert.equal(calculateSalesTarget({ price: 12000, cost: 9700, goal: 1000000 }).count, 566);
+    assert.ok(r.count * r.perSale - r.self >= 1000000 && (r.count - 1) * r.perSale - r.self < 1000000);
+    assert.equal(calculateSalesTarget({ price: 1000, cost: 970, goal: 1000000 }).possible, false);
   },
   'Рабочих дней в 2027 году — 247': () => assert.equal(WORKDAYS[2027].reduce((a, b) => a + b), 247),
 };

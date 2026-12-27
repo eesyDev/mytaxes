@@ -160,6 +160,8 @@ export function calculatePension({ age, savings }) {
 // startYear/startMonth (0–11) — месяц начала отпуска; роды — через 2 календарных месяца.
 // workedMonths — сколько последних месяцев перед отпуском шли отчисления.
 export const CHILD_BENEFIT_MRP = [5.76, 6.81, 7.85, 8.90];
+// В 2027 году детские пособия считают не по общему МРП, а по 4 325 ₸ (ст. 11 закона о бюджете). В 2026-м МРП один: тоже 4 325 ₸.
+const BENEFIT_MRP = 4325;
 const minWage = (year) => (year >= 2027 ? TAX_YEARS[2027].MZP : 85000);
 
 // Доход, который ГФСС учтёт за один месяц.
@@ -185,11 +187,10 @@ export function calculateMaternity({ status = 'worker', income, startYear, start
   const average12 = sum(start, 12) / 12;
   const average24 = sum(birth, 24) / 24;
   const birthYear = clamp(Math.floor(birth / 12), 2026, 2027);
-  const { MRP } = TAX_YEARS[birthYear];
 
   const maternityGross = average12 * days / 30;
   // Не меньше бюджетного пособия с учётом удержания ОПВ и не больше 40% от 7 МЗП.
-  const floor = CHILD_BENEFIT_MRP[clamp(child, 1, 4) - 1] * MRP;
+  const floor = CHILD_BENEFIT_MRP[clamp(child, 1, 4) - 1] * BENEFIT_MRP;
   const participant = average24 > 0;
   const careNet = participant
     ? Math.max(Math.min(average24 * 0.4, 0.4 * 7 * minWage(birthYear)) * 0.9, floor)
@@ -201,7 +202,7 @@ export function calculateMaternity({ status = 'worker', income, startYear, start
     maternityNet: maternityGross * 0.9,
     careNet,
     careIsMinimum: careNet === floor,
-    birthBenefit: (child >= 4 ? 63 : 38) * MRP,
+    birthBenefit: (child >= 4 ? 63 : 38) * BENEFIT_MRP,
   };
 }
 
@@ -231,4 +232,16 @@ export function calculateCrypto({ year, buy, sell, otherIncome = 0 }) {
   const other = positive(otherIncome);
   const tax = progressive(other + profit, threshold) - progressive(other, threshold);
   return { profit, tax, threshold };
+}
+
+// ─── Сколько продаж нужно, чтобы осталась нужная сумма ───
+// ИП на упрощёнке в 2027 году: налог со всей цены, взносы за себя с 1 МЗП. fixed — постоянные расходы за месяц.
+export function calculateSalesTarget({ price, cost = 0, fixed = 0, goal, rate = 4 }) {
+  const { MZP, RATES } = TAX_YEARS[2027];
+  const self = MZP * (RATES.opv + RATES.opvr + RATES.so + 0.07);
+  const perSale = positive(price) * (1 - rate / 100) - positive(cost);
+  if (!(perSale > 0)) return { self, perSale, count: 0, revenue: 0, tax: 0, possible: false };
+  const count = Math.ceil((positive(goal) + positive(fixed) + self) / perSale - 1e-9);
+  const revenue = count * price;
+  return { self, perSale, count, revenue, tax: revenue * rate / 100, possible: true };
 }

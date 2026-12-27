@@ -3,6 +3,8 @@
 export const PLANNING_2027 = {
   mrp: 4693,
   mzp: 110000,
+  // Для пособий семьям с детьми и на погребение, ст. 11 того же закона.
+  benefitMrp: 4325,
   opvr: 0.045,
   checkedAt: '2026-12-20',
   status: 'approved',
