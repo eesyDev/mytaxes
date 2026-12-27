@@ -1,21 +1,13 @@
-// Сеть и база для бота: Telegram Bot API и Upstash Redis (REST). Ключи — только в переменных Vercel.
+// Сеть и база для бота: Telegram Bot API и Redis. Ключи — только в переменных Vercel.
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { createClient } from 'redis';
 
 const USERS = 'bot:users';
-// Vercel может добавить к именам ключей базы свою приставку, например STORAGE_KV_REST_API_URL.
-// URL и токен берём с одной приставкой, чтобы не смешать две базы.
-function database() {
-  for (const [url, token] of [['KV_REST_API_URL', 'KV_REST_API_TOKEN'], ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']]) {
-    for (const key of Object.keys(process.env).filter((k) => k === url || k.endsWith(`_${url}`)).sort((a, b) => a.length - b.length)) {
-      const pair = { url: process.env[key], token: process.env[key.slice(0, -url.length) + token] };
-      if (pair.url && pair.token) return pair;
-    }
-  }
-  return null;
-}
+// Vercel может добавить к имени приставку, например STORAGE_REDIS_URL.
+const redisUrl = () => process.env[Object.keys(process.env).filter((k) => /(^|_)REDIS_URL$/.test(k) && process.env[k]).sort((a, b) => a.length - b.length)[0]];
 
 // Чего не хватает для запуска: только названия, без значений.
-export const missingConfig = () => [!process.env.TELEGRAM_BOT_TOKEN && 'token', !database() && 'database'].filter(Boolean);
+export const missingConfig = () => [!process.env.TELEGRAM_BOT_TOKEN && 'token', !redisUrl() && 'database'].filter(Boolean);
 
 export async function tg(method, body = {}) {
   const res = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${method}`, {
@@ -28,15 +20,33 @@ export async function tg(method, body = {}) {
   throw Object.assign(new Error(`${method}: ${data.description}`), { code: data.error_code, retryAfter: data.parameters?.retry_after });
 }
 
+// Одно соединение на экземпляр функции. Если оно зависло после простоя, закрываем и в следующий раз открываем заново.
+let client;
+function connect() {
+  const created = createClient({ url: redisUrl(), socket: { connectTimeout: 5000, reconnectStrategy: false } });
+  // Текст ошибки не пишем: в нём может оказаться адрес базы.
+  created.on('error', (err) => console.error('redis', err.code ?? err.name));
+  return { created, ready: created.connect() };
+}
+export function closeStore() {
+  const old = client;
+  client = undefined;
+  if (old?.created.isOpen) old.created.destroy();
+}
 async function redis(...command) {
-  const db = database();
-  const res = await fetch(db.url, {
-    method: 'POST', headers: { authorization: `Bearer ${db.token}` },
-    body: JSON.stringify(command.map(String)), signal: AbortSignal.timeout(10000),
-  });
-  const data = await res.json();
-  if (data.error || !res.ok) throw new Error(`Redis ${command[0]}: ${data.error ?? res.status}`);
-  return data.result;
+  if (!client || (client.opened && !client.created.isReady)) { closeStore(); client = connect(); }
+  const current = client;
+  let timer;
+  const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error('timeout'), { drop: true })), 8000); });
+  try {
+    return await Promise.race([timeout, (async () => {
+      try { await current.ready; current.opened = true; } catch { throw Object.assign(new Error('no connection'), { drop: true }); }
+      return current.created.sendCommand(command.map(String));
+    })()]);
+  } catch (err) {
+    if (client === current && (err.drop || !current.created.isReady)) closeStore();
+    throw new Error(`Redis ${command[0]}: ${err.message}`);
+  } finally { clearTimeout(timer); }
 }
 
 export const store = {

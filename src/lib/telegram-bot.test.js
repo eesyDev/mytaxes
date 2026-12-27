@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
+import { createServer } from 'node:net';
 import { handleUpdate, runReminders, parseStart, reminderText, nextText, todayInKz } from './telegram-bot.js';
 import { DEADLINES, OPTIONS, PROFILES, filterDeadlines } from './tax-calendar.js';
-import { isFromTelegram, webhookSecret, missingConfig, store as redisStore } from './bot-runtime.js';
+import { isFromTelegram, webhookSecret, missingConfig, closeStore, store as redisStore } from './bot-runtime.js';
 
 const ALL = OPTIONS.map((o) => o.key);
 function setup(users = {}, fail = {}) {
@@ -115,33 +115,50 @@ const tests = {
     assert.equal(isFromTelegram(req({ 'x-telegram-bot-api-secret-token': 'a'.repeat(64) })), false);
     assert.equal(isFromTelegram(req({})), false);
   },
-  'Настройка: чего не хватает, ключи базы с приставкой': () => {
+  'Настройка: чего не хватает, ключ базы с приставкой': () => {
     const saved = { ...process.env };
     try {
-      for (const k of Object.keys(process.env)) if (/TELEGRAM_BOT_TOKEN|REST_API|REDIS_REST/.test(k)) delete process.env[k];
+      for (const k of Object.keys(process.env)) if (/TELEGRAM_BOT_TOKEN|REDIS_URL/.test(k)) delete process.env[k];
       assert.deepEqual(missingConfig(), ['token', 'database']);
       process.env.TELEGRAM_BOT_TOKEN = 'test';
-      process.env.A_KV_REST_API_URL = 'u';
-      process.env.KV_REST_API_TOKEN = 't';
       assert.deepEqual(missingConfig(), ['database']);
-      process.env.A_KV_REST_API_TOKEN = 't';
+      process.env.STORAGE_REDIS_URL = 'redis://x';
       assert.deepEqual(missingConfig(), []);
     } finally { process.env = saved; }
   },
-  'База: формат запросов и ответов Upstash': async () => {
-    const h = new Map(); const kv = new Map();
-    const srv = createServer(async (q, r) => {
-      let b = ''; for await (const c of q) b += c;
-      const [cmd, key, a, v] = JSON.parse(b);
-      const result = q.headers.authorization !== 'Bearer t' ? undefined : {
-        HGET: () => h.get(a) ?? null, HSET: () => { h.set(a, v); return 1; }, HDEL: () => Number(h.delete(a)), HGETALL: () => [...h].flat(),
-        SET: () => (kv.has(key) ? null : (kv.set(key, a), 'OK')), DEL: () => Number(kv.delete(key)),
-      }[cmd]();
-      r.end(JSON.stringify(result === undefined ? { error: 'WRONGPASS' } : { result }));
+  'База: команды и ответы Redis, обрыв связи, неверный адрес': async () => {
+    const h = new Map(); const kv = new Map(); const sockets = new Set();
+    const bulk = (v) => (v == null ? '$-1\r\n' : `$${Buffer.byteLength(v)}\r\n${v}\r\n`);
+    const run = ([cmd, key, a, v]) => ({
+      HGET: () => bulk(h.get(a)), HSET: () => { h.set(a, v); return ':1\r\n'; }, HDEL: () => `:${Number(h.delete(a))}\r\n`,
+      HGETALL: () => `*${h.size * 2}\r\n${[...h].flat().map(bulk).join('')}`,
+      SET: () => { if (kv.has(key)) return bulk(null); kv.set(key, a); return '+OK\r\n'; }, DEL: () => `:${Number(kv.delete(key))}\r\n`,
+    }[cmd]?.() ?? '+OK\r\n');
+    const srv = createServer((sock) => {
+      sockets.add(sock); sock.on('error', () => {});
+      let buf = Buffer.alloc(0);
+      sock.on('data', (chunk) => {
+        buf = Buffer.concat([buf, chunk]);
+        for (;;) {
+          let at = 0;
+          const line = () => { const e = buf.indexOf('\r\n', at); if (e < 0) return null; const t = buf.toString('utf8', at, e); at = e + 2; return t; };
+          const head = line();
+          if (!head) return;
+          const args = [];
+          for (let i = 0; i < Number(head.slice(1)); i++) {
+            const size = line();
+            if (!size || buf.length < at + Number(size.slice(1)) + 2) return;
+            args.push(buf.toString('utf8', at, at + Number(size.slice(1)))); at += Number(size.slice(1)) + 2;
+          }
+          buf = buf.subarray(at);
+          sock.write(run(args));
+        }
+      });
     }).listen(0, '127.0.0.1');
     await new Promise((r) => srv.on('listening', r));
-    process.env.KV_REST_API_URL = `http://127.0.0.1:${srv.address().port}`;
-    process.env.KV_REST_API_TOKEN = 't';
+    const logError = console.error;
+    console.error = () => {};
+    process.env.REDIS_URL = `redis://127.0.0.1:${srv.address().port}`;
     try {
       assert.equal(await redisStore.get(5), null);
       await redisStore.set(5, { who: 'person', options: [] });
@@ -149,11 +166,17 @@ const tests = {
       assert.deepEqual([await redisStore.claim('d', 5), await redisStore.claim('d', 5)], [true, false]);
       await redisStore.release('d', 5);
       assert.equal(await redisStore.claim('d', 5), true);
+      assert.equal(sockets.size, 1);
+      for (const s of sockets) s.destroy();
+      await new Promise((r) => setTimeout(r, 100));
+      assert.deepEqual(await redisStore.get(5), { who: 'person', options: [] });
+      assert.equal(sockets.size, 2);
       await redisStore.remove(5);
       assert.deepEqual(await redisStore.all(), {});
-      process.env.KV_REST_API_TOKEN = 'bad';
-      await assert.rejects(redisStore.get(5), /WRONGPASS/);
-    } finally { srv.close(); srv.closeAllConnections(); }
+      closeStore();
+      process.env.REDIS_URL = 'redis://127.0.0.1:1';
+      await assert.rejects(redisStore.get(5), /no connection/);
+    } finally { console.error = logError; closeStore(); srv.close(); for (const s of sockets) s.destroy(); }
   },
 };
 
