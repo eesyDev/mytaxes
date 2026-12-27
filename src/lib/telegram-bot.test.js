@@ -130,6 +130,7 @@ const tests = {
     const h = new Map(); const kv = new Map(); const sockets = new Set();
     const bulk = (v) => (v == null ? '$-1\r\n' : `$${Buffer.byteLength(v)}\r\n${v}\r\n`);
     const run = ([cmd, key, a, v]) => ({
+      HELLO: () => { throw new Error('Нужен RESP 2: в RESP 3 HGETALL приходит в другом виде'); },
       HGET: () => bulk(h.get(a)), HSET: () => { h.set(a, v); return ':1\r\n'; }, HDEL: () => `:${Number(h.delete(a))}\r\n`,
       HGETALL: () => `*${h.size * 2}\r\n${[...h].flat().map(bulk).join('')}`,
       SET: () => { if (kv.has(key)) return bulk(null); kv.set(key, a); return '+OK\r\n'; }, DEL: () => `:${Number(kv.delete(key))}\r\n`,
