@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro'
 import FaqSection from '../components/FaqSection.astro'
 import { DEADLINES, PROFILES, OPTIONS } from '../lib/tax-calendar.js'
+import { botUsername } from '../config/bot'
 
 const monthName = (key: string) => {
   const s = new Date(`${key}-01T00:00:00Z`).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric', timeZone: 'UTC' }).replace(' г.', '')
@@ -48,6 +49,12 @@ const faqs = [
       </fieldset>
       <p id="own-hint" class="text-sm text-muted">Личную машину и квартиру смотрите в пункте «Физлицо».</p>
       <button id="download" type="button" class="w-full bg-accent text-on-accent rounded-panel px-4 py-3 font-semibold cursor-pointer hover:bg-accent-hover">Добавить в календарь телефона</button>
+      {botUsername && (
+        <div>
+          <a id="bot-link" href={`https://t.me/${botUsername}`} data-bot={botUsername} target="_blank" rel="noopener" class="block w-full text-center border border-accent text-accent rounded-panel px-4 py-3 font-semibold hover:text-accent-hover">Напоминать в Telegram</a>
+          <p class="text-sm text-muted mt-2">Бот напишет за три дня и в день срока. Ваш выбор передадим ему сразу.</p>
+        </div>
+      )}
       <noscript><p class="text-sm">Для выбора режима включите JavaScript. Ниже показаны сроки для всех.</p></noscript>
     </form>
 
@@ -128,6 +135,8 @@ const faqs = [
     form.querySelectorAll<HTMLElement>('[data-for]').forEach((l) => { l.hidden = !l.dataset.for!.split(' ').includes(who); any ||= !l.hidden })
     document.getElementById('options')!.hidden = !any
     document.getElementById('own-hint')!.hidden = who === 'person'
+    const bot = document.getElementById('bot-link') as HTMLAnchorElement | null
+    if (bot) bot.href = `https://t.me/${bot.dataset.bot}?start=${[who, ...options].join('_')}`
     const mine = filterDeadlines(who, options)
     const ids = new Set(mine.map((d) => d.id))
     for (const d of DEADLINES) {
