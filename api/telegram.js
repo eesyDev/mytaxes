@@ -1,9 +1,10 @@
 // Сюда Telegram присылает сообщения боту.
 import { handleUpdate } from '../src/lib/telegram-bot.js';
-import { isConfigured, isFromTelegram, store, tg } from '../src/lib/bot-runtime.js';
+import { isFromTelegram, missingConfig, store, tg } from '../src/lib/bot-runtime.js';
 
 export async function POST(request) {
-  if (!isConfigured()) return new Response('Bot is not configured', { status: 503 });
+  const missing = missingConfig();
+  if (missing.length) return new Response(`Bot is not configured: ${missing.join(', ')}`, { status: 503 });
   if (!isFromTelegram(request)) return new Response('Forbidden', { status: 403 });
   let update;
   try { update = await request.json(); } catch { return new Response('Bad request', { status: 400 }); }
