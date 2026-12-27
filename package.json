@@ -11,10 +11,11 @@
     "preview": "astro preview",
     "astro": "astro",
     "og": "node scripts/og-images.mjs",
-    "test": "node src/lib/salary-calc.test.js && node src/lib/calculators.test.js && node src/lib/tax-calendar.test.js && node src/lib/workdays.test.js && node src/lib/documents.test.js && node src/lib/car-import.test.js"
+    "test": "node src/lib/salary-calc.test.js && node src/lib/calculators.test.js && node src/lib/tax-calendar.test.js && node src/lib/workdays.test.js && node src/lib/documents.test.js && node src/lib/car-import.test.js && node src/lib/telegram-bot.test.js"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@vercel/schedules": "^0.1.0",
     "astro": "^6.0.8",
     "tailwindcss": "^4.3.5"
   }
