@@ -1,6 +1,7 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
 import Diagram from '../../components/Diagram.astro'
+import BotLink from '../../components/BotLink.astro'
 import { money } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -139,6 +140,8 @@ const debtLimitMin = 20 * MRP_2027
     <li>Раз в квартал смотрите лицевой счёт в Кабинете налогоплательщика или e-Salyq Azamat.</li>
     <li>Если заплатить в срок не получается, подайте заявление на отсрочку или рассрочку до образования крупного долга.</li>
   </ul>
+
+  <BotLink />
 
   <h2>Частые вопросы</h2>
   <h3>Начисляется ли пеня за выходные и праздники?</h3>

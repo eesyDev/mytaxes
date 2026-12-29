@@ -1,6 +1,7 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
 import Diagram from '../../components/Diagram.astro'
+import BotLink from '../../components/BotLink.astro'
 import { money, PLANNING_2027 } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -96,6 +97,8 @@ const total = (income) => income * 0.03 + so(income)
   <aside class="bg-note-bg border border-note-border rounded-panel p-5 my-6 text-sm text-text">
     <strong>Лимит — месячный, а не годовой.</strong> Если в одном месяце вы заработали 2 млн ₸, а в следующем — ничего, «среднее» не спасает: превышение фиксируется по месяцу. Крупный заказ лучше заранее оформить так, чтобы он не выводил вас за 300 МРП, или зарегистрировать ИП.
   </aside>
+
+  <BotLink />
 
   <h2>Что будет, если превысить лимит</h2>
   <p>При доходе выше 300 МРП в месяц условия режима не выполняются. В течение <strong>пяти рабочих дней</strong> нужно подать уведомление о начале деятельности в качестве ИП (п. 11 ст. 716 НК) и сразу выбрать в нём режим — как правило, упрощённую декларацию со ставкой 4% и лимитом 600 000 МРП в год. Новый режим действует с даты превышения. Если за лимит выводит одна крупная сделка, уведомление подают до получения денег по ней.</p>

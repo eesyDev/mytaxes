@@ -481,6 +481,24 @@ function runTests() {
     failed++;
   }
 
+  // ─── Предел больничного 25 МРП за месяц ───
+  try {
+    const sick = (amount, options) => calculateSalary({ incomeItems: [{ type: 'sick', amount }], options });
+    assertEqual(sick(300_000, { year: 2027 }).gross, 117_325, 'предел 2027');
+    assertEqual(sick(300_000, { year: 2026 }).gross, 108_125, 'предел 2026');
+    assertEqual(sick(300_000, { year: 2027 }).sickCut, 182_675, 'сколько срезано');
+    assertEqual(sick(100_000, { year: 2027 }).sickCut, 0, 'ниже предела не режем');
+    assertEqual(sick(300_000, { year: 2027, sickNoLimit: true }).gross, 300_000, 'особый случай без предела');
+    const parts = calculateSalary({ incomeItems: [{ type: 'sick', amount: 100_000 }, { type: 'sick', amount: 100_000 }, { type: 'salary', amount: 200_000 }], options: { year: 2027 } });
+    assertEqual(parts.gross, 317_325, 'предел общий на месяц, зарплату не трогает');
+    console.log('✅ Больничный не больше 25 МРП за месяц');
+    passed++;
+  } catch (err) {
+    console.error('❌ Больничный не больше 25 МРП за месяц');
+    console.error(err.message);
+    failed++;
+  }
+
   console.log(`\nИтого: ${passed} пройдено, ${failed} не пройдено`);
   if (failed > 0) process.exit(1);
 }
