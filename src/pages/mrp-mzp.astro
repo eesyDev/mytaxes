@@ -9,6 +9,7 @@ import { PLANNING_2027, money } from '../data/planning-2027.js'
 // Суммы считаются из src/data/tax-years.js; кратности и ставки сверены с Налоговым кодексом 23.12.2026.
 type Year = 2026 | 2027
 const both = (fn: (t: (typeof TAX_YEARS)[2026], year: Year) => string): [string, string] => [fn(TAX_YEARS[2026], 2026), fn(TAX_YEARS[2027], 2027)]
+const cap2027 = TAX_YEARS[2027].LIMITS
 const same = (value: string): [string, string] => [value, value]
 const percent = (v: number) => `${(v * 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%`
 const mrp = (k: number) => both((t) => money(k * t.MRP))
@@ -24,12 +25,12 @@ const sections: Array<{ id: string; title: string; intro?: string; rows: Row[] }
     { label: 'Социальный налог', note: 'ТОО на общем режиме, база не меньше 14 МРП', y: both((t) => percent(t.RATES.sn)) },
     { label: 'Единый платёж', note: 'Вместо отдельных платежей, если вы вправе его применять', href: '/blog/edinyy-platezh-2027', y: both((_, year) => percent(SINGLE_PAYMENT[year].rate / 100)) },
   ] },
-  { id: 'predely', title: 'Максимум взносов в месяц', intro: 'Больше этих сумм с одной зарплаты не платят, даже если она выше предельной базы.', rows: [
-    { label: 'ОПВ', note: '10% от 50 МЗП', y: both((t) => money(t.LIMITS.opvMaxBase * t.RATES.opv)) },
-    { label: 'ВОСМС', note: '2% от 20 МЗП', y: both((t) => money(t.LIMITS.vosmsMaxBase * t.RATES.vosms)) },
-    { label: 'ОПВР', note: 'От 50 МЗП', y: both((t) => money(t.LIMITS.opvrMaxBase * t.RATES.opvr)) },
-    { label: 'Социальные отчисления', note: '5% от 7 МЗП', y: both((t) => money(t.LIMITS.soMaxBase * t.RATES.so)) },
-    { label: 'ООСМС', note: '3% от 40 МЗП', y: both((t) => money(t.LIMITS.oosmsMaxBase * t.RATES.oosms)) },
+  { id: 'predely', title: 'Потолок взносов с высокой зарплаты', intro: `Взносы берут не со всей зарплаты, а до предела. Например, в 2027 году с ${money(cap2027.opvMaxBase)} и с ${money(10000000)} пенсионные одинаковые: ${money(cap2027.opvMaxBase * TAX_YEARS[2027].RATES.opv)} в месяц.`, rows: [
+    { label: 'ОПВ, пенсионные', note: `Платит работник, 10%. Потолок в 2027 году — с зарплаты ${money(cap2027.opvMaxBase)}`, y: both((t) => money(t.LIMITS.opvMaxBase * t.RATES.opv)) },
+    { label: 'ВОСМС, медстраховка', note: `Платит работник, 2%. Потолок в 2027 году — с зарплаты ${money(cap2027.vosmsMaxBase)}`, y: both((t) => money(t.LIMITS.vosmsMaxBase * t.RATES.vosms)) },
+    { label: 'ОПВР, пенсионные от работодателя', note: `Платит работодатель, 3,5% в 2026 году и 4,5% в 2027-м. Потолок в 2027 году — с зарплаты ${money(cap2027.opvrMaxBase)}`, y: both((t) => money(t.LIMITS.opvrMaxBase * t.RATES.opvr)) },
+    { label: 'Социальные отчисления', note: `Платит работодатель, 5% от зарплаты без ОПВ. Потолок в 2027 году — с зарплаты примерно ${money(Math.ceil(cap2027.soMaxBase / 0.9 / 100) * 100)}`, y: both((t) => money(t.LIMITS.soMaxBase * t.RATES.so)) },
+    { label: 'ООСМС, медстраховка', note: `Платит работодатель, 3%. Потолок в 2027 году — с зарплаты ${money(cap2027.oosmsMaxBase)}`, y: both((t) => money(t.LIMITS.oosmsMaxBase * t.RATES.oosms)) },
   ] },
   { id: 'vychety', title: 'Вычеты по ИПН', rows: [
     { label: 'Базовый за месяц', note: '30 МРП', href: '/blog/nalogovye-vychety', y: mrp(30) },
