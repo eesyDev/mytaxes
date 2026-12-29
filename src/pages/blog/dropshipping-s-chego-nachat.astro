@@ -1,0 +1,103 @@
+---
+import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
+import FaqSection from '../../components/FaqSection.astro'
+import { PLANNING_2027, money } from '../../data/planning-2027.js'
+import { calculateSalesTarget } from '../../lib/calculators.js'
+
+export const meta = {
+  title: 'Дропшиппинг в Казахстане: с чего начать и сколько останется с одного заказа',
+  metaTitle: 'Дропшиппинг в Казахстане: как начать, калькулятор прибыли',
+  description: 'Как начать торговать без склада в Казахстане: калькулятор прибыли с заказа, выбор товара и поставщика, правила маркетплейсов, ИП и налог с полной цены.',
+  category: 'Бизнес · Торговля',
+  datePublished: '2026-12-29',
+  dateModified: '2026-12-29',
+}
+const n = (v) => v.toLocaleString('ru-KZ')
+const ex = { price: 15000, supply: 8000, delivery: 1200, fee: 12, ads: 1500, goal: 300000 }
+const result = calculateSalesTarget({ price: ex.price, cost: ex.supply + ex.delivery + ex.ads + ex.price * ex.fee / 100, goal: ex.goal })
+---
+
+<TaxArticle meta={meta}>
+  <p>Дропшиппинг — это торговля без склада: покупатель платит вам, а товар отправляет поставщик. Денег на старт нужно мало, но и остаётся с заказа немного. В нашем примере с товара за {money(ex.price)} остаётся <strong>{money(result.perSale)}</strong>. Чтобы получать 300 000 ₸ в месяц, нужно {n(result.count)} заказа, то есть {Math.ceil(result.count / 30)} в день.</p>
+  <p>Подставьте свои цифры до того, как заплатите за рекламу или курс.</p>
+
+  <h2>Калькулятор: сколько останется с заказа</h2>
+  <form id="drop-form" class="bg-surface border border-border rounded-panel p-5 my-6" onsubmit="return false">
+    <div class="drop-grid">
+      <label>Цена для покупателя, ₸<input id="d-price" type="number" inputmode="numeric" min="0" value={ex.price} /></label>
+      <label>Цена поставщика, ₸<input id="d-supply" type="number" inputmode="numeric" min="0" value={ex.supply} /></label>
+      <label>Доставка, ₸<input id="d-delivery" type="number" inputmode="numeric" min="0" value={ex.delivery} /></label>
+      <label>Комиссия площадки, %<input id="d-fee" type="number" inputmode="decimal" min="0" max="100" value={ex.fee} /></label>
+      <label>Реклама на один заказ, ₸<input id="d-ads" type="number" inputmode="numeric" min="0" value={ex.ads} /></label>
+      <label>Хочу получать в месяц, ₸<input id="d-goal" type="number" inputmode="numeric" min="0" value={ex.goal} /></label>
+    </div>
+    <p id="d-out" class="drop-out" aria-live="polite">Останется с заказа: {money(result.perSale)}</p>
+    <p id="d-more" class="text-sm text-muted">Нужно заказов в месяц: {n(result.count)}. Учтены налог 4% с полной цены и взносы за себя {money(result.self)}.</p>
+  </form>
+  <p>Цифры в примере условные. Комиссию смотрите в кабинете площадки для своей категории.</p>
+
+  <h2>Почему остаётся так мало</h2>
+  <p>Налог на упрощёнке берут со всей цены, а не с вашей наценки. С товара за {money(ex.price)} это {money(ex.price * 0.04)}, даже если вы заработали на нём тысячу. Когда наценка маленькая, посмотрите общий режим: там налог 10% с прибыли, но нужен учёт расходов. Сравнение с цифрами — в статье <a href="/blog/dropshipping-nalogi-2027">о налогах дропшиппера</a>.</p>
+
+  <Diagram id="dropshipping-s-chego-nachat" />
+
+  <h2>С чего начать</h2>
+  <ol>
+    <li><strong>Выберите товар.</strong> Лёгкий, не хрупкий, без размеров: меньше возвратов. Наценка — хотя бы треть цены.</li>
+    <li><strong>Закажите его сами.</strong> Проверьте качество, упаковку и срок. Это дешевле, чем первые десять возвратов.</li>
+    <li><strong>Договоритесь с поставщиком письменно:</strong> срок отправки, кто платит за возврат и брак, как вы узнаете, что товар закончился.</li>
+    <li><strong>Проверьте спрос.</strong> Запустите небольшую рекламу и посчитайте, сколько стоит один заказ. Если реклама съедает всё, меняйте товар, а не увеличивайте бюджет.</li>
+    <li><strong>Откройте ИП</strong> до первых продаж. Самозанятым торговать товарами нельзя.</li>
+    <li><strong>Настройте чеки и приём оплаты</strong> на счёт ИП, а не на личную карту.</li>
+  </ol>
+
+  <h2>Можно ли так работать на маркетплейсе</h2>
+  <p>Зависит от правил площадки. Маркетплейсы следят за сроками передачи и отменами: например, у Kaspi отмены по вине продавца входят в показатели качества. Если у поставщика не окажется товара, отвечать перед покупателем и площадкой будете вы. Поэтому до старта прочитайте правила в кабинете продавца и держите самые ходовые товары у себя.</p>
+
+  <h2>Поставщик в Казахстане или в Китае</h2>
+  <ul>
+    <li><strong>В Казахстане:</strong> доставка за пару дней, проще возврат. Наценка обычно ниже.</li>
+    <li><strong>В Китае:</strong> товар дешевле, но ждать дольше, а вернуть почти невозможно. Дорогую посылку покупателю может задержать таможня: <a href="/blog/posylki-temu-aliexpress-2027">правила для посылок</a>.</li>
+  </ul>
+  <p>Перед покупателем в любом случае отвечаете вы: договор у него с вами, а не с заводом.</p>
+
+  <h2>Когда дропшиппинг не подходит</h2>
+  <ul>
+    <li>Вы рассчитываете на доход с первого месяца.</li>
+    <li>Такой же товар есть на маркетплейсе дешевле вашей закупки.</li>
+    <li>Вы готовы купить курс за 500 000 ₸, но на рекламу и образцы денег не останется.</li>
+  </ul>
+
+  <h2>Источники</h2>
+  <ul>
+    <li><a href="https://adilet.zan.kz/rus/docs/K2500000214">Налоговый кодекс РК</a>: ст. 722–726, упрощёнка.</li>
+    <li><a href="https://guide.kaspi.kz/partner/ru/shop/quality_index/cancelled_orders">Kaspi Гид: отмены по вине продавца</a>.</li>
+  </ul>
+</TaxArticle>
+<style is:global>
+  .drop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; align-items: end; }
+  .drop-grid label { font-weight: 600; font-size: .9rem; }
+  .drop-grid input { display: block; width: 100%; margin-top: .4rem; background: var(--surface-muted); border: 1px solid transparent; padding: .7rem 1rem; font-size: 1.1rem; font-weight: 600; }
+  .tax-article .drop-out { font-size: 1.2rem; font-weight: 700; line-height: 1.35; margin: 1.25rem 0 .25rem; }
+  .tax-article #d-more { margin: 0; }
+</style>
+<script>
+  import { el, num, fmt } from '../../lib/calc-ui'
+  import { calculateSalesTarget } from '../../lib/calculators.js'
+  function run() {
+    const price = num('d-price')
+    const r = calculateSalesTarget({ price, cost: num('d-supply') + num('d-delivery') + num('d-ads') + price * num('d-fee') / 100, goal: num('d-goal') })
+    if (!price) {
+      el('d-out').textContent = 'Укажите цену для покупателя'
+      el('d-more').textContent = ''
+      return
+    }
+    el('d-out').textContent = r.possible ? `Останется с заказа: ${fmt(r.perSale)}` : `Убыток с каждого заказа: ${fmt(Math.abs(r.perSale))}`
+    el('d-more').textContent = r.possible
+      ? `Нужно заказов в месяц: ${r.count.toLocaleString('ru-KZ')}. Учтены налог 4% с полной цены и взносы за себя ${fmt(r.self)}.`
+      : 'Поднимите цену или уменьшите расходы: больше заказов здесь не поможет.'
+  }
+  el('drop-form').addEventListener('input', run)
+  run()
+</script>
