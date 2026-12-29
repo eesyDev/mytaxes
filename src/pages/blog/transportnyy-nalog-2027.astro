@@ -1,6 +1,7 @@
 ---
 import TaxArticle from '../../layouts/TaxArticle.astro'
 import Diagram from '../../components/Diagram.astro'
+import BotLink from '../../components/BotLink.astro'
 import { money } from '../../data/planning-2027.js'
 
 export const meta = {
@@ -149,6 +150,8 @@ const bandLabel = (b) => b.to === Infinity ? `свыше ${b.from.toLocaleString
     <li>После оплаты проверьте лицевой счёт в Кабинете налогоплательщика: недоимка с 2 апреля облагается пеней.</li>
   </ol>
   <p>Другие сроки весны 2027 года — в <a href="/blog/nalogovyy-kalendar-mart-2027">налоговом календаре на март</a>. О налоге на квартиру и землю — в статье <a href="/blog/nalog-na-imushchestvo-fizlic-2027">«Налог на имущество физлиц в 2027 году»</a>.</p>
+
+  <BotLink />
 
   <h2>Источники</h2>
   <ul>

@@ -24,6 +24,7 @@ function clamp(val, min, max) {
  * @param {boolean} params.options.deductions.ded5000
  * @param {'residentRK'|'eaesPermanent'|'eaesTemp'|'nonResident'} params.options.residency
  * @param {boolean} params.options.partialMonth — месяц найма/увольнения (минимальные базы не применяются)
+ * @param {boolean} params.options.sickNoLimit — больничный без предела 25 МРП (производственная травма, ветераны, доплата)
  * @param {Object} params.options.statuses — социальные статусы
  * @param {boolean} params.options.statuses.pensioner
  * @param {'none'|'I'|'II'|'III'} params.options.statuses.disabled
@@ -49,9 +50,10 @@ export function calculateSalary(params) {
     // Месяц найма/увольнения: минимальные базы СО/ОПВР/ООСМС/СН не применяются,
     // берётся фактический доход (ст. НК РК). Оклад проратируется до вызова функции.
     partialMonth = false,
+    sickNoLimit = false,
     year = 2026,
   } = options;
-  const { DEDUCTIONS, RATES, LIMITS } = TAX_YEARS[year];
+  const { MRP, DEDUCTIONS, RATES, LIMITS } = TAX_YEARS[year];
 
   // ─── 1. Разбивка доходов по типам ───
   let salaryGross = 0;
@@ -63,6 +65,11 @@ export function calculateSalary(params) {
     else if (item.type === 'sick') sickGross += item.amount;
     else if (item.type === 'dividend') dividendGross += item.amount;
   }
+
+  // Ст. 133 Трудового кодекса: больничный — не больше 25 МРП за месяц, кроме особых случаев.
+  const sickLimit = 25 * MRP;
+  const sickCut = sickNoLimit ? 0 : Math.max(0, sickGross - sickLimit);
+  sickGross -= sickCut;
 
   const totalGross = salaryGross + sickGross + dividendGross;
   // С больничного от работодателя платят то же, что с зарплаты: в исключениях п. 7 Правил № 525
@@ -191,6 +198,8 @@ export function calculateSalary(params) {
     gross: totalGross,
     salaryGross,
     sickGross,
+    sickLimit,
+    sickCut, // сколько срезал предел
     dividendGross,
     employee: {
       opv,

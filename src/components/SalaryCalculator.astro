@@ -105,6 +105,15 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
         <div id="income-direct" class:list={['space-y-5', { hidden: direction === 'reverse' }]}>
           <div id="income-rows" class="space-y-3 pt-2"></div>
 
+          <div id="sick-box" class="hidden text-sm bg-surface-muted rounded-panel p-4 leading-relaxed">
+            <p id="sick-note" aria-live="polite"></p>
+            <label class="mt-3 flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" id="chk-sick-nolimit" class="mt-0.5 w-5 h-5 shrink-0 rounded-panel border-border text-accent focus:ring-accent cursor-pointer">
+              <span>Без предела: травма на работе, ветеран боевых действий или доплата от работодателя</span>
+            </label>
+            <a href="/blog/bolnichnyy-2027" class="mt-3 inline-block text-accent underline">Как считают больничный</a>
+          </div>
+
           <button id="btn-add-income" type="button" class="w-full border border-dashed border-border rounded-panel py-3 text-sm font-bold text-accent hover:border-accent hover:bg-accent-soft transition-all cursor-pointer">
             + Добавить начисление
           </button>
@@ -370,7 +379,7 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
           ${(Object.keys(incomeTypes) as IncomeType[]).map(t => `<option value="${t}" ${item.type === t ? 'selected' : ''}>${incomeTypes[t]}</option>`).join('')}
         </select>
         <input data-i="${i}" aria-label="Сумма начисления, ₸" data-field="amount" type="number" inputmode="numeric" value="${item.amount || ''}" placeholder="0"
-          class="flex-1 min-w-0 bg-surface-muted border-none rounded-panel px-4 py-3 text-lg font-black outline-none focus:ring-2 focus:ring-accent" />
+          class="flex-1 min-w-0 bg-surface-muted border-none rounded-panel px-2 sm:px-4 py-3 text-base sm:text-lg font-black outline-none focus:ring-2 focus:ring-accent" />
         <button data-del="${i}" type="button" title="Удалить" aria-label="Удалить начисление"
           class="shrink-0 w-10 h-10 rounded-panel bg-surface-muted text-muted hover:bg-accent-soft hover:text-accent-hover transition-all flex items-center justify-center cursor-pointer">🗑</button>
       `
@@ -386,6 +395,7 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
       year: year(),
       gph: ($('chk-gph') as HTMLInputElement).checked,
       partialMonth: ($('chk-hired') as HTMLInputElement).checked, // месяц найма/увольнения → мин. базы off
+      sickNoLimit: ($('chk-sick-nolimit') as HTMLInputElement).checked,
       highIpn: false,
       highDividendIpn: ($('chk-high-div') as HTMLInputElement).checked,
       deductions: {
@@ -433,6 +443,14 @@ const modeLabel = mode === 'simplified' ? 'упрощёнка' : 'ОУР'
 
     const r = compute(options)
     const gph = options.gph
+
+    // Больничный: показываем предел 25 МРП и сколько он срезал
+    $('sick-box').classList.toggle('hidden', calcDir === 'reverse' || !items.some((it) => it.type === 'sick'))
+    $('sick-note').textContent = options.sickNoLimit
+      ? 'Считаем всю сумму больничного, без предела.'
+      : r.sickCut > 0
+        ? `Больничный ограничен: не больше ${fmt(r.sickLimit)} за месяц (25 МРП). В расчёт не вошло ${fmt(r.sickCut)}.`
+        : `Больничный платят не больше ${fmt(r.sickLimit)} за месяц (25 МРП).`
 
     // Упрощёнка: СН подушево не платится. Показываем пояснение и экономию vs ОУР
     // (тот же расчёт с employerMode='our' — переиспользуем ядро, без дублирования формулы СН).
