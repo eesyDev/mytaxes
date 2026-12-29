@@ -20,7 +20,7 @@ const isDraft = meta.draft === true
     {!isDraft && (!meta.authorName || hasAuthorProfile) && (
       <AuthorBlock
         name={meta.authorName ? author.name : 'Редакция MyTaxes.kz'}
-        role={meta.authorName ? author.role : 'Автор материала'}
+        role={meta.authorName ? [meta.authorLabel, author.role].filter(Boolean).join(' · ') : 'Автор материала'}
         photo={meta.authorName ? author.photo : undefined}
       />
     )}
