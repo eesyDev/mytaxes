@@ -1,6 +1,6 @@
 // Ожидаемые значения посчитаны вручную по нормам или взяты из статей блога.
 import assert from 'node:assert/strict';
-import { calculateSalesTarget, calculateIp, calculateSelfEmployed, calculateSinglePayment, calculateVat, calculateVehicleTax,
+import { calculateSalesTarget, calculateLandedCost, calculateIp, calculateSelfEmployed, calculateSinglePayment, calculateVat, calculateVehicleTax,
   calculatePension, calculateMaternity, calculateCrypto, SINGLE_PAYMENT, calculateJobLoss, calculateForm910 } from './calculators.js';
 import { calculateSalary } from './salary-calc.js';
 import { salaryExample, PLANNING_2027 } from '../data/planning-2027.js';
@@ -127,6 +127,11 @@ const tests = {
     assert.equal(calculateSalesTarget({ price: 12000, cost: 9700, goal: 1000000 }).count, 566);
     assert.ok(r.count * r.perSale - r.self >= 1000000 && (r.count - 1) * r.perSale - r.self < 1000000);
     assert.equal(calculateSalesTarget({ price: 1000, cost: 970, goal: 1000000 }).possible, false);
+  },
+  'Себестоимость партии из Китая': () => {
+    const r = calculateLandedCost({ goods: 450000, delivery: 75000, units: 300, duty: 10, extra: 250000 });
+    near(r.duty, 52500); near(r.vat, 92400); near(r.fee, 28158); near(r.total, 948058); near(r.perUnit, 948058 / 300);
+    near(calculateLandedCost({ goods: 100, units: 0 }).perUnit, 0);
   },
   'Рабочих дней в 2027 году — 247': () => assert.equal(WORKDAYS[2027].reduce((a, b) => a + b), 247),
 };
