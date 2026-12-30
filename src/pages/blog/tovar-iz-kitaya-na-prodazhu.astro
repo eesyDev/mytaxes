@@ -1,0 +1,121 @@
+---
+import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
+import { PLANNING_2027, money } from '../../data/planning-2027.js'
+import { calculateLandedCost } from '../../lib/calculators.js'
+
+export const meta = {
+  title: 'Товар из Китая на продажу: можно ли возить с Pinduoduo, какие нужны документы и сколько выйдет одна штука',
+  metaTitle: 'Товар из Китая для продажи на Kaspi: документы и расчёт',
+  description: 'Почему нельзя продавать посылки с Pinduoduo, что нужно для официального ввоза партии, какие документы просит Kaspi, какие штрафы и калькулятор себестоимости.',
+  category: 'Бизнес · Торговля',
+  datePublished: '2026-12-30',
+  dateModified: '2026-12-30',
+}
+
+const ex = { price: 1500, ship: 250, units: 300, duty: 10, extra: 250000, fee: 12 }
+const r = calculateLandedCost({ ...ex, goods: ex.price * ex.units, delivery: ex.ship * ex.units })
+const zero = r.perUnit / (1 - ex.fee / 100 - 0.04)
+const mrp = PLANNING_2027.mrp
+---
+
+<TaxArticle meta={meta}>
+  <p>Заказать двадцать кофт на Pinduoduo как личную посылку и продать их на Kaspi <strong>нельзя</strong>. Льгота до 200 евро действует только на вещи для себя. Товар для продажи ввозят партией: с декларацией, НДС 16% и, если нужно, пошлиной и сертификатом.</p>
+  <p>Поэтому цена в приложении — это ещё не ваша себестоимость. В примере ниже вещь, купленная за {money(ex.price)}, обходится в <strong>{money(Math.round(r.perUnit))}</strong>.</p>
+
+  <h2>Калькулятор: сколько стоит одна штука</h2>
+  <form id="batch-form" class="bg-surface border border-border rounded-panel p-5 my-6" onsubmit="return false">
+    <div class="batch-grid">
+      <label>Цена штуки у поставщика, ₸<input id="b-goods" type="number" inputmode="numeric" min="0" value={ex.price} /></label>
+      <label>Доставка одной штуки, ₸<input id="b-delivery" type="number" inputmode="numeric" min="0" value={ex.ship} /></label>
+      <label>Сколько штук<input id="b-units" type="number" inputmode="numeric" min="1" value={ex.units} /></label>
+      <label>Пошлина, %<input id="b-duty" type="number" inputmode="decimal" min="0" value={ex.duty} /></label>
+      <label>Сертификат и брокер на всю партию, ₸<input id="b-extra" type="number" inputmode="numeric" min="0" value={ex.extra} /></label>
+      <label>Комиссия площадки, %<input id="b-fee" type="number" inputmode="decimal" min="0" max="95" value={ex.fee} /></label>
+    </div>
+    <p id="b-out" class="batch-out" aria-live="polite">Одна штука: {money(Math.round(r.perUnit))}</p>
+    <p id="b-more" class="text-sm text-muted">Чтобы выйти в ноль, продавайте не дешевле {money(Math.ceil(zero))}. На таможне за партию: пошлина {money(Math.round(r.duty))}, НДС {money(Math.round(r.vat))}, сбор {money(r.fee)}.</p>
+  </form>
+  <p>Цифры в примере условные. Пошлина зависит от кода товара (ТН ВЭД), его подскажет таможенный брокер. Для простоты вся доставка включена в таможенную стоимость. Цена «в ноль» учитывает комиссию и налог 4%, но не рекламу, возвраты и доставку покупателю.</p>
+
+  <Diagram id="tovar-iz-kitaya-na-prodazhu" />
+
+  <h2>Когда посылка становится партией</h2>
+  <p>Точного числа вещей в правилах нет. Таможня смотрит, что едет, сколько и как часто. Одна куртка — для себя. Десять одинаковых курток разных размеров похожи на товар, даже если вместе они дешевле 200 евро.</p>
+  <p>Бесплатная доставка Pinduoduo тоже рассчитана на личные покупки. Для закупки чаще берут оптовые площадки вроде 1688 или договариваются с фабрикой: там проще получить контракт и счёт.</p>
+
+  <h2>Как ввезти официально</h2>
+  <ol>
+    <li><strong>Откройте ИП или ТОО.</strong> Самозанятым торговать товарами нельзя.</li>
+    <li><strong>Узнайте код товара.</strong> От него зависят пошлина и нужен ли сертификат. Спросите брокера до оплаты, а не когда груз уже едет.</li>
+    <li><strong>Закажите образец.</strong> Проверьте качество и состав: для многих товаров образцы понадобятся и лаборатории.</li>
+    <li><strong>Подпишите контракт</strong> и получите счёт (инвойс). Платите со счёта ИП. Если договор больше 50 000 долларов, сначала получите учётный номер в банке.</li>
+    <li><strong>Оформите сертификат или декларацию соответствия,</strong> если они нужны для вашего товара.</li>
+    <li><strong>Подайте таможенную декларацию.</strong> Заплатите пошлину, НДС 16% и сбор 6 МРП, в 2027 году это {money(6 * mrp)}. Сбор одинаковый и для ста штук, и для десяти тысяч.</li>
+    <li><strong>Сохраните все документы.</strong> Они нужны для площадки, налоговой и покупателя, который попросит счёт-фактуру.</li>
+  </ol>
+  <p>НДС на ввоз платят и те, кто работает на упрощёнке.</p>
+
+  <h2>А если через карго</h2>
+  <p>Дешёвое карго «под ключ» часто не даёт документов на ваше имя. Товар приехал, но доказать, что он ввезён законно, нечем. До оплаты задайте три вопроса:</p>
+  <ul>
+    <li>Кто будет указан в таможенной декларации?</li>
+    <li>Дадите ли вы копию декларации и счёт-фактуру?</li>
+    <li>На чьё имя сертификат и смогу ли я показать его площадке?</li>
+  </ul>
+  <p>Если вместо ответа говорят «все так возят», риск вы берёте на себя.</p>
+
+  <h2>Какие документы просит Kaspi</h2>
+  <p>Для части категорий и брендов нужно отдельное разрешение. Список зависит от товара:</p>
+  <ul>
+    <li><strong>Детское, спорт, красота и здоровье:</strong> договор поставки или контракт с заводом, накладная, подтверждение оплаты. Если закон требует — сертификат или декларация ЕАС и свидетельство о госрегистрации.</li>
+    <li><strong>Ограниченные бренды:</strong> договор, письмо от владельца бренда, накладные и подтверждение оплаты за последние 90 дней, минимум на 10 штук каждого бренда.</li>
+  </ul>
+  <p>Заказ в приложении таких бумаг не заменит. А вещи с чужим логотипом без разрешения лучше не везти совсем.</p>
+
+  <h2>Чем рискуете без документов</h2>
+  <ul>
+    <li><strong>Нет обязательного сертификата.</strong> Для малого бизнеса штраф 195 МРП, в 2027 году это <strong>{money(195 * mrp)}</strong>. За повтор в течение года — 360 МРП, и товар могут забрать (ст. 415 КоАП).</li>
+    <li><strong>Продаёте ввезённое без декларации или по личной льготе.</strong> Штраф для малого бизнеса 20 МРП, то есть {money(20 * mrp)}. За повтор — 50 МРП, товар тоже могут забрать (ст. 552 КоАП).</li>
+    <li><strong>Площадка может снять товар с продажи,</strong> а деньги уже в нём.</li>
+  </ul>
+
+  <h2>Стоит ли вообще</h2>
+  <p>Маленькая партия почти всегда проигрывает: сбор, брокер и сертификат делятся на несколько штук. Попробуйте в калькуляторе 50, 300 и 1 000 единиц и сравните с ценой на Pinduoduo. Если покупателю выгоднее заказать самому, ищите другой товар. Какие ниши держатся, рассказано в статье <a href="/blog/pinduoduo-ili-kaspi-chto-zhdet-prodavcov">Pinduoduo против Kaspi</a>.</p>
+  <p>Нет денег на партию? Посмотрите, как работает <a href="/blog/dropshipping-s-chego-nachat">дропшиппинг</a>. Налоги с продаж разобраны в <a href="/blog/prodazhi-kaspi-marketpleysy-nalogi-2027">отдельной статье</a>.</p>
+
+  <h2>Источники</h2>
+  <ul>
+    <li><a href="https://adilet.zan.kz/rus/docs/P1800000171">Постановление Правительства № 171</a>: таможенный сбор 6 МРП.</li>
+    <li><a href="https://adilet.zan.kz/rus/docs/K1400000235">КоАП</a>, ст. 415 и 552.</li>
+    <li><a href="https://adilet.zan.kz/rus/docs/K2500000214">Налоговый кодекс РК</a>: НДС на импорт, счета-фактуры.</li>
+    <li>Kaspi Гид: <a href="https://guide.kaspi.kz/partner/ru/shop/goods/limit/q2224">ограниченные категории</a> и <a href="https://guide.kaspi.kz/partner/ru/shop/goods/limit/q2618">ограниченные бренды</a>.</li>
+    <li><a href="https://mybuh.kz/useful/polnyy-paket-dokumentov-dlya-prodazhi-tovarov-iz-kitaya-na-kaspi-i-wildberries-v-2026.html">Mybuh.kz, 13.05.2026</a>: пакет документов на товар из Китая.</li>
+  </ul>
+</TaxArticle>
+<style is:global>
+  .batch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; align-items: end; }
+  .batch-grid label { font-weight: 600; font-size: .9rem; }
+  .batch-grid input { display: block; width: 100%; margin-top: .4rem; background: var(--surface-muted); border: 1px solid transparent; padding: .7rem 1rem; font-size: 1.1rem; font-weight: 600; }
+  .tax-article .batch-out { font-size: 1.3rem; font-weight: 700; line-height: 1.35; margin: 1.25rem 0 .25rem; }
+  .tax-article #b-more { margin: 0; }
+</style>
+<script>
+  import { el, num, fmt } from '../../lib/calc-ui'
+  import { calculateLandedCost } from '../../lib/calculators.js'
+  function run() {
+    const units = num('b-units')
+    if (!units || !num('b-goods')) {
+      el('b-out').textContent = 'Укажите цену и число штук'
+      el('b-more').textContent = ''
+      return
+    }
+    const r = calculateLandedCost({ goods: num('b-goods') * units, delivery: num('b-delivery') * units, units, duty: num('b-duty'), extra: num('b-extra') })
+    const keep = 1 - num('b-fee') / 100 - 0.04
+    el('b-out').textContent = `Одна штука: ${fmt(r.perUnit)}`
+    el('b-more').textContent = (keep > 0 ? `Чтобы выйти в ноль, продавайте не дешевле ${fmt(Math.ceil(r.perUnit / keep))}. ` : '')
+      + `На таможне за партию: пошлина ${fmt(r.duty)}, НДС ${fmt(r.vat)}, сбор ${fmt(r.fee)}.`
+  }
+  el('batch-form').addEventListener('input', run)
+  run()
+</script>

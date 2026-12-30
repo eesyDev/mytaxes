@@ -245,3 +245,14 @@ export function calculateSalesTarget({ price, cost = 0, fixed = 0, goal, rate = 
   const revenue = count * price;
   return { self, perSale, count, revenue, tax: revenue * rate / 100, possible: true };
 }
+
+// ─── Себестоимость партии товара из-за границы ───
+// Пошлина — со стоимости с доставкой, НДС 16% — со стоимости вместе с пошлиной, сбор 6 МРП за декларацию.
+export function calculateLandedCost({ goods, delivery = 0, units, duty = 0, extra = 0 }) {
+  const base = positive(goods) + positive(delivery);
+  const dutySum = base * positive(duty) / 100;
+  const vat = (base + dutySum) * 0.16;
+  const fee = 6 * TAX_YEARS[2027].MRP;
+  const total = base + dutySum + vat + fee + positive(extra);
+  return { duty: dutySum, vat, fee, total, perUnit: units > 0 ? total / units : 0 };
+}
