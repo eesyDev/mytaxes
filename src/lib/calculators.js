@@ -256,3 +256,14 @@ export function calculateLandedCost({ goods, delivery = 0, units, duty = 0, extr
   const total = base + dutySum + vat + fee + positive(extra);
   return { duty: dutySum, vat, fee, total, perUnit: units > 0 ? total / units : 0 };
 }
+
+// ─── Пункт выдачи заказов ───
+// turnover — сколько товаров выдано за месяц в деньгах, fee — процент владельцу, налог 4% с вознаграждения.
+export function calculatePickupPoint({ turnover, fee, fixed = 0 }) {
+  const { MZP, RATES } = TAX_YEARS[2027];
+  const self = MZP * (RATES.opv + RATES.opvr + RATES.so + 0.07);
+  const share = positive(fee) / 100;
+  const income = positive(turnover) * share;
+  const tax = income * 0.04;
+  return { income, tax, self, left: income - tax - self - positive(fixed), breakEven: share ? (positive(fixed) + self) / (share * 0.96) : 0 };
+}

@@ -1,0 +1,128 @@
+---
+import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
+import { money } from '../../data/planning-2027.js'
+import { calculatePickupPoint } from '../../lib/calculators.js'
+import { calculateGrossFromNet } from '../../lib/salary-calc.js'
+
+export const meta = {
+  title: 'Пункт выдачи Ozon или Wildberries в Казахстане: сколько он приносит на самом деле',
+  metaTitle: 'Открыть ПВЗ в Казахстане: доход, расходы и калькулятор',
+  description: 'Сколько зарабатывает пункт выдачи Ozon и Wildberries в Казахстане: 5% с выдачи, расходы, сколько заказов нужно, чтобы выйти в ноль, и что будет после поддержки.',
+  category: 'Бизнес · Идеи',
+  datePublished: '2027-01-02',
+  dateModified: '2027-01-02',
+}
+
+const n = (v) => v.toLocaleString('ru-KZ')
+const worker = calculateGrossFromNet(250000, { year: 2027, employerMode: 'simplified', deductions: { ded30: true } })
+const ex = { turnover: 20000000, fee: 5, rent: 250000, staff: Math.round(worker.totalCost / 1000) * 1000, other: 60000 }
+const fixed = ex.rent + ex.staff + ex.other
+const r = calculatePickupPoint({ turnover: ex.turnover, fee: ex.fee, fixed })
+const avg = 6000
+const mln = (v) => `${(v / 1e6).toLocaleString('ru-KZ', { maximumFractionDigits: 1 })} млн ₸`
+const perDay = (v) => Math.ceil(v / avg / 30)
+const goal = calculatePickupPoint({ turnover: 0, fee: ex.fee, fixed: fixed + 500000 }).breakEven
+---
+
+<TaxArticle meta={meta}>
+  <p>Пункт выдачи получает процент от цены выданных товаров. Ozon в Казахстане обещает <strong>5%, но не больше 1 600 ₸ за вещь</strong>. Звучит неплохо, пока не посчитаешь расходы. В нашем примере, чтобы просто выйти в ноль, нужно выдать товаров на <strong>{mln(r.breakEven)}</strong> в месяц, примерно {perDay(r.breakEven)} вещей каждый день.</p>
+
+  <h2>Калькулятор: сколько останется вам</h2>
+  <form id="pvz-form" class="bg-surface border border-border rounded-panel p-5 my-6" onsubmit="return false">
+    <div class="pvz-grid">
+      <label>Выдано товаров за месяц, ₸<input id="p-turnover" type="number" inputmode="numeric" min="0" value={ex.turnover} /></label>
+      <label>Ваш процент<input id="p-fee" type="number" inputmode="decimal" min="0" max="100" step="any" value={ex.fee} /></label>
+      <label>Аренда, ₸<input id="p-rent" type="number" inputmode="numeric" min="0" value={ex.rent} /></label>
+      <label>Работник вместе с налогами, ₸<input id="p-staff" type="number" inputmode="numeric" min="0" value={ex.staff} /></label>
+      <label>Свет, интернет, прочее, ₸<input id="p-other" type="number" inputmode="numeric" min="0" value={ex.other} /></label>
+    </div>
+    <p id="p-out" class="pvz-out" aria-live="polite">Остаётся в месяц: {money(Math.round(r.left))}</p>
+    <p id="p-more" class="text-sm text-muted">Вознаграждение {money(r.income)}, налог 4% — {money(r.tax)}, взносы за себя — {money(r.self)}. В ноль выйдете при выдаче на {money(Math.ceil(r.breakEven))}.</p>
+  </form>
+  <p>Аренда и прочие расходы условные. Работник получает 250 000 ₸ на руки и обходится в {money(ex.staff)} вместе с налогами. Если пункт открыт каждый день с утра до вечера, одного человека мало: остальные смены в примере закрываете вы сами.</p>
+
+  <Diagram id="punkt-vydachi-zakazov-dohod" />
+
+  <h2>Сколько нужно выдавать</h2>
+  <p>Возьмём среднюю цену вещи {money(avg)}:</p>
+  <ul>
+    <li><strong>Выйти в ноль:</strong> {mln(r.breakEven)} в месяц, около {perDay(r.breakEven)} вещей в день.</li>
+    <li><strong>Оставить себе 500 000 ₸:</strong> {mln(goal)} в месяц, около {perDay(goal)} вещей в день.</li>
+  </ul>
+  <p>Считается выданное, а не привезённое. То, что человек примерил и вернул, полного процента не даёт.</p>
+
+  <h2>Поддержка Ozon: хорошо, но только полгода</h2>
+  <p>В сентябре 2026 года Ozon объявил, что выплатит новым пунктам до 5 796 000 ₸ за первые шесть месяцев. Это «до», а не «всем»: сумма зависит от места, свободные точки с поддержкой отмечены на карте Ozon.</p>
+  <p>До подписания выясните:</p>
+  <ul>
+    <li>это прибавка к процентам или минимум, до которого доплачивают;</li>
+    <li>какой оборот нужно показать, чтобы выплаты не прекратились;</li>
+    <li>нужно ли вернуть деньги, если закроетесь раньше срока. В прежних условиях 2023 года такое правило было.</li>
+  </ul>
+  <p><strong>Главная проверка:</strong> уберите поддержку из расчёта. Если на седьмой месяц пункт уходит в минус, вы открываете не бизнес, а работу на полгода.</p>
+
+  <h2>А Wildberries?</h2>
+  <p>Процент не постоянный: он зависит от оборота и условий договора. В обзоре начала 2025 года назывались ставки до 6% и помещение от 30 м² с отдельным входом. Свежих официальных условий для Казахстана в открытом доступе мы не нашли, поэтому смотрите их в договоре до того, как снимете помещение.</p>
+
+  <h2>Сколько нужно на старт</h2>
+  <ul>
+    <li><strong>Ремонт и мебель.</strong> Владельцы в Казахстане называют 500 000–800 000 ₸. Это с их слов.</li>
+    <li><strong>Аренда</strong> за первый и последний месяц.</li>
+    <li><strong>Техника:</strong> компьютер, сканер, камеры, примерочная.</li>
+    <li><strong>Запас на три месяца.</strong> Покупатели узнают о новом пункте не сразу.</li>
+  </ul>
+
+  <h2>Что обычно забывают</h2>
+  <ul>
+    <li><strong>Новый пункт через дорогу.</strong> Площадка может открыть соседа, и заказы поделятся. Спросите, есть ли защита по расстоянию.</li>
+    <li><strong>Потерянная посылка за ваш счёт.</strong> Камеры нужны не для красоты.</li>
+    <li><strong>Правила меняет площадка.</strong> Процент и штрафы могут измениться, а договор аренды останется.</li>
+    <li><strong>Сезон.</strong> В ноябре и декабре густо, в январе и летом пусто.</li>
+  </ul>
+
+  <h2>Как увеличить доход</h2>
+  <ul>
+    <li>Выдавать посылки нескольких служб, если это разрешает договор.</li>
+    <li>Принимать товары от продавцов: за это платят отдельно.</li>
+    <li>Поставить кофейный аппарат, печать документов, упаковку.</li>
+    <li>Работать самому хотя бы первые месяцы: зарплата — самый большой расход.</li>
+  </ul>
+
+  <h2>Налоги</h2>
+  <p>Нужно <a href="/blog/kak-otkryt-ip-2027">ИП</a> или ТОО. На упрощёнке платят 4% с дохода, в некоторых районах меньше, плюс взносы за себя. На работника — <a href="/blog/pervyy-sotrudnik-ip-2027">взносы и налоги</a>.</p>
+  <p>Проверьте, как называется ваш договор. Если вы оказываете услугу и получаете вознаграждение, налог берут с него. А вот по договору комиссии или поручения на упрощёнке в доход включают и стоимость товаров (п. 3 ст. 724 Налогового кодекса). Тогда 4% возьмут с оборота и съедят почти всё. Покажите договор бухгалтеру до подписи.</p>
+
+  <h2>Стоит ли открывать</h2>
+  <p>Да, если у вас есть своё помещение или дешёвая аренда, вокруг много домов и мало пунктов, а первое время вы готовы стоять за стойкой сами. Нет, если расчёт держится только на обещанной поддержке.</p>
+  <p>Час посидите у ближайшего пункта вечером и посчитайте, сколько человек вышло с пакетами. Это полезнее любого обзора. Другие идеи сравните в статье <a href="/blog/skolko-prodat-chtoby-zarabotat-million">сколько надо продать, чтобы заработать миллион</a>.</p>
+
+  <h2>Источники</h2>
+  <ul>
+    <li><a href="https://seller.ozon.kz/media/news/poluchite-do-5-796-000-tenge-za-otkrytie-punkta-vydachi-ozon/">Ozon, 18.09.2026</a>: 5%, предел 1 600 ₸, поддержка до 5 796 000 ₸.</li>
+    <li><a href="https://informburo.kz/special/zarabotat-na-marketpleise-kak-otkryt-svoi-punkt-vydaci-zakazov-ozon-v-kazaxstane">Informburo, 23.11.2023</a>: прежние условия поддержки, партнёрский материал Ozon.</li>
+    <li><a href="https://www.inalmaty.kz/list/567674">Inalmaty.kz, 26.07.2026</a>: расходы и риски со слов владельцев.</li>
+    <li><a href="https://finratings.kz/news/974-kak-otkryt-punkt-vydachi-wildberries-v-kazakhstane-poshagovaia-instruktsiia/">Finratings.kz, 27.02.2025</a>: условия Wildberries.</li>
+    <li><a href="https://adilet.zan.kz/rus/docs/K2500000214">Налоговый кодекс РК</a>, ст. 723 и 724.</li>
+  </ul>
+</TaxArticle>
+<style is:global>
+  .pvz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; align-items: end; }
+  .pvz-grid label { font-weight: 600; font-size: .9rem; }
+  .pvz-grid input { display: block; width: 100%; margin-top: .4rem; background: var(--surface-muted); border: 1px solid transparent; padding: .7rem 1rem; font-size: 1.1rem; font-weight: 600; }
+  .tax-article .pvz-out { font-size: 1.2rem; font-weight: 700; line-height: 1.35; margin: 1.25rem 0 .25rem; }
+  .tax-article #p-more { margin: 0; }
+</style>
+<script>
+  import { el, num, fmt } from '../../lib/calc-ui'
+  import { calculatePickupPoint } from '../../lib/calculators.js'
+  function run() {
+    const fee = num('p-fee')
+    const r = calculatePickupPoint({ turnover: num('p-turnover'), fee, fixed: num('p-rent') + num('p-staff') + num('p-other') })
+    el('p-out').textContent = r.left >= 0 ? `Остаётся в месяц: ${fmt(r.left)}` : `Убыток в месяц: ${fmt(Math.abs(r.left))}`
+    el('p-more').textContent = `Вознаграждение ${fmt(r.income)}, налог 4% — ${fmt(r.tax)}, взносы за себя — ${fmt(r.self)}.`
+      + (fee ? ` В ноль выйдете при выдаче на ${fmt(Math.ceil(r.breakEven))}.` : ' Укажите ваш процент.')
+  }
+  el('pvz-form').addEventListener('input', run)
+  run()
+</script>
