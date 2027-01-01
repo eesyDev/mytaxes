@@ -1,6 +1,6 @@
 // Ожидаемые значения посчитаны вручную по нормам или взяты из статей блога.
 import assert from 'node:assert/strict';
-import { calculateSalesTarget, calculateLandedCost, calculateIp, calculateSelfEmployed, calculateSinglePayment, calculateVat, calculateVehicleTax,
+import { calculateSalesTarget, calculateLandedCost, calculatePickupPoint, calculateIp, calculateSelfEmployed, calculateSinglePayment, calculateVat, calculateVehicleTax,
   calculatePension, calculateMaternity, calculateCrypto, SINGLE_PAYMENT, calculateJobLoss, calculateForm910 } from './calculators.js';
 import { calculateSalary } from './salary-calc.js';
 import { salaryExample, PLANNING_2027 } from '../data/planning-2027.js';
@@ -132,6 +132,12 @@ const tests = {
     const r = calculateLandedCost({ goods: 450000, delivery: 75000, units: 300, duty: 10, extra: 250000 });
     near(r.duty, 52500); near(r.vat, 92400); near(r.fee, 28158); near(r.total, 948058); near(r.perUnit, 948058 / 300);
     near(calculateLandedCost({ goods: 100, units: 0 }).perUnit, 0);
+  },
+  'Пункт выдачи: доход и точка безубыточности': () => {
+    const r = calculatePickupPoint({ turnover: 20000000, fee: 5, fixed: 600000 });
+    near(r.income, 1000000); near(r.tax, 40000); near(r.left, 330850);
+    near(calculatePickupPoint({ turnover: r.breakEven, fee: 5, fixed: 600000 }).left, 0);
+    near(calculatePickupPoint({ turnover: 1000, fee: 0 }).breakEven, 0);
   },
   'Рабочих дней в 2027 году — 247': () => assert.equal(WORKDAYS[2027].reduce((a, b) => a + b), 247),
 };

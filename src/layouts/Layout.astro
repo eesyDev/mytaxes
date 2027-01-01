@@ -348,7 +348,7 @@ const visibleDates = article ? getArticleDates(Astro.url.pathname) : {}
     <!-- Footer -->
     <footer class="border-t border-border mt-20">
       <div class="max-w-4xl mx-auto px-4 py-8 text-sm text-muted">
-        <p>{kk ? '© 2026 mytaxes.kz — Қазақстанның салық калькуляторлары. Ақпарат анықтамалық сипатта.' : '© 2026 mytaxes.kz — Калькулятор налогов Казахстан. Информация носит справочный характер.'}</p>
+        <p>© {new Date().getFullYear()} {kk ? 'mytaxes.kz — Қазақстанның салық калькуляторлары. Ақпарат анықтамалық сипатта.' : 'mytaxes.kz — Калькулятор налогов Казахстан. Информация носит справочный характер.'}</p>
         <div class="flex items-center justify-between flex-wrap gap-3 mt-3">
           <nav class="flex flex-wrap gap-4 text-xs">
             {(kk ? [
