@@ -1,5 +1,5 @@
 // Рабочие и нерабочие дни. Даты — строки ГГГГ-ММ-ДД, чтобы часовой пояс не сдвигал день.
-// Основание: ст. 3 и 5 закона о праздниках, ст. 84 ТК. Проект переноса выходных 2027 года не учтён, он не утверждён.
+// Основание: ст. 3 и 5 закона о праздниках, ст. 84 ТК, производственный календарь Минтруда на 2027 год.
 const list = (year, days) => days.split(' ').map((d) => `${year}-${d}`);
 
 // Праздничные дни: в счёт отпуска не входят (ст. 90 ТК).
@@ -13,9 +13,11 @@ export const PUBLIC_HOLIDAYS = [
 const RELIGIOUS = [...list(2026, '01-07 05-27'), ...list(2027, '01-07 05-16'), ...list(2028, '01-07')];
 // Выходные вместо праздников, совпавших с выходными: отдельно для пятидневки и шестидневки.
 const MOVED = {
-  5: [...list(2026, '03-09 03-24 03-25 05-11 10-26'), ...list(2027, '01-04 03-24 05-03 05-10'), ...list(2028, '01-03 01-04')],
+  5: [...list(2026, '03-09 03-24 03-25 05-11 10-26'), ...list(2027, '01-04 03-24 05-03 05-10 07-05 12-17'), ...list(2028, '01-03 01-04')],
   6: [...list(2026, '03-09 03-24 10-26'), ...list(2027, '03-24 05-10'), ...list(2028, '01-03')],
 };
+// Рабочие субботы при пятидневке: выходной с 3 июля перенесён на 5 июля, с 11 декабря на 17 декабря.
+const WORKING_SATURDAYS = list(2027, '07-03 12-11');
 export const FIRST_DATE = '2025-12-01';
 export const LAST_DATE = '2028-02-29';
 
@@ -25,7 +27,8 @@ export const weekday = (s) => utc(s).getUTCDay();
 export const daysBetween = (from, to) => Math.round((utc(to) - utc(from)) / 86400000);
 export const isHoliday = (s) => PUBLIC_HOLIDAYS.includes(s);
 export const isDayOff = (s, week = 5) => isHoliday(s) || RELIGIOUS.includes(s) || MOVED[week].includes(s);
-export const isWorkday = (s, week = 5) => weekday(s) !== 0 && !(week === 5 && weekday(s) === 6) && !isDayOff(s, week);
+export const isWorkingSaturday = (s) => WORKING_SATURDAYS.includes(s);
+export const isWorkday = (s, week = 5) => weekday(s) !== 0 && !(week === 5 && weekday(s) === 6 && !isWorkingSaturday(s)) && !isDayOff(s, week);
 export const nextWorkday = (s, week = 5) => { do s = addDays(s, 1); while (!isWorkday(s, week)); return s; };
 export const previousWorkday = (s, week = 5) => { do s = addDays(s, -1); while (!isWorkday(s, week)); return s; };
 export function countWorkdays(from, to, week = 5) {
