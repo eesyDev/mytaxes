@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro'
+import CalendarSwitch from '../components/CalendarSwitch.astro'
 import FaqSection from '../components/FaqSection.astro'
-import { addDays, isDayOff, isHoliday, isWorkday, monthEnd, monthNorm, weekday } from '../lib/workdays.js'
+import { addDays, isDayOff, isHoliday, isWorkday, isWorkingSaturday, monthEnd, monthNorm, weekday } from '../lib/workdays.js'
 
 const names = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь']
 const months = names.map((name, i) => {
@@ -33,7 +34,7 @@ const faqs = [
   { q: 'Сколько рабочих дней в 2027 году?', a: `При пятидневке — ${year.five}, это ${n(year.h40)} часов при 40-часовой неделе. При шестидневке — ${year.six} дней и ${n(year.six40)} часа.` },
   { q: 'Как отдыхаем на Наурыз в 2027 году?', a: 'При пятидневке — пять дней подряд, с 20 по 24 марта. При шестидневке — с 21 по 24 марта.' },
   { q: 'Будет ли выходным 30 августа 2027 года?', a: 'Нет. День Конституции теперь отмечают 15 марта, а 30 августа — обычный рабочий понедельник.' },
-  { q: 'Перенесут ли выходные в июле и декабре?', a: 'Пока это только проект. Минтруда предлагает отдыхать 5 июля вместо 3 июля и 17 декабря вместо 11 декабря. Обсуждение шло до 21 декабря 2026 года.' },
+  { q: 'Какие субботы в 2027 году рабочие?', a: 'При пятидневке — 3 июля и 11 декабря. За них отдыхаем 5 июля и 17 декабря. Получаются длинные выходные: 4–6 июля и 16–19 декабря.' },
 ]
 ---
 <Layout
@@ -41,6 +42,7 @@ const faqs = [
   description={`Производственный календарь Казахстана на 2027 год: ${year.five} рабочих дней, нормы часов по месяцам для пятидневки и шестидневки, праздники и переносы выходных.`}
   breadcrumbs={[{ name: 'Главная', item: 'https://www.mytaxes.kz' }, { name: 'Производственный календарь' }]}
 >
+  <CalendarSwitch current="work" />
   <div class="text-center mb-8">
     <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-3">Производственный календарь 2027</h1>
     <p class="text-muted max-w-2xl mx-auto">{year.five} рабочих дней и {n(year.h40)} часов при пятидневке.</p>
@@ -50,6 +52,7 @@ const faqs = [
     <span><b class="pc-key pc-holiday">1</b> праздник</span>
     <span><b class="pc-key pc-moved">1</b> дополнительный выходной</span>
     <span><b class="pc-key pc-weekend">1</b> суббота и воскресенье</span>
+    <span><b class="pc-key pc-worksat">1</b> рабочая суббота</span>
   </div>
   <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
     {months.map((m) => (
@@ -61,7 +64,7 @@ const faqs = [
           {m.days.map((d, i) => (
             <span
               style={i === 0 ? `grid-column-start:${m.offset + 1}` : undefined}
-              class:list={[{ 'pc-holiday': isHoliday(d), 'pc-moved': !isHoliday(d) && isDayOff(d), 'pc-weekend': !isWorkday(d) && !isDayOff(d) }]}
+              class:list={[{ 'pc-holiday': isHoliday(d), 'pc-moved': !isHoliday(d) && isDayOff(d), 'pc-weekend': !isWorkday(d) && !isDayOff(d), 'pc-worksat': isWorkingSaturday(d) }]}
             >{i + 1}</span>
           ))}
         </div>
@@ -69,7 +72,7 @@ const faqs = [
     ))}
   </div>
   <aside class="bg-note-bg border border-note-border rounded-panel p-5 mb-12">
-    <strong>Две субботы могут стать рабочими.</strong> Минтруда предложило перенести выходной с 3 на 5 июля и с 11 на 17 декабря. На 23 декабря 2026 года это проект, и в календаре он не учтён. Число рабочих дней в июле и декабре от него не изменится. Шестидневки перенос не касается.
+    <strong>Две субботы рабочие: 3 июля и 11 декабря.</strong> Вместо них отдыхаем в понедельник 5 июля и в пятницу 17 декабря. Это для пятидневки, при шестидневке переноса нет.
   </aside>
 
   <section class="mb-12">
@@ -101,13 +104,14 @@ const faqs = [
         <tbody>{holidays.map(([d, name, moved]) => <tr><th>{d}</th><td>{name}</td><td>{moved || '—'}</td></tr>)}</tbody>
       </table>
     </div>
+    <p class="mt-3">Ещё два переноса не связаны с совпадением дат: с субботы 3 июля на понедельник 5 июля и с субботы 11 декабря на пятницу 17 декабря.</p>
     <p class="text-sm text-muted mt-3">При шестидневке дополнительные выходные — только 24 марта и 10 мая. Праздник переносят, если он совпал с выходным по вашему графику.</p>
   </section>
 
   <section class="mb-12">
     <h2 class="text-2xl font-bold mb-4">Для чего нужен календарь</h2>
     <p class="mb-3">По нему считают <a class="text-accent underline" href="/calculators/otpusknye">отпускные и компенсацию при увольнении</a>, зарплату за неполный месяц и сверхурочные часы. Сроки налогов тоже зависят от рабочих дней, они собраны в <a class="text-accent underline" href="/nalogovyy-kalendar">налоговом календаре</a>.</p>
-    <p class="text-sm text-muted">Рассчитано по закону о праздниках (ст. 3 и 5) и ст. 68, 71, 84 и 85 <a class="underline" href="https://adilet.zan.kz/rus/docs/K1500000414">Трудового кодекса</a>. Проверено 23.12.2026.</p>
+    <p class="text-sm text-muted">Дни, часы и переносы сверены с <a class="underline" href="https://www.gov.kz/org/enbek/documents/details/1119065?lang=ru">производственным календарём Минтруда на 2027 год</a>. Рассчитано по закону о праздниках (ст. 3 и 5) и ст. 68, 71, 84 и 85 <a class="underline" href="https://adilet.zan.kz/rus/docs/K1500000414">Трудового кодекса</a>. Проверено 02.01.2027.</p>
   </section>
   <FaqSection faqs={faqs} />
 </Layout>
@@ -117,6 +121,7 @@ const faqs = [
   .pc-key { display: inline-block; min-width: 1.7rem; text-align: center; border-radius: 6px; padding: .1rem .3rem; font-weight: 400; }
   .pc-weekend { color: var(--text-muted); background: var(--surface-muted); }
   .pc-holiday { background: var(--accent); color: var(--surface); font-weight: 700; }
+  .pc-worksat { outline: 1px dashed var(--text-muted); outline-offset: -1px; }
   .pc-moved { box-shadow: inset 0 0 0 2px var(--accent); font-weight: 700; }
   .pc-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
   .pc-table th, .pc-table td { padding: .6rem .7rem; text-align: center; border-bottom: 1px solid var(--border); }

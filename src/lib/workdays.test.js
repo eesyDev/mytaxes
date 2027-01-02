@@ -24,6 +24,13 @@ const tests = {
     assert.equal(isWorkday('2027-05-10', 6), false); assert.equal(nextWorkday('2027-03-19'), '2027-03-25');
     assert.equal(previousWorkday('2027-03-25'), '2027-03-19');
   },
+  'Переносы с 3 на 5 июля и с 11 на 17 декабря — только для пятидневки': () => {
+    for (const [sat, off] of [['2027-07-03', '2027-07-05'], ['2027-12-11', '2027-12-17']]) {
+      assert.equal(isWorkday(sat), true); assert.equal(isWorkday(off), false);
+      assert.equal(isWorkday(sat, 6), true); assert.equal(isWorkday(off, 6), true);
+    }
+    assert.equal(nextWorkday('2027-07-03'), '2027-07-07'); assert.equal(nextWorkday('2027-12-15'), '2027-12-20');
+  },
   'Праздник продлевает отпуск, Рождество и перенос — нет': () => {
     assert.deepEqual(vacationPeriod('2027-07-01', 14), { work: 10, holidays: 1, last: '2027-07-15' });
     assert.equal(vacationPeriod('2027-01-05', 7).last, '2027-01-11');
