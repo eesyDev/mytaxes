@@ -1,0 +1,236 @@
+---
+import CalcShell from '../../components/CalcShell.astro'
+import Diagram from '../../components/Diagram.astro'
+import tariffs from '../../data/bank-tariffs.json'
+
+const ruDate = (iso: string) => iso.split('-').reverse().join('.')
+const checkedAt = ruDate(tariffs.checkedAt)
+
+type Rate = { value: number | null; sourceUrl: string; checkedAt: string; verified: boolean }
+const money = (n: number) => `${n.toLocaleString('ru-KZ')} ₸`
+const pct = (n: number) => `${n.toLocaleString('ru-KZ')}%`
+const labels: Array<[key: string, label: string, unit: (n: number) => string]> = [
+  ['fee', 'Абонплата в месяц', money],
+  ['receiptsPercent', 'С поступлений на счёт', pct],
+  ['qrOwn', 'QR, клиент этого банка', pct],
+  ['qrOther', 'QR, клиент другого банка', pct],
+  ['cardOwn', 'Карта этого банка', pct],
+  ['cardOther', 'Карта другого банка', pct],
+  ['paymentsFree', 'Бесплатных платежей в месяц', (n) => String(n)],
+  ['paymentPrice', 'Платёж в другой банк', money],
+  ['cashFree', 'Снятие без комиссии в месяц', money],
+  ['cashPercent', 'Снятие сверх лимита', pct],
+]
+const hiddenZero = (key: string, rates: Record<string, Rate>) =>
+  (key === 'paymentsFree' && rates.paymentPrice.value === 0) || (['cashFree'].includes(key) && rates.cashPercent.value === 0)
+const list = (group: Record<string, Rate>, all: Record<string, Rate>) => labels
+  .filter(([key]) => group[key] && !hiddenZero(key, all))
+  .map(([key, label, unit]) => {
+    const rate = group[key]
+    return { label, value: rate.verified && rate.value !== null ? unit(rate.value) : 'уточняется', url: rate.sourceUrl }
+  })
+const sources = tariffs.banks.map((b) => {
+  const rates = b.rates as unknown as Record<string, Rate>
+  return {
+    title: `${b.bank}: ${b.plan}`, note: b.note,
+    groups: [
+      { name: '', rows: list(rates, rates) },
+      { name: 'Льготный период', rows: list(b.intro as unknown as Record<string, Rate>, rates) },
+      { name: 'Оборот от 45 млн ₸ в год', rows: list(b.large as unknown as Record<string, Rate>, rates) },
+    ].filter((g) => g.rows.length),
+  }
+})
+
+const faqs = [
+  { q: 'Какой банк для ИП самый дешёвый?', a: 'Зависит от того, как вам платят. При 1 млн ₸ в месяц по QR самого банка дешевле всех пакет Freedom Business: 5 000 ₸. Если работаете по счетам и не принимаете карты, разница сводится к абонплате и цене платежей. Подставьте свои цифры в калькулятор.' },
+  { q: 'Сколько стоит Kaspi Pay для ИП?', a: 'Первый месяц без абонплаты, дальше 1 950 ₸. За оплату с Kaspi Gold берут 0,95%, с карт других банков и по единому QR обычно 1,35%. Переводы в другие банки бесплатные, кроме срочных. При 1 млн ₸ по Kaspi QR выходит 11 450 ₸ в месяц.' },
+  { q: 'Что меняется при обороте от 45 млн ₸ в год?', a: 'У Halyk, Freedom, ForteBank и BCC низкие ставки для ИП действуют до 45 млн ₸ в год. Дальше приём карт дороже: например, у Halyk 1% по своим картам и 1,25% по чужим вместо 0,8%. Калькулятор учитывает это сам.' },
+  { q: 'Можно ли открыть счёт в двух банках?', a: 'Да, закон этого не запрещает. Так часто и делают: QR принимают там, где удобно покупателям, а поставщикам платят оттуда, где платежи дешевле. Посчитайте две абонплаты.' },
+  { q: 'Почему некоторых банков нет в рейтинге?', a: 'Мы не нашли у банка официального подтверждения одной из ставок. Ставить ноль или угадывать нечестно, поэтому такой банк стоит отдельно с пометкой «уточняется».' },
+]
+---
+<CalcShell
+  title="Банк для ИП в Казахстане 2027: калькулятор, где дешевле"
+  description="Посчитайте, сколько ИП платит банку в месяц и за год: абонплата, комиссия за QR и карты, платежи, снятие. Kaspi Pay, Halyk, Freedom, Forte, BCC."
+  heading="Сколько стоит банк для ИП"
+  subheading={`Абонплата, комиссия за QR и карты, платежи и снятие наличных. Тарифы проверены ${checkedAt}.`}
+  active="bank" faqs={faqs}
+>
+  <Fragment slot="inputs">
+    <div class="calc-field"><label for="revenue">Выручка за месяц, ₸</label><input id="revenue" type="number" inputmode="numeric" min="0" value="1000000" /></div>
+    <div class="grid grid-cols-2 gap-4">
+      <div class="calc-field"><label for="qr">По QR, %</label><input id="qr" type="number" inputmode="decimal" min="0" max="100" value="100" /></div>
+      <div class="calc-field"><label for="card">Картой, %</label><input id="card" type="number" inputmode="decimal" min="0" max="100" value="0" /></div>
+      <p class="calc-hint col-span-2" id="share-hint" style="margin-top:-.5rem"></p>
+    </div>
+    <div class="calc-field"><span class="calc-label">Чем платят покупатели</span><div id="payer" class="calc-segment" role="group" aria-label="Чем платят покупатели"><button type="button" data-value="own">Этот же банк</button><button type="button" data-value="other">Другой банк</button></div><p class="calc-hint">«Другой банк» значит, что у покупателя приложение или карта не того банка, где ваш счёт. Ставка часто выше.</p></div>
+    <div class="calc-field"><label for="payments">Платежей в другие банки за месяц</label><input id="payments" type="number" inputmode="numeric" min="0" value="10" /></div>
+    <div class="calc-field"><label for="cash">Снимаете наличными за месяц, ₸</label><input id="cash" type="number" inputmode="numeric" min="0" value="0" /><p class="calc-hint">В банкомате своего банка, с карты для бизнеса.</p></div>
+    <div class="calc-field"><span class="calc-label">Какой период</span><div id="phase" class="calc-segment" role="group" aria-label="Какой период"><button type="button" data-value="first">Первые месяцы</button><button type="button" data-value="after">После льготы</button></div></div>
+  </Fragment>
+
+  <div slot="result">
+    <ol id="banks" class="bank-list"></ol>
+    <div id="pending-wrap" hidden>
+      <h2 class="font-bold mt-6 mb-2">Не хватает данных</h2>
+      <ul id="pending" class="bank-list"></ul>
+    </div>
+    <p class="calc-hint mt-4">Порядок зависит только от цены. Партнёрство с банком на него не влияет. Тарифы проверены {checkedAt}.</p>
+    <p class="calc-hint">Сколько уйдёт на налоги, покажет <a class="underline" href="/calculators/ip">калькулятор налогов ИП</a>.</p>
+  </div>
+
+  <h2>Сколько на самом деле стоит банк для ИП</h2>
+  <p>Банк для бизнеса часто выбирают за минуту: где уже есть карта, там и открывают счёт. А потом комиссия уходит по чуть-чуть с каждой продажи, и её никто не складывает. Абонплата при этом часто самая маленькая часть расходов.</p>
+
+  <h2>Пример: кофейня с 1 млн ₸ по QR</h2>
+  <p>В Kaspi Pay комиссия 0,95%, это 9 500 ₸. Плюс абонплата 1 950 ₸. Всего 11 450 ₸ в месяц.</p>
+  <Diagram id="calc-bank" />
+  <p>В Halyk на тарифе Salem та же кофейня заплатит 6 500 ₸ в первые полгода и 7 500 ₸ потом. Во Freedom выйдет 7 000 ₸ на тарифе Freedom или 5 000 ₸ на пакете в приложении Freedom Business. Между Kaspi Pay и Halyk после льготы набегает 47 400 ₸ за год.</p>
+
+  <h2>Но не спешите переезжать</h2>
+  <p>Низкая ставка действует, когда покупатель платит через приложение этого же банка. Если у него другой банк, оплата пройдёт по единому QR, и цена уже другая. Тот же 1 млн ₸:</p>
+  <ul>
+    <li><strong>Freedom Business:</strong> 11 000 ₸</li>
+    <li><strong>Freedom:</strong> 13 000 ₸</li>
+    <li><strong>ForteBank:</strong> 14 000 ₸ без акции</li>
+    <li><strong>Halyk:</strong> 15 000 ₸</li>
+    <li><strong>Kaspi Pay:</strong> 15 450 ₸</li>
+  </ul>
+  <p>Представьте: все ваши покупатели платят через Kaspi. В Kaspi Pay это стоит 11 450 ₸. Откроете счёт в Halyk, те же люди придут по межбанковскому QR, и выйдет 15 000 ₸. Переезд сделает только дороже.</p>
+  <p>Поэтому сначала посмотрите в выписке, чем вам платят. Потом переключите в калькуляторе «Чем платят покупатели» и сравните.</p>
+
+  <h2>Как забрать деньги себе</h2>
+  <p>С Kaspi Pay на свой Kaspi Gold перевод бесплатный. Но дальше, с Kaspi Gold на карту другого банка, возьмут 0,95%, минимум 200 ₸. Тем, кто получает на Kaspi Gold зарплату, такой перевод стоит 149 ₸.</p>
+  <p>Наличные с карты для бизнеса обычно можно снять без комиссии до 1 млн ₸ в месяц. На тарифе Freedom предел ниже, 500 000 ₸.</p>
+
+  <h2>Если вы работаете по счетам</h2>
+  <p>Тогда комиссия за QR вас почти не касается. Смотрите на абонплату и на то, сколько платежей входит в тариф. На тарифе Freedom бесплатны 10, дальше по 290 ₸. В приложении Freedom Business бесплатны 50, дальше по 250 ₸. В Kaspi Pay и Salem обычные платежи в тенге бесплатные.</p>
+  <p>Осторожнее с тарифом BCC «Свободный»: абонплаты нет, зато банк берёт 1% со всех поступлений. Клиент перевёл по счёту 1 млн ₸, и 10 000 ₸ ушло банку.</p>
+
+  <h2>Не верьте первому месяцу</h2>
+  <p>У многих есть льготный период: месяц в Kaspi Pay, полгода в Halyk, акция на QR в ForteBank по 1 марта 2027 года. Считайте по обычной цене, вы же открываете счёт не на месяц.</p>
+  <p>Возьмите выручку за прошлый месяц и подставьте в калькулятор. Это займёт меньше времени, чем оформление счёта.</p>
+
+  <h2>Как мы считаем</h2>
+  <ul>
+    <li>Складываем абонплату, комиссию за QR и карты, платежи сверх лимита и снятие наличных.</li>
+    <li>В режиме «Первые месяцы» год считаем честно: льготные месяцы по льготной цене, остальные по обычной.</li>
+    <li>Если выручка за год выходит от 45 млн ₸, берём повышенные ставки.</li>
+    <li>Комиссию за снятие берём только с суммы сверх бесплатного лимита. В тарифах это не всегда написано прямо.</li>
+    <li>Не учитываем срочные и вечерние платежи, валюту, внесение наличных, аренду терминала и скидки для отдельных видов бизнеса.</li>
+  </ul>
+
+  <h2>Тарифы и источники</h2>
+  <p>Каждая цифра ведёт на документ или страницу банка. Проверено {checkedAt}. Перед открытием счёта посмотрите условия ещё раз: они могли измениться.</p>
+  {sources.map((b) => (
+    <details class="bank-source">
+      <summary>{b.title}</summary>
+      {b.groups.map((g) => (
+        <Fragment>
+          {g.name && <p class="bank-group">{g.name}</p>}
+          <ul>{g.rows.map((r) => <li>{r.label}: <a href={r.url} rel="nofollow noopener">{r.value}</a></li>)}</ul>
+        </Fragment>
+      ))}
+      <p class="text-sm text-muted">{b.note}</p>
+    </details>
+  ))}
+  <p>Перевод с Kaspi Gold на карту другого банка: <a href="https://guide.kaspi.kz/client/ru/gold/conditions" rel="nofollow noopener">Kaspi Гид</a>.</p>
+  <p>Ещё не открыли ИП? Вот <a href="/blog/kak-otkryt-ip-2027">пошаговый план</a>. А здесь расчёты <a href="/blog/kofeynya-s-soboy-skolko-prinosit">кофейни</a> и <a href="/blog/punkt-vydachi-zakazov-dohod">пункта выдачи</a>.</p>
+</CalcShell>
+
+<style is:global>
+  .bank-list { display: grid; gap: .75rem; }
+  .bank-card { border: 1px solid var(--border); border-radius: var(--radius-panel, 1rem); padding: 1rem; }
+  .bank-head { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
+  .bank-name { font-weight: 700; min-width: 0; }
+  .bank-plan { display: block; font-weight: 400; font-size: .85rem; color: var(--text-muted); }
+  .bank-sum { font-weight: 700; font-size: 1.2rem; white-space: nowrap; text-align: right; }
+  .bank-year { display: block; font-weight: 400; font-size: .8rem; color: var(--text-muted); }
+  .bank-card details { margin-top: .5rem; font-size: .9rem; }
+  .bank-card summary, .bank-source summary { cursor: pointer; padding: .35rem 0; }
+  .bank-card .calc-row { padding: .45rem 0; }
+  .bank-note { margin-top: .6rem; font-size: .8rem; line-height: 1.5; color: var(--text-muted); }
+  .bank-open { display: inline-block; margin-top: .75rem; padding: .6rem 1rem; border-radius: .6rem; background: var(--text); color: var(--surface); font-weight: 600; }
+  .bank-ad { margin-left: .6rem; font-size: .8rem; color: var(--text-muted); }
+  .bank-source { border-bottom: 1px solid var(--border); padding: .4rem 0; }
+  .bank-source summary { font-weight: 600; }
+  .bank-group { font-weight: 600; margin-bottom: .25rem !important; }
+</style>
+
+<script>
+  import { el, num, fmt, segment, onInput } from '../../lib/calc-ui'
+  import { rankBanks, normalizeInput } from '../../lib/bank-cost.js'
+  import tariffs from '../../data/bank-tariffs.json'
+
+  const lineLabels: Record<string, string> = {
+    fee: 'Абонплата', receipts: 'Процент с поступлений', qr: 'Комиссия за QR', card: 'Комиссия за карты',
+    payments: 'Платежи сверх лимита', cash: 'Снятие наличных',
+  }
+  const opened = new Set<string>()
+  const node = (tag: string, className = '', text = '') => {
+    const n = document.createElement(tag)
+    n.className = className
+    n.textContent = text
+    return n
+  }
+  const payer = segment('payer', 'own', run)
+  const phase = segment('phase', 'after', run)
+
+  function card(bank: any, result?: any) {
+    const li = node('li', 'bank-card')
+    const head = node('div', 'bank-head')
+    const name = node('div', 'bank-name', bank.bank)
+    name.append(node('span', 'bank-plan', bank.plan))
+    const sum = node('div', 'bank-sum', result ? fmt(result.total) : 'уточняется')
+    if (result) sum.append(node('span', 'bank-year', `${fmt(result.year)} ${phase() === 'first' ? 'за первый год' : 'за год'}`))
+    head.append(name, sum)
+    li.append(head)
+    const details = document.createElement('details')
+    details.open = opened.has(bank.id)
+    details.addEventListener('toggle', () => { details.open ? opened.add(bank.id) : opened.delete(bank.id) })
+    details.append(node('summary', '', result ? 'Из чего сложилось' : 'Почему'))
+    if (result) {
+      const dl = document.createElement('dl')
+      for (const [key, value] of Object.entries(result.lines as Record<string, number>)) {
+        if (key === 'receipts' && !value) continue
+        const row = node('div', 'calc-row')
+        row.append(node('dt', '', lineLabels[key]), node('dd', '', fmt(value)))
+        dl.append(row)
+      }
+      details.append(dl)
+    }
+    details.append(node('p', 'bank-note', bank.note))
+    li.append(details)
+    if (bank.partnerUrl) {
+      const a = node('a', 'bank-open', 'Открыть счёт') as HTMLAnchorElement
+      a.href = bank.partnerUrl
+      a.rel = 'sponsored nofollow noopener'
+      a.target = '_blank'
+      li.append(a, node('span', 'bank-ad', 'партнёрская ссылка'))
+    }
+    return li
+  }
+
+  function run() {
+    const raw = { revenue: num('revenue'), qrShare: num('qr'), cardShare: num('card'), payments: num('payments'), cash: num('cash'), otherBank: payer() === 'other' }
+    const input = normalizeInput(raw)
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Almaty' })
+    const { ranked, pending } = rankBanks(tariffs.banks, raw, { firstMonths: phase() === 'first', largeTurnover: tariffs.largeTurnoverPerYear, today })
+    const rest = Math.round((100 - input.qrShare - input.cardShare) * 100) / 100
+    el('share-hint').textContent = num('qr') + num('card') > 100
+      ? `Вместе больше 100%. Картой считаем ${input.cardShare}%.`
+      : `Остальные ${rest}% — переводы и наличные, за них комиссию за приём не берут.`
+    const best = ranked[0]
+    const same = ranked.filter((r) => Math.round(r.total) === Math.round(best.total))
+    el('out-label').textContent = same.length > 1 ? 'Дешевле всего, одинаковая цена у нескольких' : `Дешевле всего: ${best.bank.bank}, ${best.bank.plan}`
+    el('out-main').textContent = `${fmt(best.total)} в месяц`
+    el('banks').replaceChildren(...ranked.map((r) => card(r.bank, r)))
+    el('pending').replaceChildren(...pending.map((b) => card(b)))
+    el('pending-wrap').hidden = !pending.length
+    const large = input.revenue * 12 >= tariffs.largeTurnoverPerYear
+    el('out-note').textContent = large ? 'За год выходит от 45 млн ₸, поэтому у части банков взяты повышенные ставки за приём оплаты.' : ''
+    el('out-note').hidden = !large
+  }
+  onInput(run)
+  run()
+</script>
