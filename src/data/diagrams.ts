@@ -880,6 +880,18 @@ export const diagrams: Record<string, Diagram> = {
       ["Каждый месяц", "Взносы за себя, строки 006–010"],
     ],
   },
+  "calc-bank": {
+    kind: 'bars',
+    title: "1 млн ₸ по QR своего банка, в месяц после льготы",
+    rows: [
+      ["Freedom Business", "5 000 ₸"],
+      ["Freedom", "7 000 ₸"],
+      ["ForteBank", "7 000 ₸"],
+      ["Halyk Salem", "7 500 ₸"],
+      ["BCC Свободный", "10 000 ₸"],
+      ["Kaspi Pay", "11 450 ₸", true],
+    ],
+  },
   "calc-ip": {
     kind: 'map',
     title: "Два режима ИП",

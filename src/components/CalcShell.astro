@@ -35,6 +35,7 @@ const kk = lang === 'kk'
       </div>
       <dl id="out-rows"></dl>
       <p id="out-note" hidden class="mt-5 bg-note-bg border border-note-border rounded-panel p-4 text-sm text-text"></p>
+      <slot name="result" />
       <noscript><p class="text-sm">{kk ? 'Есептеу үшін JavaScript қосыңыз. Формулалар төменде.' : 'Для расчёта включите JavaScript. Формулы описаны ниже.'}</p></noscript>
     </section>
   </div>

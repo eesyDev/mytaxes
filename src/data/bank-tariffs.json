@@ -1,0 +1,821 @@
+{
+  "checkedAt": "2027-01-02",
+  "largeTurnoverPerYear": 45000000,
+  "banks": [
+    {
+      "id": "kaspi",
+      "bank": "Kaspi",
+      "plan": "Kaspi Pay",
+      "partnerUrl": "",
+      "introMonths": 1,
+      "note": "По картам других банков и единому QR 1,35%; медцентрам и учебным центрам 1,3%.",
+      "rates": {
+        "fee": {
+          "value": 1950,
+          "sourceUrl": "https://guide.kaspi.kz/partner/ru/account/opening/q258",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOwn": {
+          "value": 0.95,
+          "sourceUrl": "https://guide.kaspi.kz/partner/ru/pos/conditions",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOther": {
+          "value": 1.35,
+          "sourceUrl": "https://guide.kaspi.kz/partner/ru/pos/conditions",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOwn": {
+          "value": 0.95,
+          "sourceUrl": "https://guide.kaspi.kz/partner/ru/pos/conditions/q1901",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOther": {
+          "value": 1.35,
+          "sourceUrl": "https://guide.kaspi.kz/partner/ru/pos/conditions/q1901",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "paymentsFree": {
+          "value": 0,
+          "sourceUrl": "https://guide.kaspi.kz/partner/ru/account/opening/q258",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "paymentPrice": {
+          "value": 0,
+          "sourceUrl": "https://guide.kaspi.kz/partner/ru/account/opening/q258",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFree": {
+          "value": 1000000,
+          "sourceUrl": "https://guide.kaspi.kz/partner/ru/account/cash/q2210",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashPercent": {
+          "value": 0.95,
+          "sourceUrl": "https://guide.kaspi.kz/partner/ru/account/cash/q2210",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashMin": {
+          "value": 0,
+          "sourceUrl": "https://guide.kaspi.kz/partner/ru/account/cash/q2210",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFixed": {
+          "value": 0,
+          "sourceUrl": "https://guide.kaspi.kz/partner/ru/account/cash/q2210",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      },
+      "large": {},
+      "intro": {
+        "fee": {
+          "value": 0,
+          "sourceUrl": "https://guide.kaspi.kz/partner/ru/account/opening/q258",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "halyk-salem",
+      "bank": "Halyk",
+      "plan": "Salem",
+      "partnerUrl": "",
+      "introMonths": 6,
+      "note": "Только для новых ИП, которые открывают первый счёт через Onlinebank. Переводы бесплатны до 50 млн ₸ в месяц, срочные и после 17:30 платные.",
+      "rates": {
+        "fee": {
+          "value": 2500,
+          "sourceUrl": "https://halykbank.kz/storage/app/media/Tarify/2026/10/RUS_Salem.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOwn": {
+          "value": 0.5,
+          "sourceUrl": "https://halykbank.kz/storage/app/media/2026/7/RUS_ssylka.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOther": {
+          "value": 1.25,
+          "sourceUrl": "https://halykbank.kz/storage/app/media/2026/7/RUS_ssylka.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOwn": {
+          "value": 0.8,
+          "sourceUrl": "https://halykbank.kz/storage/app/media/2026/7/RUS_ssylka.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOther": {
+          "value": 0.8,
+          "sourceUrl": "https://halykbank.kz/storage/app/media/2026/7/RUS_ssylka.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "paymentsFree": {
+          "value": 0,
+          "sourceUrl": "https://halykbank.kz/storage/app/media/Tarify/2026/10/RUS_Salem.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "paymentPrice": {
+          "value": 0,
+          "sourceUrl": "https://halykbank.kz/storage/app/media/Tarify/2026/10/RUS_Salem.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFree": {
+          "value": 1000000,
+          "sourceUrl": "https://halykbank.kz/business/account/salem",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashPercent": {
+          "value": 0.4,
+          "sourceUrl": "https://halykbank.kz/business/account/salem",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashMin": {
+          "value": 0,
+          "sourceUrl": "https://halykbank.kz/business/account/salem",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFixed": {
+          "value": 0,
+          "sourceUrl": "https://halykbank.kz/business/account/salem",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      },
+      "large": {
+        "qrOwn": {
+          "value": 0.5,
+          "sourceUrl": "https://halykbank.kz/business/payment/pos-terminaly",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOther": {
+          "value": 1.25,
+          "sourceUrl": "https://halykbank.kz/business/payment/pos-terminaly",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOwn": {
+          "value": 1,
+          "sourceUrl": "https://halykbank.kz/business/payment/pos-terminaly",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOther": {
+          "value": 1.25,
+          "sourceUrl": "https://halykbank.kz/business/payment/pos-terminaly",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      },
+      "intro": {
+        "fee": {
+          "value": 1500,
+          "sourceUrl": "https://halykbank.kz/storage/app/media/Tarify/2026/10/RUS_Salem.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "freedom-business",
+      "bank": "Freedom",
+      "plan": "пакет в приложении Freedom Business",
+      "partnerUrl": "",
+      "introMonths": 0,
+      "note": "Только для новых клиентов, которые открыли счёт в приложении Freedom Business. Действует для операций в этом приложении.",
+      "rates": {
+        "fee": {
+          "value": 0,
+          "sourceUrl": "https://bankffin.kz/storage/docs/cLygOU4BWoc67uwLuDCH1cSI3w7pIFNalTlYJj80.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOwn": {
+          "value": 0.5,
+          "sourceUrl": "https://bankffin.kz/ru/pos-terminals",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOther": {
+          "value": 1.1,
+          "sourceUrl": "https://bankffin.kz/ru/pos-terminals",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOwn": {
+          "value": 0.8,
+          "sourceUrl": "https://bankffin.kz/ru/pos-terminals",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOther": {
+          "value": 0.8,
+          "sourceUrl": "https://bankffin.kz/ru/pos-terminals",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "paymentsFree": {
+          "value": 50,
+          "sourceUrl": "https://bankffin.kz/storage/docs/cLygOU4BWoc67uwLuDCH1cSI3w7pIFNalTlYJj80.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "paymentPrice": {
+          "value": 250,
+          "sourceUrl": "https://bankffin.kz/storage/docs/cLygOU4BWoc67uwLuDCH1cSI3w7pIFNalTlYJj80.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFree": {
+          "value": 1000000,
+          "sourceUrl": "https://bankffin.kz/storage/docs/cLygOU4BWoc67uwLuDCH1cSI3w7pIFNalTlYJj80.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashPercent": {
+          "value": 0.4,
+          "sourceUrl": "https://bankffin.kz/storage/docs/cLygOU4BWoc67uwLuDCH1cSI3w7pIFNalTlYJj80.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashMin": {
+          "value": 0,
+          "sourceUrl": "https://bankffin.kz/storage/docs/cLygOU4BWoc67uwLuDCH1cSI3w7pIFNalTlYJj80.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFixed": {
+          "value": 500,
+          "sourceUrl": "https://bankffin.kz/storage/docs/cLygOU4BWoc67uwLuDCH1cSI3w7pIFNalTlYJj80.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      },
+      "large": {
+        "qrOwn": {
+          "value": 0.5,
+          "sourceUrl": "https://bankffin.kz/storage/docs/dQX6Vmh4bGbgcInbh9GBbyorLrTmaoThokkxqBDa.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOther": {
+          "value": 1.3,
+          "sourceUrl": "https://bankffin.kz/storage/docs/dQX6Vmh4bGbgcInbh9GBbyorLrTmaoThokkxqBDa.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOwn": {
+          "value": 0.8,
+          "sourceUrl": "https://bankffin.kz/storage/docs/dQX6Vmh4bGbgcInbh9GBbyorLrTmaoThokkxqBDa.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOther": {
+          "value": 1.8,
+          "sourceUrl": "https://bankffin.kz/storage/docs/dQX6Vmh4bGbgcInbh9GBbyorLrTmaoThokkxqBDa.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      },
+      "intro": {}
+    },
+    {
+      "id": "freedom",
+      "bank": "Freedom",
+      "plan": "тариф Freedom",
+      "partnerUrl": "",
+      "introMonths": 0,
+      "note": "Для новых клиентов, счёт ведут в FreedomOnline. Если за месяц не было операций, плату не берут.",
+      "rates": {
+        "fee": {
+          "value": 2000,
+          "sourceUrl": "https://bankffin.kz/storage/docs/YpgQTlIg2rCMUl0AU9MGbJNNlI6YIRFSb7bYPH9Z.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOwn": {
+          "value": 0.5,
+          "sourceUrl": "https://bankffin.kz/ru/pos-terminals",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOther": {
+          "value": 1.1,
+          "sourceUrl": "https://bankffin.kz/ru/pos-terminals",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOwn": {
+          "value": 0.8,
+          "sourceUrl": "https://bankffin.kz/ru/pos-terminals",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOther": {
+          "value": 0.8,
+          "sourceUrl": "https://bankffin.kz/ru/pos-terminals",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "paymentsFree": {
+          "value": 10,
+          "sourceUrl": "https://bankffin.kz/storage/docs/YpgQTlIg2rCMUl0AU9MGbJNNlI6YIRFSb7bYPH9Z.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "paymentPrice": {
+          "value": 290,
+          "sourceUrl": "https://bankffin.kz/storage/docs/YpgQTlIg2rCMUl0AU9MGbJNNlI6YIRFSb7bYPH9Z.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFree": {
+          "value": 500000,
+          "sourceUrl": "https://bankffin.kz/storage/docs/YpgQTlIg2rCMUl0AU9MGbJNNlI6YIRFSb7bYPH9Z.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashPercent": {
+          "value": 0.4,
+          "sourceUrl": "https://bankffin.kz/storage/docs/YpgQTlIg2rCMUl0AU9MGbJNNlI6YIRFSb7bYPH9Z.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashMin": {
+          "value": 0,
+          "sourceUrl": "https://bankffin.kz/storage/docs/YpgQTlIg2rCMUl0AU9MGbJNNlI6YIRFSb7bYPH9Z.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFixed": {
+          "value": 500,
+          "sourceUrl": "https://bankffin.kz/storage/docs/YpgQTlIg2rCMUl0AU9MGbJNNlI6YIRFSb7bYPH9Z.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      },
+      "large": {
+        "qrOwn": {
+          "value": 0.5,
+          "sourceUrl": "https://bankffin.kz/storage/docs/dQX6Vmh4bGbgcInbh9GBbyorLrTmaoThokkxqBDa.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOther": {
+          "value": 1.3,
+          "sourceUrl": "https://bankffin.kz/storage/docs/dQX6Vmh4bGbgcInbh9GBbyorLrTmaoThokkxqBDa.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOwn": {
+          "value": 0.8,
+          "sourceUrl": "https://bankffin.kz/storage/docs/dQX6Vmh4bGbgcInbh9GBbyorLrTmaoThokkxqBDa.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOther": {
+          "value": 1.8,
+          "sourceUrl": "https://bankffin.kz/storage/docs/dQX6Vmh4bGbgcInbh9GBbyorLrTmaoThokkxqBDa.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      },
+      "intro": {}
+    },
+    {
+      "id": "forte",
+      "bank": "ForteBank",
+      "plan": "базовый тариф",
+      "partnerUrl": "",
+      "introMonths": 2,
+      "introUntil": "2027-03-01",
+      "note": "По 01.03.2027 комиссия по QR 0,2%, если оборот по QR с начала года не выше 45 млн ₸. Переводы онлайн бесплатны с 9:00 до 16:00, срок этой льготы банк не назвал. За POS-терминал с оборотом до 200 000 ₸ берут 3 000 ₸ в месяц.",
+      "rates": {
+        "fee": {
+          "value": 2000,
+          "sourceUrl": "https://frt.kz/po_RKO_dlya_Yu_L_i_IP_rus",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOwn": {
+          "value": 0.5,
+          "sourceUrl": "https://prod-one-strapi.s3.eu-north-1.amazonaws.com/Tarifnyj_plan_po_uslugam_TE_dlya_Yu_L_i_IP_s_01_01_2027_rus_c530ffb743.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOther": {
+          "value": 1.2,
+          "sourceUrl": "https://prod-one-strapi.s3.eu-north-1.amazonaws.com/Tarifnyj_plan_po_uslugam_TE_dlya_Yu_L_i_IP_s_01_01_2027_rus_c530ffb743.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOwn": {
+          "value": 0.4,
+          "sourceUrl": "https://prod-one-strapi.s3.eu-north-1.amazonaws.com/Tarifnyj_plan_po_uslugam_TE_dlya_Yu_L_i_IP_s_01_01_2027_rus_c530ffb743.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOther": {
+          "value": 0.8,
+          "sourceUrl": "https://prod-one-strapi.s3.eu-north-1.amazonaws.com/Tarifnyj_plan_po_uslugam_TE_dlya_Yu_L_i_IP_s_01_01_2027_rus_c530ffb743.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "paymentsFree": {
+          "value": 0,
+          "sourceUrl": "https://frt.kz/po_RKO_dlya_Yu_L_i_IP_rus",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "paymentPrice": {
+          "value": 0,
+          "sourceUrl": "https://frt.kz/po_RKO_dlya_Yu_L_i_IP_rus",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFree": {
+          "value": 1000000,
+          "sourceUrl": "https://prod-one-strapi.s3.eu-north-1.amazonaws.com/s_30_11_Tarifnyj_plan_po_biznes_kartam_dlya_Yu_L_i_IP_utv_20_02_2026_12_2026_17_vvod_s_05_01_2026_rus_2b3c1645d4.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashPercent": {
+          "value": 0.4,
+          "sourceUrl": "https://prod-one-strapi.s3.eu-north-1.amazonaws.com/s_30_11_Tarifnyj_plan_po_biznes_kartam_dlya_Yu_L_i_IP_utv_20_02_2026_12_2026_17_vvod_s_05_01_2026_rus_2b3c1645d4.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashMin": {
+          "value": 500,
+          "sourceUrl": "https://prod-one-strapi.s3.eu-north-1.amazonaws.com/s_30_11_Tarifnyj_plan_po_biznes_kartam_dlya_Yu_L_i_IP_utv_20_02_2026_12_2026_17_vvod_s_05_01_2026_rus_2b3c1645d4.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFixed": {
+          "value": 0,
+          "sourceUrl": "https://prod-one-strapi.s3.eu-north-1.amazonaws.com/s_30_11_Tarifnyj_plan_po_biznes_kartam_dlya_Yu_L_i_IP_utv_20_02_2026_12_2026_17_vvod_s_05_01_2026_rus_2b3c1645d4.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      },
+      "large": {
+        "qrOwn": {
+          "value": 0.5,
+          "sourceUrl": "https://prod-one-strapi.s3.eu-north-1.amazonaws.com/Tarifnyj_plan_po_uslugam_TE_dlya_Yu_L_i_IP_s_01_01_2027_rus_c530ffb743.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOther": {
+          "value": 1.2,
+          "sourceUrl": "https://prod-one-strapi.s3.eu-north-1.amazonaws.com/Tarifnyj_plan_po_uslugam_TE_dlya_Yu_L_i_IP_s_01_01_2027_rus_c530ffb743.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOwn": {
+          "value": 0.4,
+          "sourceUrl": "https://prod-one-strapi.s3.eu-north-1.amazonaws.com/Tarifnyj_plan_po_uslugam_TE_dlya_Yu_L_i_IP_s_01_01_2027_rus_c530ffb743.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOther": {
+          "value": 1.3,
+          "sourceUrl": "https://prod-one-strapi.s3.eu-north-1.amazonaws.com/Tarifnyj_plan_po_uslugam_TE_dlya_Yu_L_i_IP_s_01_01_2027_rus_c530ffb743.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      },
+      "intro": {
+        "qrOwn": {
+          "value": 0.2,
+          "sourceUrl": "https://prod-one-strapi.s3.eu-north-1.amazonaws.com/Tarifnyj_plan_po_uslugam_TE_dlya_Yu_L_i_IP_s_01_01_2027_rus_c530ffb743.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOther": {
+          "value": 0.2,
+          "sourceUrl": "https://prod-one-strapi.s3.eu-north-1.amazonaws.com/Tarifnyj_plan_po_uslugam_TE_dlya_Yu_L_i_IP_s_01_01_2027_rus_c530ffb743.pdf",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "bcc-free",
+      "bank": "BCC",
+      "plan": "Свободный",
+      "partnerUrl": "",
+      "introMonths": 0,
+      "note": "Вместо абонплаты банк берёт 1% от всех поступлений на счёт. Мы считаем, что на счёт приходит вся выручка.",
+      "rates": {
+        "fee": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "receiptsPercent": {
+          "value": 1,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOwn": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/payments/acquiring/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOther": {
+          "value": 1,
+          "sourceUrl": "https://www.bcc.kz/business/payments/acquiring/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOwn": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOther": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "paymentsFree": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "paymentPrice": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFree": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashPercent": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashMin": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFixed": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      },
+      "large": {
+        "qrOwn": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/payments/acquiring/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOther": {
+          "value": 1,
+          "sourceUrl": "https://www.bcc.kz/business/payments/acquiring/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOwn": {
+          "value": 1,
+          "sourceUrl": "https://www.bcc.kz/business/payments/acquiring/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOther": {
+          "value": 1,
+          "sourceUrl": "https://www.bcc.kz/business/payments/acquiring/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      },
+      "intro": {}
+    },
+    {
+      "id": "bcc-optimal",
+      "bank": "BCC",
+      "plan": "Оптимальный+",
+      "partnerUrl": "",
+      "introMonths": 2,
+      "note": "Ставка 0,7% для ИП по новости банка действовала до 31.12.2026. На сайте 02.01.2027 она ещё указана, но по межбанковскому QR документы банка расходятся: 0,7%, 1% и 1,1%. Абонплата 6 990 ₸, со второго месяца её не берут при выполнении условий, например при остатке от 1 млн ₸.",
+      "rates": {
+        "fee": {
+          "value": 6990,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOwn": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/payments/acquiring/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOther": {
+          "value": null,
+          "sourceUrl": "https://www.bcc.kz/business/payments/acquiring/",
+          "checkedAt": "2027-01-02",
+          "verified": false
+        },
+        "cardOwn": {
+          "value": 0.7,
+          "sourceUrl": "https://www.bcc.kz/about/press-center/news/merchant-acquiring-rates/",
+          "checkedAt": "2027-01-02",
+          "verified": false
+        },
+        "cardOther": {
+          "value": 0.7,
+          "sourceUrl": "https://www.bcc.kz/about/press-center/news/merchant-acquiring-rates/",
+          "checkedAt": "2027-01-02",
+          "verified": false
+        },
+        "paymentsFree": {
+          "value": 100,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "paymentPrice": {
+          "value": 300,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFree": {
+          "value": 2000000,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashPercent": {
+          "value": 0.4,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashMin": {
+          "value": 400,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFixed": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      },
+      "large": {
+        "qrOwn": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/payments/acquiring/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOther": {
+          "value": 1,
+          "sourceUrl": "https://www.bcc.kz/business/payments/acquiring/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOwn": {
+          "value": 1,
+          "sourceUrl": "https://www.bcc.kz/business/payments/acquiring/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cardOther": {
+          "value": 1,
+          "sourceUrl": "https://www.bcc.kz/business/payments/acquiring/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      },
+      "intro": {
+        "fee": {
+          "value": 0,
+          "sourceUrl": "https://www.bcc.kz/business/current-account/tariffs/",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "bereke",
+      "bank": "Bereke Bank",
+      "plan": "Bastá",
+      "partnerUrl": "",
+      "introMonths": 0,
+      "note": "Комиссии за приём карт и QR в магазине на сайте банка нет. Две операции с наличными в банкомате бесплатны, дальше снятие 0,4%, минимум 750 ₸.",
+      "rates": {
+        "fee": {
+          "value": 3190,
+          "sourceUrl": "https://berekebank.kz/ru/small_business/package_offers",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "qrOwn": {
+          "value": null,
+          "sourceUrl": "https://berekebank.kz/ru/small_business/package_offers",
+          "checkedAt": "2027-01-02",
+          "verified": false
+        },
+        "qrOther": {
+          "value": null,
+          "sourceUrl": "https://berekebank.kz/ru/small_business/package_offers",
+          "checkedAt": "2027-01-02",
+          "verified": false
+        },
+        "cardOwn": {
+          "value": null,
+          "sourceUrl": "https://berekebank.kz/ru/small_business/package_offers",
+          "checkedAt": "2027-01-02",
+          "verified": false
+        },
+        "cardOther": {
+          "value": null,
+          "sourceUrl": "https://berekebank.kz/ru/small_business/package_offers",
+          "checkedAt": "2027-01-02",
+          "verified": false
+        },
+        "paymentsFree": {
+          "value": 15,
+          "sourceUrl": "https://berekebank.kz/ru/small_business/package_offers",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "paymentPrice": {
+          "value": 250,
+          "sourceUrl": "https://berekebank.kz/ru/small_business/package_offers",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFree": {
+          "value": null,
+          "sourceUrl": "https://berekebank.kz/ru/small_business/package_offers",
+          "checkedAt": "2027-01-02",
+          "verified": false
+        },
+        "cashPercent": {
+          "value": 0.4,
+          "sourceUrl": "https://berekebank.kz/ru/small_business/package_offers",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashMin": {
+          "value": 750,
+          "sourceUrl": "https://berekebank.kz/ru/small_business/package_offers",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        },
+        "cashFixed": {
+          "value": 0,
+          "sourceUrl": "https://berekebank.kz/ru/small_business/package_offers",
+          "checkedAt": "2027-01-02",
+          "verified": true
+        }
+      },
+      "large": {},
+      "intro": {}
+    }
+  ]
+}
