@@ -267,3 +267,15 @@ export function calculatePickupPoint({ turnover, fee, fixed = 0 }) {
   const tax = income * 0.04;
   return { income, tax, self, left: income - tax - self - positive(fixed), breakEven: share ? (positive(fixed) + self) / (share * 0.96) : 0 };
 }
+
+// ─── Точка с продажами каждый день (кофейня) ───
+// Налог 4% с выручки, взносы ИП за себя. breakEven — продаж в день до нуля, payback — месяцев до возврата вложений.
+export function calculateShop({ perDay, price, cost = 0, fixed = 0, invest = 0, days = 30 }) {
+  const target = calculateSalesTarget({ price, cost, fixed, goal: 0 });
+  const left = positive(perDay) * days * target.perSale - positive(fixed) - target.self;
+  return {
+    left,
+    breakEven: target.possible ? Math.ceil(target.count / days) : 0,
+    payback: left > 0 && positive(invest) ? Math.ceil(positive(invest) / left) : 0,
+  };
+}

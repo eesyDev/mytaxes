@@ -1,6 +1,6 @@
 // Ожидаемые значения посчитаны вручную по нормам или взяты из статей блога.
 import assert from 'node:assert/strict';
-import { calculateSalesTarget, calculateLandedCost, calculatePickupPoint, calculateIp, calculateSelfEmployed, calculateSinglePayment, calculateVat, calculateVehicleTax,
+import { calculateSalesTarget, calculateLandedCost, calculatePickupPoint, calculateShop, calculateIp, calculateSelfEmployed, calculateSinglePayment, calculateVat, calculateVehicleTax,
   calculatePension, calculateMaternity, calculateCrypto, SINGLE_PAYMENT, calculateJobLoss, calculateForm910 } from './calculators.js';
 import { calculateSalary } from './salary-calc.js';
 import { salaryExample, PLANNING_2027 } from '../data/planning-2027.js';
@@ -138,6 +138,12 @@ const tests = {
     near(r.income, 1000000); near(r.tax, 40000); near(r.left, 330850);
     near(calculatePickupPoint({ turnover: r.breakEven, fee: 5, fixed: 600000 }).left, 0);
     near(calculatePickupPoint({ turnover: 1000, fee: 0 }).breakEven, 0);
+  },
+  'Кофейня: остаток, точка безубыточности, окупаемость': () => {
+    const r = calculateShop({ perDay: 60, price: 1600, cost: 520, fixed: 1268000, invest: 10000000 });
+    near(r.left, 531650); near(r.breakEven, 43); near(r.payback, 19);
+    const loss = calculateShop({ perDay: 60, price: 500, cost: 520, fixed: 1000, invest: 1000 });
+    assert(loss.left < 0 && loss.breakEven === 0 && loss.payback === 0);
   },
   'Рабочих дней в 2027 году — 247': () => assert.equal(WORKDAYS[2027].reduce((a, b) => a + b), 247),
 };
