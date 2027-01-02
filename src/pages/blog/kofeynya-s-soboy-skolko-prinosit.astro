@@ -1,0 +1,132 @@
+---
+import TaxArticle from '../../layouts/TaxArticle.astro'
+import Diagram from '../../components/Diagram.astro'
+import { money } from '../../data/planning-2027.js'
+import { calculateShop } from '../../lib/calculators.js'
+import { calculateGrossFromNet } from '../../lib/salary-calc.js'
+
+export const meta = {
+  title: 'Кофейня с собой: сколько стаканов в день нужно, чтобы не работать в минус',
+  metaTitle: 'Открыть кофейню с собой в Казахстане: расходы и калькулятор',
+  description: 'Сколько стоит открыть кофе с собой в Казахстане, что остаётся со стакана капучино и сколько нужно продавать в день. Калькулятор и история пары из Алматы.',
+  category: 'Бизнес · Идеи',
+  datePublished: '2027-01-02',
+  dateModified: '2027-01-02',
+}
+
+const worker = calculateGrossFromNet(250000, { year: 2027, employerMode: 'simplified', deductions: { ded30: true } })
+const ex = { perDay: 60, price: 1600, cost: 520, rent: 400000, staff: 2 * Math.round(worker.totalCost / 1000) * 1000, other: 200000, invest: 10000000 }
+const fixed = ex.rent + ex.staff + ex.other
+const shop = (o = {}) => calculateShop({ perDay: ex.perDay, price: ex.price, cost: ex.cost, fixed, invest: ex.invest, ...o })
+const r = shop()
+const cheap = shop({ price: 1200 })
+const rentUp = shop({ fixed: fixed + 200000 })
+const months = (v) => `${v} мес.`
+---
+
+<TaxArticle meta={meta}>
+  <p>Стакан капучино стоит {money(ex.price)}, а кофе, молоко и стаканчик — {money(ex.cost)}. Кажется, что заработок огромный. Но сначала нужно оплатить аренду и двух бариста. В нашем примере это <strong>{r.breakEven} стакана в день, каждый день</strong>, и только потом начинается ваш доход.</p>
+
+  <Diagram id="kofeynya-s-soboy-skolko-prinosit" />
+
+  <h2>Калькулятор: посчитайте свою точку</h2>
+  <form id="kof-form" class="bg-surface border border-border rounded-panel p-5 my-6" onsubmit="return false">
+    <div class="kof-grid">
+      <label>Стаканов в день<input id="k-day" type="number" inputmode="numeric" min="0" value={ex.perDay} /></label>
+      <label>Цена стакана, ₸<input id="k-price" type="number" inputmode="numeric" min="0" value={ex.price} /></label>
+      <label>Кофе, молоко, стакан, ₸<input id="k-cost" type="number" inputmode="numeric" min="0" value={ex.cost} /></label>
+      <label>Аренда в месяц, ₸<input id="k-rent" type="number" inputmode="numeric" min="0" value={ex.rent} /></label>
+      <label>Бариста с налогами, ₸<input id="k-staff" type="number" inputmode="numeric" min="0" value={ex.staff} /></label>
+      <label>Свет, реклама, прочее, ₸<input id="k-other" type="number" inputmode="numeric" min="0" value={ex.other} /></label>
+      <label>Вложили на старте, ₸<input id="k-invest" type="number" inputmode="numeric" min="0" value={ex.invest} /></label>
+    </div>
+    <p id="k-out" class="kof-out" aria-live="polite">Остаётся в месяц: {money(Math.round(r.left))}</p>
+    <p id="k-more" class="text-sm text-muted">Чтобы выйти в ноль, стаканов в день: {r.breakEven}. Вложения вернутся за {months(r.payback)}</p>
+  </form>
+  <p>Считаем 30 рабочих дней и налог 4%. Взносы ИП за себя уже учтены. Пример условный: два бариста получают по 250 000 ₸ на руки и вместе обходятся в {money(ex.staff)}.</p>
+
+  <h2>Что сильнее всего меняет результат</h2>
+  <ul>
+    <li><strong>Цена.</strong> Продавайте по 1 200 ₸ вместо 1 600 ₸, и в ноль вы выйдете только при {cheap.breakEven} стаканах в день вместо {r.breakEven}.</li>
+    <li><strong>Аренда.</strong> Плюс 200 000 ₸ в месяц — это ещё {rentUp.breakEven - r.breakEven} стаканов каждый день.</li>
+    <li><strong>Работа за стойкой.</strong> Если одну смену берёте вы, экономите {money(ex.staff / 2)} в месяц. Но это ваша зарплата, а не прибыль бизнеса.</li>
+  </ul>
+
+  <h2>Сколько нужно на старт</h2>
+  <ul>
+    <li><strong>Островок или окошко, около 8 м²:</strong> от 3–4 млн ₸. Это оценка основателя алматинской сети Barista Coffee.</li>
+    <li><strong>Небольшое помещение, 30 м²:</strong> около 9,6 млн ₸ и ещё 2–3 млн ₸ запаса.</li>
+    <li><strong>Зал со столиками, 60–100 м²:</strong> 20–35 млн ₸ без сложной кухни.</li>
+  </ul>
+  <p>Цифры привёл сервис Poster. Он продаёт кассы для кафе, поэтому относитесь к ним как к ориентиру. В его собственном расчёте расходы выше наших, и точке на 30 м² нужно 77 чеков в день, чтобы выйти в ноль.</p>
+
+  <h2>Реальная история: 12 млн ₸ и полгода минуса</h2>
+  <p>Пара из Алматы рассказала о своей кофейне изданию Digital Business. Оба раньше в общепите не работали.</p>
+  <ul>
+    <li>Вложили около 12 млн ₸, из них 3,5 млн ₸ за франшизу.</li>
+    <li>Аренда в центре — 1 млн ₸ в месяц за 65 м².</li>
+    <li>Ремонт длился два месяца вместо одного, а мебельщик исчез с задатком 700 000 ₸.</li>
+    <li>Первый месяц закончили с минусом 1,5 млн ₸, второй — 900 000 ₸, третий — 300 000 ₸.</li>
+    <li>Через пару месяцев отказались от бариста и сами встали за стойку. В плюс вышли на седьмой месяц.</li>
+  </ul>
+  <p>Главный урок: <strong>деньги нужны не только на открытие</strong>. Одни первые три месяца съели 2,7 млн ₸.</p>
+
+  <h2>Проверьте место до аренды</h2>
+  <ol>
+    <li>Встаньте у двери в будний день с 8 до 10 утра и посчитайте прохожих. Повторите в обед и в выходной.</li>
+    <li>Посмотрите, сколько людей уже идёт со стаканами и откуда.</li>
+    <li>Купите кофе у соседей и засеките, сколько чеков они пробивают за час.</li>
+    <li>Спросите про воду, канализацию и мощность электричества. Кофемашине нужно всё сразу.</li>
+    <li>Запишите в договор, на сколько могут поднять аренду и за какой срок предупредят.</li>
+  </ol>
+  <p>Если из ста прохожих купят двое, для {r.breakEven} стаканов нужно больше {Math.floor(r.breakEven / 0.02 / 100) * 100} человек в день. Двое из ста — просто пример, у вас может быть и меньше.</p>
+
+  <h2>Как потратить меньше</h2>
+  <ul>
+    <li><strong>Возьмите кофемашину в аренду.</strong> Ориентир — 50 000–70 000 ₸ в месяц вместе с кофемолкой. Иногда её дают бесплатно, если покупать зерно у этого поставщика.</li>
+    <li><strong>Купите подержанную,</strong> но сначала покажите мастеру.</li>
+    <li><strong>Сократите меню.</strong> Восемь напитков делать быстрее, и молока списывают меньше.</li>
+    <li><strong>Добавьте десерты от пекарни.</strong> Покупатель уже пришёл, а чек вырастет.</li>
+  </ul>
+
+  <h2>Документы и налоги</h2>
+  <ul>
+    <li><a href="/blog/kak-otkryt-ip-2027">ИП на упрощёнке</a>: 4% с выручки, в некоторых городах ставка другая. <a href="/blog/stavka-uproshchenki-po-regionam-2027">Проверьте свою</a>.</li>
+    <li>Онлайн-касса до первой продажи.</li>
+    <li>Санитарное уведомление через eLicense. Маленькой кофейне его обычно хватает, но свой случай уточните в санэпидконтроле до ремонта.</li>
+    <li>Медицинские книжки для всех, кто готовит.</li>
+    <li>Договоры с бариста. Сколько они стоят на самом деле, написано в статье <a href="/blog/pervyy-sotrudnik-ip-2027">про первого сотрудника</a>.</li>
+  </ul>
+  <p>Налог берут со всей выручки, а не с прибыли. Даже в убыточный месяц 4% заплатить придётся.</p>
+
+  <h2>Открывать или нет</h2>
+  <p>Да, если у вас есть запас на полгода, хорошее место и готовность самому стоять за стойкой. Нет, если деньги последние или взяты в кредит: по истории выше видно, что платить начнёте раньше, чем зарабатывать.</p>
+  <p>Хотите сравнить с другими идеями? Посмотрите, <a href="/blog/punkt-vydachi-zakazov-dohod">сколько приносит пункт выдачи</a> и <a href="/blog/skolko-prodat-chtoby-zarabotat-million">сколько надо продать, чтобы заработать миллион</a>.</p>
+
+  <h2>Источники</h2>
+  <ul>
+    <li><a href="https://joinposter.kz/blog/opening/coffee-shop-business-plan">Poster, бизнес-план кофейни, 2026</a>: цены и себестоимость напитков, вложения, аренда.</li>
+    <li><a href="https://joinposter.kz/blog/opening/how-to-open-coffee-to-go">Poster, кофе с собой</a>: оценка Barista Coffee, санитарные требования.</li>
+    <li><a href="https://digitalbusiness.kz/2026-01-09/para-izkazahstana-vlozhila-12mln-tenge-vkofeynyu-skartinami-cherez-sem-mesyatsev-biznes-vishel-vplyus/">Digital Business, 09.01.2026</a>: история пары из Алматы.</li>
+    <li><a href="https://adilet.zan.kz/rus/docs/K2500000214">Налоговый кодекс РК</a>, ст. 723 и 724.</li>
+  </ul>
+</TaxArticle>
+<style is:global>
+  .kof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; align-items: end; }
+  .kof-grid label { font-weight: 600; font-size: .9rem; }
+  .kof-grid input { display: block; width: 100%; margin-top: .4rem; background: var(--surface-muted); border: 1px solid transparent; padding: .7rem 1rem; font-size: 1.1rem; font-weight: 600; }
+  .tax-article .kof-out { font-size: 1.2rem; font-weight: 700; line-height: 1.35; margin: 1.25rem 0 .25rem; }
+  .tax-article #k-more { margin: 0; }
+</style>
+<script>
+  import { el, num, fmt } from '../../lib/calc-ui'
+  import { calculateShop } from '../../lib/calculators.js'
+  function run() {
+    const r = calculateShop({ perDay: num('k-day'), price: num('k-price'), cost: num('k-cost'), fixed: num('k-rent') + num('k-staff') + num('k-other'), invest: num('k-invest') })
+    el('k-out').textContent = r.left >= 0 ? `Остаётся в месяц: ${fmt(r.left)}` : `Убыток в месяц: ${fmt(Math.abs(r.left))}`
+    el('k-more').textContent = !r.breakEven ? 'При такой цене каждый стакан продаётся в убыток.'
+      : `Чтобы выйти в ноль, стаканов в день: ${r.breakEven.toLocaleString('ru-KZ')}.` + (r.payback ? ` Вложения вернутся за ${r.payback.toLocaleString('ru-KZ')} мес.` : r.left <= 0 ? ' Пока вложения не возвращаются.' : '')
+  }
+  el('kof-form').addEventListener('input', run)
+  run()
+</script>
